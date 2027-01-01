@@ -3580,4 +3580,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String waterAllCount(int count) {
     return 'Water all ($count)';
   }
+
+  @override
+  String get entrySaveFailed =>
+      'Couldn\'t save the entry. Your data is still here: try again.';
+
+  @override
+  String get productRequired => 'Enter the product for this dose';
+
+  @override
+  String get numberInvalid => 'Invalid number';
+
+  @override
+  String get photoPickFailed => 'Couldn\'t get the photos. Try again.';
+
+  @override
+  String get photoAccessDenied =>
+      'Polypodium can\'t access the camera or photos. Allow it in the device settings.';
 }

@@ -1617,5 +1617,10 @@
   "@waterDueCount": {"placeholders": {"count": {"type": "int"}}},
   "waterDueNone": "No plant needs water right now",
   "waterAllCount": "Water all ({count})",
-  "@waterAllCount": {"placeholders": {"count": {"type": "int"}}}
+  "@waterAllCount": {"placeholders": {"count": {"type": "int"}}},
+  "entrySaveFailed": "Couldn't save the entry. Your data is still here: try again.",
+  "productRequired": "Enter the product for this dose",
+  "numberInvalid": "Invalid number",
+  "photoPickFailed": "Couldn't get the photos. Try again.",
+  "photoAccessDenied": "Polypodium can't access the camera or photos. Allow it in the device settings."
 }

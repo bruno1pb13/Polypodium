@@ -12,12 +12,16 @@ import 'entry_form_widgets.dart';
 /// The quantity controller and the picked unit are owned by the screen.
 class HarvestForm extends StatelessWidget {
   final TextEditingController quantityController;
+  final String? quantityError;
+  final ValueChanged<String>? onQuantityChanged;
   final HarvestUnit? unit;
   final ValueChanged<HarvestUnit?> onUnitChanged;
 
   const HarvestForm({
     super.key,
     required this.quantityController,
+    this.quantityError,
+    this.onQuantityChanged,
     required this.unit,
     required this.onUnitChanged,
   });
@@ -39,6 +43,9 @@ class HarvestForm extends StatelessWidget {
           label: l10n.harvestQuantityLabel,
           suffix: unit?.label(l10n) ?? '',
           hint: '500',
+          hasError: quantityError != null,
+          errorText: quantityError,
+          onChanged: onQuantityChanged,
         ),
         const SizedBox(height: 16),
         Text(

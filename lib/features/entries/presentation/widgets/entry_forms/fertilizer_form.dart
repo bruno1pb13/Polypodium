@@ -9,6 +9,15 @@ class FertilizerProductEntry {
   final TextEditingController nameCtrl = TextEditingController();
   final TextEditingController doseCtrl = TextEditingController();
 
+  /// A dose typed without saying of what.
+  bool get isNameMissing =>
+      nameCtrl.text.trim().isEmpty && doseCtrl.text.trim().isNotEmpty;
+
+  bool get isDoseInvalid {
+    final text = doseCtrl.text.trim();
+    return text.isNotEmpty && double.tryParse(text.replaceAll(',', '.')) == null;
+  }
+
   void dispose() {
     nameCtrl.dispose();
     doseCtrl.dispose();
@@ -25,14 +34,20 @@ class FertilizerForm extends StatelessWidget {
   final List<FertilizerProductEntry> products;
   final VoidCallback onAdd;
   final ValueChanged<int> onRemove;
-  final ValueChanged<String> onDoseChanged;
+
+  /// Called as a name or a dose is typed.
+  final ValueChanged<String> onChanged;
+
+  /// Whether to flag the rows that can't be saved as they are.
+  final bool showErrors;
 
   const FertilizerForm({
     super.key,
     required this.products,
     required this.onAdd,
     required this.onRemove,
-    required this.onDoseChanged,
+    required this.onChanged,
+    this.showErrors = false,
   });
 
   @override
@@ -61,6 +76,11 @@ class FertilizerForm extends StatelessWidget {
                         label:
                             '${context.l10n.productLabel} ${products.length > 1 ? "${i + 1}" : ""}',
                         hint: context.l10n.productHint,
+                        hasError: showErrors && p.isNameMissing,
+                        errorText: showErrors && p.isNameMissing
+                            ? context.l10n.productRequired
+                            : null,
+                        onChanged: onChanged,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -71,7 +91,11 @@ class FertilizerForm extends StatelessWidget {
                         label: context.l10n.doseLabel,
                         suffix: 'ml',
                         hint: '5',
-                        onChanged: onDoseChanged,
+                        hasError: showErrors && p.isDoseInvalid,
+                        errorText: showErrors && p.isDoseInvalid
+                            ? context.l10n.numberInvalid
+                            : null,
+                        onChanged: onChanged,
                       ),
                     ),
                     if (canRemove) ...[

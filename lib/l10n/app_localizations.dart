@@ -5905,6 +5905,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Water all ({count})'**
   String waterAllCount(int count);
+
+  /// No description provided for @entrySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the entry. Your data is still here: try again.'**
+  String get entrySaveFailed;
+
+  /// No description provided for @productRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the product for this dose'**
+  String get productRequired;
+
+  /// No description provided for @numberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get numberInvalid;
+
+  /// No description provided for @photoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the photos. Try again.'**
+  String get photoPickFailed;
+
+  /// No description provided for @photoAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium can\'t access the camera or photos. Allow it in the device settings.'**
+  String get photoAccessDenied;
 }
 
 class _AppLocalizationsDelegate

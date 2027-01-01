@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -125,7 +126,7 @@ class EntryMutations {
   /// (see [RemindersRepository.setInterval]).
   ///
   /// All or nothing: a batch that fails half way leaves no entry behind, so
-  /// it can be tried again. Returns what [undoCreate] takes back.
+  /// it can be tried again without repeating any. Returns what [undoCreate] takes back.
   Future<CreatedEntries> createMany(List<EntryModel> entries,
       {int? reminderIntervalDays}) async {
     if (entries.isEmpty) return const CreatedEntries();
@@ -165,12 +166,8 @@ class EntryMutations {
       }
     }
 
-    if (entries.length == 1) {
-      await write();
-    } else {
-      await _ref.read(appDatabaseProvider).transaction(write);
-    }
-    if (needsReschedule) await plantsRepo.rescheduleNotifications();
+    await _ref.read(appDatabaseProvider).transaction(write);
+    if (needsReschedule) await _reschedule();
     for (final entry in entries) {
       if (entry.type == EntryType.repotting) {
         await _applyNewSoil(entry);
@@ -201,7 +198,7 @@ class EntryMutations {
             reschedule: false, notBefore: before);
       }
     });
-    await plantsRepo.rescheduleNotifications();
+    await _reschedule();
     _triggerSync();
   }
 
@@ -297,6 +294,16 @@ class EntryMutations {
       await _ref.read(plantsRepositoryProvider).rescheduleNotifications();
     }
     _triggerSync();
+  }
+
+  /// Moves the reminders after entries were saved. They are saved by then, so
+  /// a notification failure must not read as the entries having failed.
+  Future<void> _reschedule() async {
+    try {
+      await _ref.read(plantsRepositoryProvider).rescheduleNotifications();
+    } catch (e) {
+      debugPrint('[EntryMutations] reschedule: $e');
+    }
   }
 
   /// Trigger immediate sync if logged in.

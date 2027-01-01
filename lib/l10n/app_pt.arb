@@ -1000,5 +1000,10 @@
   "waterMenuTooltip": "Regar plantas",
   "waterDueCount": "Regar só as que precisam ({count})",
   "waterDueNone": "Nenhuma planta precisa de água agora",
-  "waterAllCount": "Regar todas ({count})"
+  "waterAllCount": "Regar todas ({count})",
+  "entrySaveFailed": "Não foi possível salvar o registro. Seus dados continuam aqui: tente de novo.",
+  "productRequired": "Informe o produto desta dose",
+  "numberInvalid": "Número inválido",
+  "photoPickFailed": "Não foi possível abrir as fotos. Tente de novo.",
+  "photoAccessDenied": "O Polypodium não tem acesso à câmera ou às fotos. Libere nas configurações do aparelho."
 }

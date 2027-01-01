@@ -24,10 +24,12 @@ import '../../../helpers/accessibility.dart';
 class _FakeEntryMutations implements EntryMutations {
   final created = <List<EntryModel>>[];
   final reminderIntervals = <int?>[];
+  Object? error;
 
   @override
   Future<CreatedEntries> createMany(List<EntryModel> entries,
       {int? reminderIntervalDays}) async {
+    if (error case final error?) throw error;
     created.add(entries);
     reminderIntervals.add(reminderIntervalDays);
     return CreatedEntries(entries: entries);
@@ -190,10 +192,17 @@ void main() {
     await tester.tap(find.text('Adicionar produto'));
     await tester.pump();
     await tester.enterText(field('Produto 2'), ' Húmus ');
-    // A row without a name is dropped.
+    // A blank row is dropped; a dose without its product is not.
     await tester.tap(find.text('Adicionar produto'));
     await tester.pump();
     await tester.enterText(field('Dose').at(2), '3');
+    await save(tester);
+    expect(find.text('Informe o produto desta dose'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+
+    await tester.enterText(field('Dose').at(2), '');
+    await tester.pump();
+    expect(find.text('Informe o produto desta dose'), findsNothing);
     await save(tester);
 
     final entry = mutations.created.single.single;
@@ -229,6 +238,72 @@ void main() {
       '{"defensivoId":"d2","name":"Calda Bordalesa","carenciaDays":7}],'
       '"recurrenceDays":15}',
     );
+  });
+
+  testWidgets('a pesticide row without a defensivo blocks saving',
+      (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.pesticide));
+    await pickDefensivo(tester, 0, 'Óleo de Neem');
+    await tester.tap(find.text('Adicionar defensivo'));
+    await tester.pump();
+    await tester.enterText(field('Dose/Quantidade').at(1), '2 ml');
+    await save(tester);
+    expect(find.text('Selecione um defensivo'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+
+    await tester.tap(find.byTooltip('Remover').at(1));
+    await tester.pump();
+    await save(tester);
+    expect(mutations.created, hasLength(1));
+  });
+
+  testWidgets('an invalid pesticide recurrence blocks saving', (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.pesticide));
+    await pickDefensivo(tester, 0, 'Óleo de Neem');
+    final recurrence = field('Repetir aplicação em (opcional)');
+    for (final invalid in ['0', '0,3', '1,2,3', '400']) {
+      await tester.enterText(recurrence, invalid);
+      await save(tester);
+      expect(find.text('Informe um número de dias entre 1 e 365'),
+          findsOneWidget,
+          reason: invalid);
+      expect(mutations.created, isEmpty, reason: invalid);
+    }
+
+    await tester.enterText(recurrence, '10');
+    await tester.pump();
+    expect(find.text('Informe um número de dias entre 1 e 365'), findsNothing);
+    await save(tester);
+    expect(mutations.created.single.single.extraData,
+        contains('"recurrenceDays":10'));
+  });
+
+  testWidgets('a quantity that is not a number blocks saving', (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.harvest));
+    await tester.enterText(field('Quantidade'), '1,2,3');
+    await save(tester);
+    expect(find.text('Número inválido'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+  });
+
+  testWidgets('a failed save says so and keeps the form', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    mutations.error = StateError('disk full');
+    await tester.enterText(find.byType(TextField).last, 'folha nova');
+    await save(tester);
+
+    expect(find.textContaining('Não foi possível salvar o registro'),
+        findsOneWidget);
+    expect(find.textContaining('disk full'), findsNothing);
+    expect(find.text('folha nova'), findsOneWidget);
+
+    mutations.error = null;
+    await save(tester);
+    expect(mutations.created.single.single.note, 'folha nova');
+    expect(find.byType(AddEntryScreen), findsNothing);
   });
 
   testWidgets('repotting stores the pot and the new soil', (tester) async {

@@ -264,6 +264,8 @@ void main() {
   test('PesticideDetails.recurrenceDaysOf reads the raw column', () {
     expect(PesticideDetails.recurrenceDaysOf('{"recurrenceDays":21}'), 21);
     expect(PesticideDetails.recurrenceDaysOf('{"products":[]}'), isNull);
+    // Saved by older versions; would be due forever.
+    expect(PesticideDetails.recurrenceDaysOf('{"recurrenceDays":0}'), isNull);
     expect(PesticideDetails.recurrenceDaysOf(null), isNull);
     expect(PesticideDetails.recurrenceDaysOf('garbage'), isNull);
   });

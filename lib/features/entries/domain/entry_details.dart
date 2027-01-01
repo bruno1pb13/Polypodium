@@ -152,6 +152,8 @@ final class PesticideDetails extends EntryDetails {
   final List<PesticideProduct> products;
 
   /// Days until the next application; drives the plant's pesticide reminder.
+  /// Older versions could save 0, which left the plant due forever: read as
+  /// no recurrence.
   final int? recurrenceDays;
 
   const PesticideDetails({this.products = const [], this.recurrenceDays});
@@ -168,9 +170,7 @@ final class PesticideDetails extends EntryDetails {
                       : null,
                 ))
             .toList(),
-        recurrenceDays: (json['recurrenceDays'] is num)
-            ? (json['recurrenceDays'] as num).toInt()
-            : null,
+        recurrenceDays: _positiveInt(json['recurrenceDays']),
       );
 
   /// Shortcut for the reminder bookkeeping, which only has the raw column.
@@ -383,6 +383,9 @@ final class HarvestDetails extends EntryDetails {
   @override
   int get hashCode => Object.hash(quantity, unit, duringCarencia);
 }
+
+int? _positiveInt(Object? value) =>
+    value is num && value >= 1 ? value.toInt() : null;
 
 String? _string(Object? value) => value is String ? value : null;
 

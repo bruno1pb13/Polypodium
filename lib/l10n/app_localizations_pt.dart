@@ -3584,4 +3584,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String waterAllCount(int count) {
     return 'Regar todas ($count)';
   }
+
+  @override
+  String get entrySaveFailed =>
+      'Não foi possível salvar o registro. Seus dados continuam aqui: tente de novo.';
+
+  @override
+  String get productRequired => 'Informe o produto desta dose';
+
+  @override
+  String get numberInvalid => 'Número inválido';
+
+  @override
+  String get photoPickFailed =>
+      'Não foi possível abrir as fotos. Tente de novo.';
+
+  @override
+  String get photoAccessDenied =>
+      'O Polypodium não tem acesso à câmera ou às fotos. Libere nas configurações do aparelho.';
 }

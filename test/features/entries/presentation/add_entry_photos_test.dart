@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -36,10 +37,12 @@ class _FakeEntryMutations implements EntryMutations {
 class _FakePhotoPicker implements PhotoPicker {
   final batches = <List<String>>[];
   final requests = <(ImageSource, int)>[];
+  Object? error;
 
   @override
   Future<List<String>> pick(ImageSource source, {int limit = 1}) async {
     requests.add((source, limit));
+    if (error case final error?) throw error;
     return batches.isEmpty ? const [] : batches.removeAt(0);
   }
 }
@@ -158,6 +161,29 @@ void main() {
     expect(entry.photos.map((p) => p.id).toSet(), hasLength(4));
     expect(storage.deleted, ['/saved/2.jpg']);
   });
+
+  testWidgets('a picker failure is told and picks nothing', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    picker.error = StateError('no delegate');
+    await tapButton(tester, 'Galeria');
+    expect(find.text('Não foi possível abrir as fotos. Tente de novo.'),
+        findsOneWidget);
+
+    picker.error = PlatformException(code: 'camera_access_denied');
+    await tapButton(tester, 'Câmera');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('não tem acesso à câmera'), findsOneWidget);
+    expect(find.textContaining('de 5'), findsNothing);
+  });
+
+  testWidgets('the camera is only offered where it works', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    expect(find.text('Galeria'), findsOneWidget);
+    expect(find.text('Câmera'), findsNothing);
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.linux, TargetPlatform.windows}));
 
   testWidgets('a bulk entry gives each plant its own copies', (tester) async {
     await pump(tester, const AddEntryScreen.bulk(plantIds: ['p1', 'p2']));

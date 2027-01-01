@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,6 +13,7 @@ import '../../domain/entry_model.dart';
 import '../providers/entries_providers.dart';
 import '../widgets/entry_forms/entry_form_widgets.dart';
 import '../widgets/entry_forms/entry_note_section.dart';
+import '../widgets/entry_forms/entry_photo_picking.dart';
 import '../widgets/entry_forms/entry_photo_section.dart';
 
 /// Edits the note and photos of an existing entry. Its type and data stay
@@ -196,14 +195,17 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   }
 
   Future<void> _pickPhotos(ImageSource source) async {
-    final room = maxEntryPhotos - _photoPaths.length;
-    if (room <= 0) return;
-    final picked =
-        await ref.read(photoPickerProvider).pick(source, limit: room);
-    final saved = [
-      for (final path in picked.take(room))
-        await _photoStorage.savePhoto(File(path)),
-    ];
+    final messenger = ScaffoldMessenger.of(context);
+    final (paths: saved, :error) = await pickEntryPhotos(
+      picker: ref.read(photoPickerProvider),
+      storage: _photoStorage,
+      source: source,
+      room: maxEntryPhotos - _photoPaths.length,
+      l10n: context.l10n,
+    );
+    if (error != null && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
     if (!mounted) {
       // The screen is gone, along with the chance to save them.
       for (final path in saved) {
@@ -218,6 +220,9 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   }
 
   Future<void> _submit() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final errorColor = Theme.of(context).colorScheme.error;
     setState(() => _saving = true);
     try {
       final note = _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim();
@@ -229,6 +234,14 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
           );
       _submitted = true;
       if (mounted) Navigator.pop(context);
+    } catch (e) {
+      debugPrint('[EditEntryScreen] $e');
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(
+          content: Text(l10n.entrySaveFailed),
+          backgroundColor: errorColor,
+        ));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
