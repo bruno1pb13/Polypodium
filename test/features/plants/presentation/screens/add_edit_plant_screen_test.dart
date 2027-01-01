@@ -291,6 +291,38 @@ void main() {
     expect(find.text('Franco'), findsOneWidget);
   });
 
+  testWidgets('editing the species text drops the chosen species',
+      (tester) async {
+    await pump(tester);
+    await tester.enterText(field('Apelido *'), 'Jiboia da sala');
+    await pickSpecies(tester, 'samam', 'Samambaia');
+    await tester.enterText(speciesField(), 'Jiboia');
+    await tester.pumpAndSettle();
+
+    await save(tester, 'Adicionar planta');
+    expect(repository.saved, isEmpty);
+    expect(find.text('Selecione uma espécie da lista'), findsOneWidget);
+  });
+
+  testWidgets('editing the species text of a saved plant drops its species',
+      (tester) async {
+    await pump(tester,
+        plant: PlantModel(
+          id: 'p1',
+          speciesId: 's1',
+          nickname: 'Samambaia',
+          soilId: 'loamy',
+          acquisitionDate: DateTime(2024, 1, 10),
+          createdAt: DateTime(2024, 1, 10),
+        ));
+    await tester.enterText(speciesField(), 'Jiboia');
+    await tester.pumpAndSettle();
+
+    await save(tester, 'Salvar alterações');
+    expect(repository.saved, isEmpty);
+    expect(find.text('Selecione uma espécie da lista'), findsOneWidget);
+  });
+
   testWidgets('editing keeps the fields that are not on the form',
       (tester) async {
     final original = PlantModel(

@@ -52,6 +52,10 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   String? _tempExternalPopularName;
   String? _tempExternalScientificName;
 
+  /// Field text of the chosen species. Once the field says something else
+  /// the choice no longer stands.
+  String? _selectedSpeciesText;
+
   String? _selectedLocationId;
   String? _selectedPotId;
   String? _selectedSoilId;
@@ -72,7 +76,8 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     final p = widget.plant ??
         parent?.copyWith(irrigationFrequencyDays: null, nickname: '');
     _nicknameCtrl = TextEditingController(text: p?.nickname ?? '');
-    _speciesSearchCtrl = TextEditingController();
+    _speciesSearchCtrl = TextEditingController()
+      ..addListener(_dropOutdatedSpecies);
     _frequencyCtrl = TextEditingController(
       text: p?.irrigationFrequencyDays?.toString() ?? '',
     );
@@ -91,14 +96,38 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
               (s) => s?.id == _selectedSpeciesId,
               orElse: () => null,
             );
-        if (match != null) {
-          setState(() {
-            _speciesSearchCtrl.text =
-                '${match.popularName} (${match.scientificName})';
-          });
+        if (match != null && mounted) {
+          setState(() => _showSpecies(
+              '${match.popularName} (${match.scientificName})'));
         }
       });
     }
+  }
+
+  /// Puts the chosen species' name in the field.
+  void _showSpecies(String text) {
+    _selectedSpeciesText = text;
+    _speciesSearchCtrl.text = text;
+  }
+
+  /// Editing the field after choosing a species gives the choice up, so a
+  /// plant is never saved with a species other than the one shown.
+  void _dropOutdatedSpecies() {
+    final text = _speciesSearchCtrl.text.trim();
+    if (text == (_selectedSpeciesText ?? '')) return;
+    if (_selectedSpeciesId == null && _tempExternalScientificName == null) {
+      return;
+    }
+    setState(() {
+      _selectedSpeciesText = null;
+      _selectedSpeciesId = null;
+      _tempExternalPopularName = null;
+      _tempExternalScientificName = null;
+      if (_isFrequencyAutoFilled) {
+        _frequencyCtrl.text = '';
+        _isFrequencyAutoFilled = false;
+      }
+    });
   }
 
   @override
@@ -548,6 +577,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   ) {
     return (id, popular, scientific) {
       setState(() {
+        _selectedSpeciesText = _speciesSearchCtrl.text.trim();
         _selectedSpeciesId = id;
         _tempExternalPopularName = popular;
         _tempExternalScientificName = scientific;
