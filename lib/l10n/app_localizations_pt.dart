@@ -3602,4 +3602,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'O Polypodium não tem acesso à câmera ou às fotos. Libere nas configurações do aparelho.';
+
+  @override
+  String get entryDateTitle => 'Quando';
+
+  @override
+  String get entryDateNow => 'Agora';
+
+  @override
+  String get entryDatePick => 'Escolher data';
+
+  @override
+  String get entryDateChange => 'Alterar data e hora';
+
+  @override
+  String get entryDateFuture =>
+      'Esse horário ainda não chegou. Escolha um que já passou.';
 }

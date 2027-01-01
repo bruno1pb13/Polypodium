@@ -1622,5 +1622,10 @@
   "productRequired": "Enter the product for this dose",
   "numberInvalid": "Invalid number",
   "photoPickFailed": "Couldn't get the photos. Try again.",
-  "photoAccessDenied": "Polypodium can't access the camera or photos. Allow it in the device settings."
+  "photoAccessDenied": "Polypodium can't access the camera or photos. Allow it in the device settings.",
+  "entryDateTitle": "When",
+  "entryDateNow": "Now",
+  "entryDatePick": "Pick a date",
+  "entryDateChange": "Change date and time",
+  "entryDateFuture": "That time hasn't come yet. Pick one in the past."
 }

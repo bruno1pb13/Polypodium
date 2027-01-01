@@ -3597,4 +3597,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoAccessDenied =>
       'Polypodium can\'t access the camera or photos. Allow it in the device settings.';
+
+  @override
+  String get entryDateTitle => 'When';
+
+  @override
+  String get entryDateNow => 'Now';
+
+  @override
+  String get entryDatePick => 'Pick a date';
+
+  @override
+  String get entryDateChange => 'Change date and time';
+
+  @override
+  String get entryDateFuture =>
+      'That time hasn\'t come yet. Pick one in the past.';
 }

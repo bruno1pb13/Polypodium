@@ -16,6 +16,7 @@ import '../../../entries/presentation/providers/carencia_providers.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../reminders/domain/reminder_model.dart';
 import '../../../reminders/presentation/providers/reminders_providers.dart';
+import '../widgets/entry_forms/entry_date_section.dart';
 import '../widgets/entry_forms/entry_form_data.dart';
 import '../widgets/entry_forms/entry_form_widgets.dart';
 import '../widgets/entry_forms/entry_note_section.dart';
@@ -78,6 +79,10 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
         ? EntryType.observation
         : allowed.first;
   }
+
+  /// When the care was done; null for now.
+  DateTime? _date;
+
   // Saved copies of the picked photos, in order; the first one is the
   // entry's own photo.
   final List<String> _photoPaths = [];
@@ -228,6 +233,13 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
                 ],
                 const SizedBox(height: 16),
                 EntryGlassCard(
+                  child: EntryDateSection(
+                    date: _date,
+                    onChanged: (d) => setState(() => _date = d),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                EntryGlassCard(
                   child: EntryNoteSection(controller: _noteCtrl, type: _type),
                 ),
                 const SizedBox(height: 16),
@@ -351,6 +363,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     setState(() => _saving = true);
     try {
       final now = DateTime.now();
+      final date = _date ?? now;
       final details = _data.details(_type);
       final plantIds =
           await widget.resolvePlantIds?.call() ?? widget.plantIds;
@@ -365,7 +378,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
       if (_type == EntryType.harvest) {
         final affected = await ref
             .read(carenciaCheckerProvider)
-            .plantsInCarencia(plantIds, now);
+            .plantsInCarencia(plantIds, date);
         if (affected.isNotEmpty) {
           if (!mounted) return;
           // The dialog is modal; no spinner behind it.
@@ -401,7 +414,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
         final entry = EntryModel(
           id: const Uuid().v4(),
           plantId: plantId,
-          date: now,
+          date: date,
           photoPath: photoPaths.firstOrNull,
           extraPhotos: [
             for (final path in photoPaths.skip(1))

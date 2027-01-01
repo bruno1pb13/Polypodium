@@ -5935,6 +5935,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Polypodium can\'t access the camera or photos. Allow it in the device settings.'**
   String get photoAccessDenied;
+
+  /// No description provided for @entryDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get entryDateTitle;
+
+  /// No description provided for @entryDateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get entryDateNow;
+
+  /// No description provided for @entryDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get entryDatePick;
+
+  /// No description provided for @entryDateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date and time'**
+  String get entryDateChange;
+
+  /// No description provided for @entryDateFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'That time hasn\'t come yet. Pick one in the past.'**
+  String get entryDateFuture;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/enums.dart';
 import 'package:polypodium/core/storage/photo_storage.dart';
 import 'package:polypodium/core/storage/photo_storage_provider.dart';
+import 'package:polypodium/features/entries/data/entries_repository.dart';
 import 'package:polypodium/features/entries/domain/entry_model.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
 import 'package:polypodium/features/entries/presentation/screens/edit_entry_screen.dart';
@@ -11,13 +12,19 @@ import 'package:polypodium/l10n/app_localizations.dart';
 
 class _FakeEntryMutations implements EntryMutations {
   final edits = <(String, String?, List<String>)>[];
+  final dates = <DateTime?>[];
+  final datas = <EntryData?>[];
 
   @override
   Future<void> edit(String entryId,
       {required String? note,
       required List<String> photoPaths,
-      Iterable<String> newPhotoPaths = const []}) async {
+      Iterable<String> newPhotoPaths = const [],
+      DateTime? date,
+      EntryData? data}) async {
     edits.add((entryId, note, List.of(photoPaths)));
+    dates.add(date);
+    datas.add(data);
   }
 
   @override

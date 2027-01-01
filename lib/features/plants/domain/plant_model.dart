@@ -217,7 +217,8 @@ class PlantWithSpecies {
     if (!plant.isActive) return null;
     final freq = plant.pesticideReapplicationDays;
     final lastApplied = plant.lastPesticideAppliedAt;
-    if (freq == null || lastApplied == null) return null;
+    // Older versions could save a recurrence of 0 days, due forever.
+    if (freq == null || freq < 1 || lastApplied == null) return null;
     final daysSinceApplied = calendarDaysBetween(lastApplied);
     return daysSinceApplied - freq;
   }

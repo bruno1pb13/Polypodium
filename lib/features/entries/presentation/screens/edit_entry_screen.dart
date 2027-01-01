@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -11,14 +10,14 @@ import '../../../../core/storage/photo_storage_provider.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../domain/entry_model.dart';
 import '../providers/entries_providers.dart';
+import '../widgets/entry_forms/entry_date_section.dart';
 import '../widgets/entry_forms/entry_form_widgets.dart';
 import '../widgets/entry_forms/entry_note_section.dart';
 import '../widgets/entry_forms/entry_photo_picking.dart';
 import '../widgets/entry_forms/entry_photo_section.dart';
 
-/// Edits the note and photos of an existing entry. Its type and data stay
-/// as recorded: they drive plant status, reminders and moves done when the
-/// entry was created.
+/// Edits the date, note and photos of an existing entry. Its type stays as
+/// recorded.
 class EditEntryScreen extends ConsumerStatefulWidget {
   final EntryModel entry;
 
@@ -30,6 +29,8 @@ class EditEntryScreen extends ConsumerStatefulWidget {
 
 class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   late final _noteCtrl = TextEditingController(text: widget.entry.note);
+
+  late DateTime _date = widget.entry.date;
 
   // The entry's photos as edited, in order: kept ones by their current
   // path, picked ones by their saved copy.
@@ -116,26 +117,17 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
               padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
               children: [
                 EntryGlassCard(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        entry.type.label(context.l10n),
-                        style: TextStyle(
-                          color: context.glass.fg,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        DateFormat.yMd(context.l10n.localeName)
-                            .add_Hm()
-                            .format(entry.date),
-                        style: TextStyle(color: context.glass.fgMuted),
-                      ),
-                    ],
+                  child: EntrySectionTitle(
+                    emoji: entry.type.emoji,
+                    label: entry.type.label(context.l10n),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                EntryGlassCard(
+                  child: EntryDateSection(
+                    date: _date,
+                    quickChoices: false,
+                    onChanged: (d) => setState(() => _date = d ?? _date),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -231,6 +223,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
             note: note,
             photoPaths: _photoPaths,
             newPhotoPaths: _newPhotoPaths,
+            date: _date == widget.entry.date ? null : _date,
           );
       _submitted = true;
       if (mounted) Navigator.pop(context);

@@ -258,16 +258,21 @@ class EntryMutations {
     ]);
   }
 
-  /// Saves the edited note and photos of the existing entry [entryId] (see
-  /// [EntriesRepository.edit]). The new photos' files are deleted if the
-  /// entry is gone by then.
+  /// Saves the edited note, photos, [date] and type-specific [data] of the
+  /// existing entry [entryId] (see [EntriesRepository.edit]) and recomputes
+  /// what the plant derives from them. The new photos' files are deleted if
+  /// the entry is gone by then.
   Future<void> edit(String entryId,
       {required String? note,
       required List<String> photoPaths,
-      Iterable<String> newPhotoPaths = const []}) async {
-    final edited = await _ref
-        .read(entriesRepositoryProvider)
-        .edit(entryId, note: note, photoPaths: photoPaths);
+      Iterable<String> newPhotoPaths = const [],
+      DateTime? date,
+      EntryData? data}) async {
+    final repo = _ref.read(entriesRepositoryProvider);
+    final changesPlant = date != null || data != null;
+    final before = changesPlant ? await repo.getById(entryId) : null;
+    final edited = await repo.edit(entryId,
+        note: note, photoPaths: photoPaths, date: date, data: data);
     if (!edited) {
       final storage = _ref.read(photoStorageProvider);
       for (final path in newPhotoPaths) {
@@ -275,7 +280,24 @@ class EntryMutations {
       }
       return;
     }
+    if (before != null) await _refreshAfterEdit(before);
     _triggerSync();
+  }
+
+  Future<void> _refreshAfterEdit(EntryModel before) async {
+    final plantsRepo = _ref.read(plantsRepositoryProvider);
+    if (before.type == EntryType.irrigation) {
+      final last = (await plantsRepo.getById(before.plantId))?.lastIrrigatedAt;
+      // A last watering other than this one stands, even without an entry.
+      await plantsRepo.refreshPlantStatus(before.plantId,
+          reschedule: false, notBefore: last == before.date ? null : last);
+    } else if (before.type == EntryType.pesticide) {
+      await plantsRepo.refreshPesticideStatus(before.plantId,
+          reschedule: false);
+    } else if (!reminderEntryTypes.contains(before.type)) {
+      return;
+    }
+    await _reschedule();
   }
 
   Future<void> delete(String id) async {
