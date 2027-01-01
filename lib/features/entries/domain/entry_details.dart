@@ -33,6 +33,7 @@ sealed class EntryDetails {
       EntryType.pesticide => PesticideDetails._fromJson(decoded),
       EntryType.repotting => RepottingDetails._fromJson(decoded),
       EntryType.harvest => HarvestDetails._fromJson(decoded),
+      EntryType.bloom => BloomDetails._fromJson(decoded),
       _ => null,
     };
   }
@@ -400,6 +401,29 @@ final class HarvestDetails extends EntryDetails {
 
   @override
   int get hashCode => Object.hash(quantity, unit, duringCarencia);
+}
+
+/// `{"stage": String}` — optional, a [BloomStage] name.
+final class BloomDetails extends EntryDetails {
+  final BloomStage? stage;
+
+  const BloomDetails({this.stage});
+
+  factory BloomDetails._fromJson(Map<String, dynamic> json) =>
+      BloomDetails(stage: BloomStage.fromName(_string(json['stage'])));
+
+  @override
+  bool get isEmpty => stage == null;
+
+  @override
+  Map<String, dynamic> toJson() => {if (stage != null) 'stage': stage!.name};
+
+  @override
+  bool operator ==(Object other) =>
+      other is BloomDetails && other.stage == stage;
+
+  @override
+  int get hashCode => stage.hashCode;
 }
 
 int? _positiveInt(Object? value) =>

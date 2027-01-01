@@ -4,6 +4,7 @@ import '../../../../../core/l10n/date_formats.dart';
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/glass_colors.dart';
 import '../../../../../core/utils/date_utils.dart';
+import 'entry_choice_chip.dart';
 import 'entry_form_widgets.dart';
 
 /// When the care was done. Never in the future: reminders count from it.
@@ -82,28 +83,28 @@ class _EntryDateSectionState extends State<EntryDateSection> {
           runSpacing: 8,
           children: [
             if (widget.quickChoices) ...[
-              _DateChip(
-                label: l10n.entryDateNow,
+              EntryChoiceChip(
+                label: Text(l10n.entryDateNow),
                 selected: date == null,
-                onTap: () => _select(null),
+                onSelected: () => _select(null),
               ),
-              _DateChip(
-                label: l10n.activityYesterday,
+              EntryChoiceChip(
+                label: Text(l10n.activityYesterday),
                 selected: isYesterday,
-                onTap: () {
+                onSelected: () {
                   final now = DateTime.now();
                   _select(DateTime(now.year, now.month, now.day - 1, now.hour,
                       now.minute));
                 },
               ),
             ],
-            _DateChip(
-              label: widget.quickChoices
+            EntryChoiceChip(
+              label: Text(widget.quickChoices
                   ? l10n.entryDatePick
-                  : l10n.entryDateChange,
+                  : l10n.entryDateChange),
               icon: Icons.edit_calendar_outlined,
               selected: widget.quickChoices && date != null && !isYesterday,
-              onTap: _pick,
+              onSelected: _pick,
             ),
           ],
         ),
@@ -118,47 +119,6 @@ class _EntryDateSectionState extends State<EntryDateSection> {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _DateChip extends StatelessWidget {
-  const _DateChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final color = selected ? colors.onPrimary : context.glass.fgMuted;
-    return ChoiceChip(
-      avatar: icon == null ? null : Icon(icon, size: 18, color: color),
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      backgroundColor: context.glass.scrim(0.2),
-      selectedColor: colors.primary,
-      showCheckmark: false,
-      labelStyle: TextStyle(
-        color: color,
-        fontSize: 13,
-        fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color:
-              selected ? context.glass.tint(0.3) : context.glass.tint(0.12),
-        ),
-      ),
     );
   }
 }

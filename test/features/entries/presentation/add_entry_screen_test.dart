@@ -395,6 +395,21 @@ void main() {
     expect(entry.extraData, '{"reason":"formacao"}');
   });
 
+  testWidgets('bloom stores its optional stage', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    await selectType(tester, EntryType.bloom, 'Floração');
+    await tester.tap(find.text('Flores abertas'));
+    await tester.pump();
+    await save(tester);
+    expect(mutations.created.single.single.type, EntryType.bloom);
+    expect(mutations.created.single.single.extraData, '{"stage":"open"}');
+
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.bloom));
+    await save(tester);
+    expect(mutations.created.single.single.extraData, isNull);
+  });
+
   testWidgets('height and chlorosis store their numeric values',
       (tester) async {
     await pump(

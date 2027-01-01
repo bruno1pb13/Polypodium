@@ -1674,5 +1674,16 @@
   "agendaDoneCount": "{count, plural, one{Task recorded} other{{count} tasks recorded}}",
   "@agendaDoneCount": {"placeholders": {"count": {"type": "int"}}},
   "agendaDoneUndone": "Entries undone",
-  "agendaPesticideNeedsForm": "Record pesticide applications one by one, so you can tell which product was used."
+  "agendaPesticideNeedsForm": "Record pesticide applications one by one, so you can tell which product was used.",
+  "entryTypeBloom": "Flowering",
+  "noteHintBloom": "Colour, how many, scent, for how long...",
+  "bloomHint": "How far along are the flowers? (optional)",
+  "bloomStageBuds": "Buds",
+  "bloomStageOpen": "In bloom",
+  "bloomStageFading": "Fading",
+  "bloomSeenIn": "Flowered in: {months}.",
+  "@bloomSeenIn": {"placeholders": {"months": {"type": "String"}}},
+  "bloomSpeciesIn": "The species usually flowers in: {months}.",
+  "@bloomSpeciesIn": {"placeholders": {"months": {"type": "String"}}},
+  "bloomOutOfSeason": "Here it happened at another time of year."
 }

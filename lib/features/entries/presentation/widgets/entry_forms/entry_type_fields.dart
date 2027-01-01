@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/enums.dart';
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../pots/presentation/widgets/pot_ui.dart';
+import 'bloom_form.dart';
 import 'chlorosis_form.dart';
 import 'entry_form_data.dart';
 import 'fertilizer_form.dart';
@@ -138,6 +139,10 @@ class EntryTypeFields extends StatelessWidget {
           onQuantityChanged: _typed,
           unit: data.harvestUnit,
           onUnitChanged: (u) => _set(() => data.harvestUnit = u),
+        ),
+      EntryType.bloom => BloomForm(
+          stage: data.bloomStage,
+          onStageChanged: (s) => _set(() => data.bloomStage = s),
         ),
       _ => const SizedBox.shrink(),
     };

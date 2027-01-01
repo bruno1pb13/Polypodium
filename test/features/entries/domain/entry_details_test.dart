@@ -93,6 +93,11 @@ void main() {
       RepottingDetails(fromPotId: 'pot1'),
     ),
     (
+      EntryType.bloom,
+      '{"stage":"open"}',
+      BloomDetails(stage: BloomStage.open),
+    ),
+    (
       EntryType.harvest,
       '{"quantity":1.5,"unit":"kg"}',
       HarvestDetails(quantity: 1.5, unit: HarvestUnit.kg),
@@ -259,6 +264,16 @@ void main() {
               EntryType.pruning, '{"reason":"colheita","future":true}'),
           const PruningDetails(reason: 'colheita'));
     });
+  });
+
+  test('a bloom stage from a newer version reads as none', () {
+    expect(EntryDetails.decode(EntryType.bloom, '{"stage":"seeds"}'),
+        const BloomDetails());
+  });
+
+  test('new entry types go last, so notification ids stay put', () {
+    expect(EntryType.harvest.index, 11);
+    expect(EntryType.bloom.index, 12);
   });
 
   test('PesticideDetails.recurrenceDaysOf reads the raw column', () {

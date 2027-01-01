@@ -3789,4 +3789,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get agendaPesticideNeedsForm =>
       'Registre a aplicação de defensivo uma a uma, para informar o produto.';
+
+  @override
+  String get entryTypeBloom => 'Floração';
+
+  @override
+  String get noteHintBloom => 'Cor, quantidade, perfume, há quanto tempo...';
+
+  @override
+  String get bloomHint => 'Em que fase estão as flores? (opcional)';
+
+  @override
+  String get bloomStageBuds => 'Botões';
+
+  @override
+  String get bloomStageOpen => 'Flores abertas';
+
+  @override
+  String get bloomStageFading => 'Murchando';
+
+  @override
+  String bloomSeenIn(String months) {
+    return 'Floresceu em: $months.';
+  }
+
+  @override
+  String bloomSpeciesIn(String months) {
+    return 'A espécie costuma florescer em: $months.';
+  }
+
+  @override
+  String get bloomOutOfSeason => 'Por aqui, a época foi outra.';
 }

@@ -6193,6 +6193,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record pesticide applications one by one, so you can tell which product was used.'**
   String get agendaPesticideNeedsForm;
+
+  /// No description provided for @entryTypeBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowering'**
+  String get entryTypeBloom;
+
+  /// No description provided for @noteHintBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour, how many, scent, for how long...'**
+  String get noteHintBloom;
+
+  /// No description provided for @bloomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How far along are the flowers? (optional)'**
+  String get bloomHint;
+
+  /// No description provided for @bloomStageBuds.
+  ///
+  /// In en, this message translates to:
+  /// **'Buds'**
+  String get bloomStageBuds;
+
+  /// No description provided for @bloomStageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'In bloom'**
+  String get bloomStageOpen;
+
+  /// No description provided for @bloomStageFading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fading'**
+  String get bloomStageFading;
+
+  /// No description provided for @bloomSeenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowered in: {months}.'**
+  String bloomSeenIn(String months);
+
+  /// No description provided for @bloomSpeciesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The species usually flowers in: {months}.'**
+  String bloomSpeciesIn(String months);
+
+  /// No description provided for @bloomOutOfSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Here it happened at another time of year.'**
+  String get bloomOutOfSeason;
 }
 
 class _AppLocalizationsDelegate

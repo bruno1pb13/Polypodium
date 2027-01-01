@@ -1048,5 +1048,14 @@
   "agendaMarkSelectedDone": "Marcar como feitos",
   "agendaDoneCount": "{count, plural, one{Cuidado registrado} other{{count} cuidados registrados}}",
   "agendaDoneUndone": "Registros desfeitos",
-  "agendaPesticideNeedsForm": "Registre a aplicação de defensivo uma a uma, para informar o produto."
+  "agendaPesticideNeedsForm": "Registre a aplicação de defensivo uma a uma, para informar o produto.",
+  "entryTypeBloom": "Floração",
+  "noteHintBloom": "Cor, quantidade, perfume, há quanto tempo...",
+  "bloomHint": "Em que fase estão as flores? (opcional)",
+  "bloomStageBuds": "Botões",
+  "bloomStageOpen": "Flores abertas",
+  "bloomStageFading": "Murchando",
+  "bloomSeenIn": "Floresceu em: {months}.",
+  "bloomSpeciesIn": "A espécie costuma florescer em: {months}.",
+  "bloomOutOfSeason": "Por aqui, a época foi outra."
 }

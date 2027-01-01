@@ -6,6 +6,7 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../entries/domain/entry_model.dart';
+import '../../../entries/presentation/widgets/bloom_format.dart';
 import '../../../entries/presentation/widgets/harvest_format.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/plant_model.dart';
@@ -81,6 +82,18 @@ class PlantInsightsView extends ConsumerWidget {
                 palette: palette),
           );
 
+    final bloomed =
+        bloomSummary(l10n, sorted, pws?.species.floweringMonths ?? const []);
+    final bloomCard = bloomed == null
+        ? null
+        : InsightCard(
+            title: l10n.entryTypeBloom,
+            transparent: transparent,
+            palette: palette,
+            child: InsightHintText(bloomed, palette: palette),
+          );
+    final totals = [harvestCard, bloomCard].nonNulls.toList();
+
     if (!hasAnyChart) {
       final empty = Padding(
         padding: const EdgeInsets.all(48),
@@ -92,10 +105,10 @@ class PlantInsightsView extends ConsumerWidget {
           ),
         ),
       );
-      if (harvestCard == null) return empty;
+      if (totals.isEmpty) return empty;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(children: [harvestCard, empty]),
+        child: Column(children: [...totals, empty]),
       );
     }
 
@@ -177,7 +190,7 @@ class PlantInsightsView extends ConsumerWidget {
                   )
                 : InsightHintText(l10n.chartNeedTwoWaterings, palette: palette),
           ),
-          if (harvestCard != null) harvestCard,
+          ...totals,
         ],
       ),
     );

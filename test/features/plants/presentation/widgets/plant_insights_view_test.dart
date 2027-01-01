@@ -40,7 +40,7 @@ EntryModel _entry(
       createdAt: date,
     );
 
-PlantWithSpecies _pws() {
+PlantWithSpecies _pws({Set<int> floweringMonths = const {}}) {
   final now = DateTime(2026, 7, 1);
   return PlantWithSpecies(
     plant: PlantModel(
@@ -56,6 +56,7 @@ PlantWithSpecies _pws() {
       scientificName: 'Nephrolepis exaltata',
       popularName: 'Samambaia',
       defaultIrrigationFrequencyDays: 5,
+      floweringMonths: floweringMonths,
       recommendedSoilIds: const [],
       createdAt: now,
     ),
@@ -225,6 +226,39 @@ void main() {
         semantics.dispose();
       });
     }
+  });
+
+  group('flowering', () {
+    final blooms = [
+      _entry('b1', DateTime(2025, 9, 3), EntryType.bloom),
+      _entry('b2', DateTime(2026, 9, 20), EntryType.bloom),
+      _entry('b3', DateTime(2026, 11, 2), EntryType.bloom),
+    ];
+
+    Future<void> pump(WidgetTester tester, Set<int> months) async {
+      await tester.pumpWidget(_wrap(PlantInsightsView(
+          entries: blooms, pws: _pws(floweringMonths: months))));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists the months seen next to the usual ones',
+        (tester) async {
+      await pump(tester, {9, 10});
+      expect(
+          find.text('Flowered in: Sep, Nov. '
+              'The species usually flowers in: Sep, Oct.'),
+          findsOneWidget);
+    });
+
+    testWidgets('points out a flowering out of season', (tester) async {
+      await pump(tester, {3, 4});
+      expect(find.textContaining('another time of year'), findsOneWidget);
+    });
+
+    testWidgets('does without the months of the species', (tester) async {
+      await pump(tester, const {});
+      expect(find.text('Flowered in: Sep, Nov.'), findsOneWidget);
+    });
   });
 
   group('PlantPhotosSliver', () {

@@ -68,6 +68,8 @@ class EntryFormData {
             quantity == null ? '' : _number(quantity);
         data.harvestUnit = unit;
         data._duringCarencia = duringCarencia;
+      case BloomDetails(:final stage):
+        data.bloomStage = stage;
       default:
         break;
     }
@@ -105,6 +107,8 @@ class EntryFormData {
 
   final harvestQuantityCtrl = TextEditingController();
   HarvestUnit? harvestUnit;
+
+  BloomStage? bloomStage;
 
   /// What a repotting being edited recorded; its moves stay as they were.
   RepottingDetails? _repotting;
@@ -198,6 +202,8 @@ class EntryFormData {
           unit: harvestUnit,
           duringCarencia: _duringCarencia,
         );
+      case EntryType.bloom:
+        return BloomDetails(stage: bloomStage);
       default:
         return null;
     }

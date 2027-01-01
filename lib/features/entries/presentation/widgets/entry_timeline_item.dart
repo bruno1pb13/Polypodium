@@ -349,6 +349,8 @@ class _EntryDataBadge extends StatelessWidget {
           EntryType.harvest.emoji,
           formatHarvestAmount(l10n, details.quantity!, details.unit),
         ),
+      EntryType.bloom when details is BloomDetails && details.stage != null =>
+        (EntryType.bloom.emoji, details.stage!.label(l10n)),
       EntryType.observation when nv != null => (
           _healthEmoji(nv.toInt()),
           '${l10n.healthSummary(nv.toInt())} — ${_healthLabel(l10n, nv.toInt())}',
