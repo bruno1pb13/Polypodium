@@ -3,16 +3,20 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/catalog_image_picker.dart';
+import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/save_error.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/soil_model.dart';
 import '../providers/soils_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
 
+/// Creates or edits a soil. Pops with the saved [SoilModel].
 class AddEditSoilScreen extends ConsumerStatefulWidget {
   final SoilModel? soil;
 
@@ -30,7 +34,18 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
   String? _imagePath;
   bool _saving = false;
 
+  /// One id per form, so trying a failed save again can't duplicate it.
+  late final String _id = widget.soil?.id ?? const Uuid().v4();
+  late final Object _initial;
+
   bool get _isEditing => widget.soil != null;
+
+  Object _snapshot() => (
+        _nameCtrl.text,
+        _compositionCtrl.text,
+        _sourceCtrl.text,
+        _imagePath,
+      );
   bool get _isAssetImage => _imagePath?.startsWith('assets/') ?? false;
 
   @override
@@ -41,6 +56,7 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
         TextEditingController(text: widget.soil?.composition ?? '');
     _sourceCtrl = TextEditingController(text: widget.soil?.imageSource ?? '');
     _imagePath = widget.soil?.imagePath;
+    _initial = _snapshot();
   }
 
   @override
@@ -52,20 +68,25 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        _imagePath = image.path;
-        _sourceCtrl.clear();
-      });
+    final String? picked;
+    try {
+      picked = await ref.read(catalogImagePickerProvider)();
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
+      return;
     }
+    if (picked == null || !mounted) return;
+    setState(() {
+      _imagePath = picked;
+      _sourceCtrl.clear();
+    });
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey)) return;
 
     setState(() => _saving = true);
+    File? copiedImage;
     try {
       String? finalImagePath = _imagePath;
 
@@ -77,10 +98,11 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
         final name = '${const Uuid().v4()}${p.extension(_imagePath!)}';
         final savedFile = await File(_imagePath!).copy(p.join(dir.path, name));
         finalImagePath = savedFile.path;
+        copiedImage = savedFile;
       }
 
       final soil = SoilModel(
-        id: widget.soil?.id ?? const Uuid().v4(),
+        id: _id,
         name: _nameCtrl.text.trim(),
         composition: _compositionCtrl.text.trim().isEmpty
             ? null
@@ -92,7 +114,11 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
       );
 
       await ref.read(soilsNotifierProvider.notifier).save(soil);
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, soil);
+    } catch (e) {
+      // Nothing points at the copy; trying again makes a new one.
+      copiedImage?.delete().ignore();
+      if (mounted) showSaveError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -100,6 +126,16 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initial,
+      listenable:
+          Listenable.merge([_nameCtrl, _compositionCtrl, _sourceCtrl]),
+      saving: _saving,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
@@ -152,7 +188,7 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
               data: _darkFormTheme(context),
               child: Form(
                 key: _formKey,
-                child: ListView(
+                child: FormScrollView(
                   padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
                   children: [
                     _GlassCard(
@@ -223,6 +259,8 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _nameCtrl,
+                            textInputAction: TextInputAction.next,
+                            textCapitalization: TextCapitalization.sentences,
                             style: TextStyle(color: context.glass.fg),
                             decoration: InputDecoration(
                               labelText: '${context.l10n.soilNameLabel} *',
@@ -236,6 +274,7 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
                           const SizedBox(height: 16),
                           TextFormField(
                             controller: _compositionCtrl,
+                            textCapitalization: TextCapitalization.sentences,
                             style: TextStyle(color: context.glass.fg),
                             decoration: InputDecoration(
                               labelText: context.l10n.compositionLabel,
@@ -249,6 +288,7 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: _sourceCtrl,
+                              textInputAction: TextInputAction.done,
                               style: TextStyle(color: context.glass.fg),
                               decoration: InputDecoration(
                                 labelText: context.l10n.imageSourceLabel,

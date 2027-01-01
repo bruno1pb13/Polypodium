@@ -18,12 +18,18 @@ class _FakeSoilsNotifier extends SoilsNotifier {
   final List<SoilModel> soils;
   final List<SoilModel> saved;
   final List<String> deleted;
+  Object? nextError;
 
   @override
   Stream<List<SoilModel>> build() => Stream.value(soils);
 
   @override
-  Future<void> save(SoilModel soil) async => saved.add(soil);
+  Future<void> save(SoilModel soil) async {
+    saved.add(soil);
+    final error = nextError;
+    nextError = null;
+    if (error != null) throw error;
+  }
 
   @override
   Future<void> delete(String soilId) async => deleted.add(soilId);
@@ -43,6 +49,7 @@ void main() {
 
   late List<SoilModel> saved;
   late List<String> deleted;
+  late _FakeSoilsNotifier notifier;
 
   Future<void> pump(WidgetTester tester, List<SoilModel> soils) async {
     tester.view.physicalSize = const Size(800, 1600);
@@ -56,7 +63,8 @@ void main() {
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
         soilsNotifierProvider
-            .overrideWith(() => _FakeSoilsNotifier(soils, saved, deleted)),
+            .overrideWith(
+                () => notifier = _FakeSoilsNotifier(soils, saved, deleted)),
       ],
       child: const MaterialApp(
         locale: Locale('pt'),
@@ -133,6 +141,36 @@ void main() {
     expect(soil.imagePath, isNull);
     expect(soil.imageSource, isNull);
     expect(find.byType(AddEditSoilScreen), findsNothing);
+  });
+
+  testWidgets('a failed save is reported and retried under the same id',
+      (tester) async {
+    await pump(tester, soils);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome do Solo *'), 'Turfa');
+
+    notifier.nextError = Exception('disk full');
+    await tester.tap(find.text('Criar solo'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Não foi possível salvar'), findsOneWidget);
+    expect(find.byType(AddEditSoilScreen), findsOneWidget);
+
+    await tester.tap(find.text('Criar solo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddEditSoilScreen), findsNothing);
+    expect(saved.map((s) => s.id).toSet(), hasLength(1));
+  });
+
+  testWidgets('leaving an edited soil asks first', (tester) async {
+    await pump(tester, soils);
+    await tester.tap(find.text('Franco'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome do Solo *'), 'Outro');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
   });
 
   testWidgets('edits a soil from its row', (tester) async {

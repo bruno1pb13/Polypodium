@@ -11,6 +11,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/storage/catalog_image_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/form_scroll_view.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/defensivo_model.dart';
@@ -109,7 +110,7 @@ class _AddEditDefensivoScreenState
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey)) return;
 
     setState(() => _saving = true);
     try {
@@ -219,7 +220,7 @@ class _AddEditDefensivoScreenState
               data: _darkFormTheme(context),
               child: Form(
                 key: _formKey,
-                child: ListView(
+                child: FormScrollView(
                   padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
                   children: [
                     _GlassCard(

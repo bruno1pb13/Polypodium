@@ -148,6 +148,17 @@ void main() {
     expect(find.byType(AddEditLocationScreen), findsNothing);
   });
 
+  testWidgets('leaving an edited location asks first', (tester) async {
+    await pump(tester, locations);
+    await tester.tap(find.byIcon(Icons.edit_outlined).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome *'), 'Outro');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+  });
+
   testWidgets('edits a location from its edit button', (tester) async {
     await pump(tester, locations);
 

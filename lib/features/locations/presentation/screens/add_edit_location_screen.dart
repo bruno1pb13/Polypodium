@@ -9,10 +9,14 @@ import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/location/location_provider.dart';
 import '../../../../core/location/location_service.dart';
+import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/save_error.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/location_model.dart';
 import '../providers/locations_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
 
+/// Creates or edits a location. Pops with the saved [LocationModel].
 class AddEditLocationScreen extends ConsumerStatefulWidget {
   final LocationModel? location;
 
@@ -33,7 +37,19 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
   bool _fetchingLocation = false;
   late bool _exposedToRain;
 
+  /// One id per form, so trying a failed save again can't duplicate it.
+  late final String _id = widget.location?.id ?? const Uuid().v4();
+  late final Object _initial;
+
   bool get _isEditing => widget.location != null;
+
+  Object _snapshot() => (
+        _nameCtrl.text,
+        _descriptionCtrl.text,
+        _latitudeCtrl.text,
+        _longitudeCtrl.text,
+        _exposedToRain,
+      );
 
   @override
   void initState() {
@@ -46,6 +62,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
     _longitudeCtrl = TextEditingController(
         text: widget.location?.longitude?.toString() ?? '');
     _exposedToRain = widget.location?.exposedToRain ?? false;
+    _initial = _snapshot();
   }
 
   @override
@@ -59,6 +76,20 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initial,
+      listenable: Listenable.merge([
+        _nameCtrl,
+        _descriptionCtrl,
+        _latitudeCtrl,
+        _longitudeCtrl,
+      ]),
+      saving: _saving,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
@@ -111,7 +142,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
               data: _darkFormTheme(context),
               child: Form(
                 key: _formKey,
-                child: ListView(
+                child: FormScrollView(
                   padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
                   children: [
                     _GlassCard(
@@ -122,6 +153,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _nameCtrl,
+                            textInputAction: TextInputAction.next,
                             style: TextStyle(color: context.glass.fg),
                             decoration: InputDecoration(
                               labelText: '${context.l10n.nameLabel} *',
@@ -137,6 +169,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                           const SizedBox(height: 16),
                           TextFormField(
                             controller: _descriptionCtrl,
+                            textCapitalization: TextCapitalization.sentences,
                             style: TextStyle(color: context.glass.fg),
                             decoration: InputDecoration(
                               labelText: context.l10n.descriptionLabel,
@@ -160,6 +193,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                               Expanded(
                                 child: TextFormField(
                                   controller: _latitudeCtrl,
+                                  textInputAction: TextInputAction.next,
                                   style: TextStyle(color: context.glass.fg),
                                   decoration: InputDecoration(
                                     labelText: context.l10n.latitudeLabel,
@@ -182,6 +216,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                               Expanded(
                                 child: TextFormField(
                                   controller: _longitudeCtrl,
+                                  textInputAction: TextInputAction.done,
                                   style: TextStyle(color: context.glass.fg),
                                   decoration: InputDecoration(
                                     labelText: context.l10n.longitudeLabel,
@@ -342,11 +377,11 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey)) return;
     setState(() => _saving = true);
     try {
       final location = LocationModel(
-        id: widget.location?.id ?? const Uuid().v4(),
+        id: _id,
         name: _nameCtrl.text.trim(),
         description: _descriptionCtrl.text.trim().isEmpty
             ? null
@@ -357,7 +392,9 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
         createdAt: widget.location?.createdAt ?? DateTime.now(),
       );
       await ref.read(locationsNotifierProvider.notifier).save(location);
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, location);
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
