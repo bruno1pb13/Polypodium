@@ -41,6 +41,24 @@ sealed class EntryDetails {
   /// worth storing.
   String? encode() => isEmpty ? null : jsonEncode(toJson());
 
+  /// [original] with [edited] in place of what this version read from it as
+  /// [read]. Keys written by newer versions are kept.
+  static String? rewrite(
+      String? original, EntryDetails? read, EntryDetails? edited) {
+    final json = <String, dynamic>{};
+    if (original != null) {
+      try {
+        final decoded = jsonDecode(original);
+        if (decoded is Map<String, dynamic>) json.addAll(decoded);
+      } on FormatException {
+        // Nothing worth keeping.
+      }
+    }
+    read?.toJson().keys.forEach(json.remove);
+    if (edited != null && !edited.isEmpty) json.addAll(edited.toJson());
+    return json.isEmpty ? null : jsonEncode(json);
+  }
+
   bool get isEmpty;
 
   Map<String, dynamic> toJson();

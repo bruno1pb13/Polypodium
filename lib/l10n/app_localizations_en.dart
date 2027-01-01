@@ -3613,4 +3613,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get entryDateFuture =>
       'That time hasn\'t come yet. Pick one in the past.';
+
+  @override
+  String get repottingMovesLocked =>
+      'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.';
 }

@@ -1627,5 +1627,6 @@
   "entryDateNow": "Now",
   "entryDatePick": "Pick a date",
   "entryDateChange": "Change date and time",
-  "entryDateFuture": "That time hasn't come yet. Pick one in the past."
+  "entryDateFuture": "That time hasn't come yet. Pick one in the past.",
+  "repottingMovesLocked": "The soil and pot can't be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting."
 }

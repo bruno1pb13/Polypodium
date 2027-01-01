@@ -3618,4 +3618,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get entryDateFuture =>
       'Esse horário ainda não chegou. Escolha um que já passou.';
+
+  @override
+  String get repottingMovesLocked =>
+      'O solo e o vaso não mudam aqui: a planta já foi movida quando o registro foi criado. Para movê-la de novo, faça um novo replantio.';
 }

@@ -5965,6 +5965,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That time hasn\'t come yet. Pick one in the past.'**
   String get entryDateFuture;
+
+  /// No description provided for @repottingMovesLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.'**
+  String get repottingMovesLocked;
 }
 
 class _AppLocalizationsDelegate
