@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/database/app_database.dart';
 import 'package:polypodium/core/database/database_provider.dart';
+import 'package:polypodium/core/diagnostics/app_log.dart';
+import 'package:polypodium/core/diagnostics/diagnostics_export.dart';
 import 'package:polypodium/core/notifications/reminder_availability.dart';
 import 'package:polypodium/core/sync/sync_providers.dart';
+import 'package:polypodium/core/updates/update_controller.dart';
 import 'package:polypodium/features/data_transfer/domain/data_transfer_permission.dart';
 import 'package:polypodium/features/data_transfer/presentation/providers/data_transfer_providers.dart';
 import 'package:polypodium/features/locations/domain/location_model.dart';
@@ -15,6 +18,7 @@ import 'package:polypodium/features/plants/presentation/providers/plants_provide
 import 'package:polypodium/features/settings/data/settings_repository.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/settings/presentation/screens/settings_screen.dart';
+import 'package:polypodium/features/settings/presentation/widgets/settings_sections.dart';
 import 'package:polypodium/features/weather/presentation/providers/weather_providers.dart';
 import 'package:polypodium/features/workspaces/domain/workspace_model.dart';
 import 'package:polypodium/features/workspaces/presentation/providers/workspace_providers.dart';
@@ -110,6 +114,7 @@ void main() {
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         plantsRepositoryProvider.overrideWithValue(plants),
         activeWorkspaceProvider.overrideWithValue(workspace),
+        appVersionProvider.overrideWith((ref) async => '1.2.3'),
         reminderPermissionsProvider
             .overrideWithValue(permissions ?? _FakePermissions(granted: true)),
         pendingSyncCountProvider.overrideWith((ref) async => 0),
@@ -206,6 +211,27 @@ void main() {
         permissions: _FakePermissions(
             granted: true, delivery: ReminderDelivery.whileOpen));
     expect(find.textContaining('só com o Polypodium aberto'), findsOneWidget);
+  });
+
+  testWidgets('the diagnostics say how the app is set up, and no more',
+      (tester) async {
+    await pump(tester, remote);
+    await open(tester, SettingsCategory.about);
+    expect(find.text('Exportar diagnóstico'), findsOneWidget);
+
+    final log = AppLog()..write('Sync', 'failed for ${remote.userEmail}');
+    final ref = tester.element(find.byType(AboutSettings)) as WidgetRef;
+    final text =
+        (await tester.runAsync(() => buildDiagnostics(ref, log: log)))!;
+    expect(text, contains('Polypodium 1.2.3'));
+    expect(text, contains('Workspace: remote, conectado: sim'));
+    expect(text, contains('permitidos: sim'));
+    expect(text, contains('[Sync] failed'));
+    for (final private in [
+      remote.name, remote.serverUrl!, remote.userEmail!, remote.token!,
+    ]) {
+      expect(text, isNot(contains(private)));
+    }
   });
 
   testWidgets('toggling auto-sync persists it', (tester) async {

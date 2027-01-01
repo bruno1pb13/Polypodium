@@ -1,23 +1,32 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'core/database/database_provider.dart';
+import 'core/diagnostics/app_log.dart';
+import 'core/diagnostics/error_handlers.dart';
 import 'core/links/app_link_handler.dart';
+import 'core/notifications/desktop_reminder_controller.dart';
 import 'core/notifications/notification_response_handler.dart';
 import 'core/notifications/notification_service.dart';
 import 'core/notifications/reminder_availability.dart';
+import 'core/startup/optional_step.dart';
+import 'core/startup/startup_failed_app.dart';
 import 'core/sync/auto_sync_controller.dart';
 import 'core/sync/background_sync.dart';
 import 'l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_shell.dart';
 import 'core/updates/update_controller.dart';
+import 'core/widgets/due_care_banner.dart';
+import 'core/widgets/root_navigator.dart';
+import 'core/widgets/session_problem_banner.dart';
 import 'core/widgets/sync_progress_banner.dart';
 import 'core/widgets/sync_status_banner.dart';
 import 'core/widgets/update_banner.dart';
@@ -37,8 +46,14 @@ import 'features/workspaces/data/workspace_repository.dart';
 void callbackDispatcher() {
   Workmanager().executeTask((taskName, inputData) async {
     if (taskName == NotificationService.irrigationCheckTask) {
-      await NotificationService.checkAndRescheduleAll(
-          beforeReschedule: BackgroundSync.runForActiveWorkspace);
+      await AppLog.instance.init();
+      try {
+        await NotificationService.checkAndRescheduleAll(
+            beforeReschedule: BackgroundSync.runForActiveWorkspace);
+      } catch (e, st) {
+        AppLog.instance
+            .write('Background', 'periodic check failed', error: e, stack: st);
+      }
     }
     return true;
   });
@@ -46,69 +61,81 @@ void callbackDispatcher() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
+  unawaited(AppLog.instance.init());
+  await _start();
+}
 
+Future<void> _start() async {
   // Created up front (instead of by ProviderScope) so notification taps and
   // actions can reach the providers outside the widget tree.
   final container = ProviderContainer();
-  final notificationResponses =
-      NotificationResponseHandler(container, GlobalKey<NavigatorState>());
-  await NotificationService.initialize(
-      onResponse: notificationResponses.handle);
-
-  final prefs = await SharedPreferences.getInstance();
-  await WorkspaceRepository(prefs).ensureBootstrapped();
-  final showIntro = !SettingsRepository(prefs).hasSeenIntro();
-  // Resolved before the first frame: the settings and workspace providers
-  // read it with requireValue.
-  await container.read(sharedPreferencesProvider.future);
-
-  if (Platform.isAndroid) {
-    await Workmanager().initialize(callbackDispatcher);
-    // No network constraint: the reminder reschedule must also run offline,
-    // where the sync pass that precedes it just fails fast.
-    await Workmanager().registerPeriodicTask(
-      'irrigation-check',
-      NotificationService.irrigationCheckTask,
-      frequency: const Duration(hours: 12),
-      existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
-    );
-    await _guard(() =>
-        HomeWidget.registerInteractivityCallback(onHomeWidgetInteraction));
+  final bool showIntro;
+  try {
+    // All the first frame needs: the settings and workspace providers read
+    // the preferences with requireValue.
+    final prefs = await container.read(sharedPreferencesProvider.future);
+    await WorkspaceRepository(prefs).ensureBootstrapped();
+    showIntro = !SettingsRepository(prefs).hasSeenIntro();
+  } catch (e, st) {
+    AppLog.instance
+        .write('Startup', 'preferences not read', error: e, stack: st);
+    container.dispose();
+    runApp(StartupFailedApp(details: describeError(e), onRetry: _start));
+    return;
   }
 
   runApp(UncontrolledProviderScope(
     container: container,
     child: PolypodiumApp(
       showIntro: showIntro,
-      navigatorKey: notificationResponses.navigatorKey,
+      navigatorKey: container.read(rootNavigatorKeyProvider),
     ),
   ));
+  _startExtras(container, showIntro: showIntro);
+}
 
-  // A tap that launched the app never reaches the response callback. On the
-  // first launch (intro) there is no reminder worth opening yet.
-  final launchResponse = await NotificationService.launchResponse();
-  if (launchResponse != null && !showIntro) {
-    await notificationResponses.handle(launchResponse);
-  }
+/// Everything the app can open without. Runs behind the first frame, and a
+/// failure in one doesn't affect the others.
+void _startExtras(ProviderContainer container, {required bool showIntro}) {
+  final navigatorKey = container.read(rootNavigatorKeyProvider);
+  final responses = NotificationResponseHandler(container, navigatorKey);
+
+  unawaited(optionalStep('notifications', () async {
+    await NotificationService.initialize(onResponse: responses.handle);
+    // A tap that launched the app never reaches the response callback. On
+    // the first launch (intro) there is no reminder worth opening yet.
+    final launch = await NotificationService.launchResponse();
+    if (launch != null && !showIntro) await responses.handle(launch);
+  }));
 
   // polypodium:// links that open the app: home-screen widget taps and
   // plant labels scanned with the system camera. The stream also delivers
   // the link that launched the app, if any.
   if ((Platform.isAndroid || Platform.isIOS) && !showIntro) {
-    final links = AppLinkHandler(notificationResponses.navigatorKey,
-        (id) => container.read(plantsRepositoryProvider).getById(id));
-    AppLinks().uriLinkStream.listen(links.handle, onError: (_) {});
+    unawaited(optionalStep('links', () async {
+      final links = AppLinkHandler(navigatorKey,
+          (id) => container.read(plantsRepositoryProvider).getById(id));
+      AppLinks().uriLinkStream.listen(links.handle, onError: (_) {});
+    }));
   }
-}
 
-/// The home-screen widget is an extra: a plugin failure must not stop the
-/// app from starting.
-Future<void> _guard(Future<void> Function() action) async {
-  try {
-    await action();
-  } catch (e) {
-    // ignore: avoid_print
-    print('[HomeWidget] $e');
+  if (Platform.isAndroid) {
+    unawaited(optionalStep('periodic check', () async {
+      await Workmanager().initialize(callbackDispatcher);
+      // No network constraint: the reminder reschedule must also run
+      // offline, where the sync pass that precedes it just fails fast.
+      await Workmanager().registerPeriodicTask(
+        'irrigation-check',
+        NotificationService.irrigationCheckTask,
+        frequency: const Duration(hours: 12),
+        // Replacing it on every launch would restart the 12 h count, and the
+        // check would never run for someone who opens the app often.
+        existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
+      );
+    }));
+    unawaited(optionalStep('home widget', () =>
+        HomeWidget.registerInteractivityCallback(onHomeWidgetInteraction)));
   }
 }
 
@@ -190,6 +217,7 @@ class _AutoSyncScopeState extends ConsumerState<_AutoSyncScope>
       db.markTablesUpdated(db.allTables);
       // The user may be coming back from the system's settings.
       ref.invalidate(reminderPermissionStateProvider);
+      ref.read(desktopReminderControllerProvider.notifier).checkSoon();
       _triggerSync();
     }
   }
@@ -203,14 +231,16 @@ class _AutoSyncScopeState extends ConsumerState<_AutoSyncScope>
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SyncStatusBanner(),
-        const SyncProgressBanner(),
-        const UpdateBanner(),
-        const ServerOutdatedBanner(),
-        Expanded(child: SyncEssentialsHost(child: widget.child)),
+    return AppFrame(
+      strips: const [
+        SessionProblemBanner(),
+        DueCareBanner(),
+        SyncStatusBanner(),
+        SyncProgressBanner(),
+        UpdateBanner(),
+        ServerOutdatedBanner(),
       ],
+      child: SyncEssentialsHost(child: widget.child),
     );
   }
 }
