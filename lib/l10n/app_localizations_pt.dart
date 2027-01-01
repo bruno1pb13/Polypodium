@@ -821,9 +821,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectSpeciesFromList => 'Selecione uma espécie da lista';
 
   @override
-  String get selectSoilType => 'Selecione um tipo de solo';
-
-  @override
   String get newSoilType => 'Novo tipo de solo';
 
   @override
@@ -3601,4 +3598,66 @@ class AppLocalizationsPt extends AppLocalizations {
   String speciesSuggestionsOnPlant(String name) {
     return 'A espécie $name será criada com sugestões gerais de rega, luz e umidade. Você pode ajustar tudo depois.';
   }
+
+  @override
+  String get dontKnow => 'Não sei';
+
+  @override
+  String get frequencyMissingNote =>
+      'Sem um intervalo, você não recebe lembretes para regar esta planta. Comece por uma sugestão e ajuste depois:';
+
+  @override
+  String frequencyFromSpeciesNote(String days) {
+    return 'Em branco, vale o intervalo da espécie: $days.';
+  }
+
+  @override
+  String get plantTypeSucculent => 'Suculenta ou cacto';
+
+  @override
+  String get plantTypeFoliage => 'Folhagem';
+
+  @override
+  String get plantTypeFlower => 'Flor';
+
+  @override
+  String get plantTypeVegetable => 'Horta';
+
+  @override
+  String frequencyQuickPick(String type, String days) {
+    return '$type: $days';
+  }
+
+  @override
+  String get lastWateringLabel => 'Última rega';
+
+  @override
+  String get dayToday => 'Hoje';
+
+  @override
+  String get dayYesterday => 'Ontem';
+
+  @override
+  String get otherDay => 'Outro dia';
+
+  @override
+  String daysAgoCount(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Há $days dias',
+      one: 'Há $days dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plantPhotoOptional => 'Foto (opcional)';
+
+  @override
+  String get plantPhotoHint => 'Vira a primeira foto do diário.';
+
+  @override
+  String get photoPickFailed =>
+      'Não foi possível abrir a foto. Verifique a permissão do app.';
 }

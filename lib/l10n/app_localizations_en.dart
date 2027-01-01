@@ -815,9 +815,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectSpeciesFromList => 'Select a species from the list';
 
   @override
-  String get selectSoilType => 'Select a soil type';
-
-  @override
   String get newSoilType => 'New soil type';
 
   @override
@@ -3596,4 +3593,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String speciesSuggestionsOnPlant(String name) {
     return 'The species $name will be created with general suggestions for watering, light and humidity. You can adjust everything later.';
   }
+
+  @override
+  String get dontKnow => 'I don\'t know';
+
+  @override
+  String get frequencyMissingNote =>
+      'Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:';
+
+  @override
+  String frequencyFromSpeciesNote(String days) {
+    return 'Left blank, the species\' interval applies: $days.';
+  }
+
+  @override
+  String get plantTypeSucculent => 'Succulent or cactus';
+
+  @override
+  String get plantTypeFoliage => 'Foliage';
+
+  @override
+  String get plantTypeFlower => 'Flower';
+
+  @override
+  String get plantTypeVegetable => 'Vegetables and herbs';
+
+  @override
+  String frequencyQuickPick(String type, String days) {
+    return '$type: $days';
+  }
+
+  @override
+  String get lastWateringLabel => 'Last watering';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get otherDay => 'Another day';
+
+  @override
+  String daysAgoCount(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '$days day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plantPhotoOptional => 'Photo (optional)';
+
+  @override
+  String get plantPhotoHint => 'It becomes the first photo in the diary.';
+
+  @override
+  String get photoPickFailed =>
+      'Couldn\'t open the photo. Check the app\'s permission.';
 }

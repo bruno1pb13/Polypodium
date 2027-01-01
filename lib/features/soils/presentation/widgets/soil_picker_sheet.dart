@@ -12,6 +12,8 @@ import '../providers/soils_search_providers.dart';
 import '../screens/add_edit_soil_screen.dart';
 import '../../../../core/theme/glass_colors.dart';
 
+/// Soil picker. Pops with the picked [SoilModel], which may be one just
+/// created from it.
 class SoilPickerSheet extends ConsumerStatefulWidget {
   final String? selectedSoilId;
 
@@ -28,6 +30,14 @@ class _SoilPickerSheetState extends ConsumerState<SoilPickerSheet> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _createSoil() async {
+    final created = await Navigator.push<SoilModel>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditSoilScreen()),
+    );
+    if (created != null && mounted) Navigator.pop(context, created);
   }
 
   @override
@@ -104,29 +114,15 @@ class _SoilPickerSheetState extends ConsumerState<SoilPickerSheet> {
                     ),
                   ),
                   data: (soils) {
-                    if (soils.isEmpty) {
-                      return Center(
-                        child: Text(
-                          context.l10n.noSoilsFound,
-                          style: TextStyle(color: context.glass.fgMuted),
-                        ),
-                      );
-                    }
-
                     return ListView.builder(
                       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
                       itemCount: soils.length + 1,
                       itemBuilder: (context, index) {
                         if (index == soils.length) {
-                          return Padding(
+                          final button = Padding(
                             padding: const EdgeInsets.only(top: 8.0),
                             child: FilledButton.icon(
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const AddEditSoilScreen(),
-                                ),
-                              ),
+                              onPressed: _createSoil,
                               icon: const Icon(Icons.add),
                               label: Text(context.l10n.newSoil),
                               style: FilledButton.styleFrom(
@@ -138,6 +134,23 @@ class _SoilPickerSheetState extends ConsumerState<SoilPickerSheet> {
                                 ),
                               ),
                             ),
+                          );
+                          if (soils.isNotEmpty) return button;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 24),
+                                child: Text(
+                                  context.l10n.noSoilsFound,
+                                  textAlign: TextAlign.center,
+                                  style:
+                                      TextStyle(color: context.glass.fgMuted),
+                                ),
+                              ),
+                              button,
+                            ],
                           );
                         }
 

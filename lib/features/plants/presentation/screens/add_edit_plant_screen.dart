@@ -1,12 +1,25 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/photo_picker.dart';
+import '../../../../core/storage/photo_storage.dart';
+import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/save_error.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../entries/domain/entry_model.dart';
+import '../../../entries/presentation/providers/entries_providers.dart';
+import '../../../locations/domain/location_model.dart';
 import '../../../species/domain/species_model.dart';
 import '../../../species/domain/species_option.dart';
 import '../../../species/presentation/providers/species_providers.dart';
@@ -24,6 +37,9 @@ import '../../../soils/presentation/screens/add_edit_soil_screen.dart';
 import '../../domain/plant_lineage.dart';
 import '../../domain/plant_model.dart';
 import '../providers/plants_providers.dart';
+import '../widgets/plant_form/frequency_quick_picks.dart';
+import '../widgets/plant_form/last_watering_field.dart';
+import '../widgets/plant_form/plant_photo_field.dart';
 import '../../../../core/theme/glass_colors.dart';
 
 class AddEditPlantScreen extends ConsumerStatefulWidget {
@@ -72,6 +88,45 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   late bool _isSoilPicked;
   bool _saving = false;
   bool _nicknameSuggested = false;
+
+  // Just picked or created here, for while the lists don't have them yet.
+  SoilModel? _pickedSoil;
+  LocationModel? _createdLocation;
+
+  /// New plants only. Each becomes the plant's first entry of its type.
+  String? _photoPath;
+
+  /// Where [_photoPath] is, kept to clean up when the screen is disposed.
+  PhotoStorage? _photoStorage;
+  DateTime? _lastWatering;
+
+  // One id each per form, so trying a failed save again can't duplicate
+  // anything that was saved the first time.
+  late final String _id = widget.plant?.id ?? const Uuid().v4();
+  final _photoEntryId = const Uuid().v4();
+  final _wateringEntryId = const Uuid().v4();
+  final _createdEntryIds = <String>{};
+
+  /// The plant itself is saved, even if an entry after it failed.
+  bool _plantSaved = false;
+
+  Object? _initial;
+
+  Object _snapshot() => (
+        _nicknameCtrl.text,
+        _selectedSpeciesId,
+        _newSpecies,
+        // Typed without choosing anything.
+        _selectedSpeciesText == null ? _speciesSearchCtrl.text : '',
+        _frequencyCtrl.text,
+        _selectedSoilId,
+        _selectedLocationId,
+        _selectedPotId,
+        _parentPlantId,
+        _acquisitionDate,
+        _photoPath,
+        _lastWatering,
+      );
 
   bool get _isEditing => widget.plant != null;
 
@@ -143,6 +198,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
       _nicknameCtrl.text =
           context.l10n.cuttingNicknameSuggestion(parent.nickname);
     }
+    _initial ??= _snapshot();
   }
 
   @override
@@ -150,14 +206,33 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     _nicknameCtrl.dispose();
     _speciesSearchCtrl.dispose();
     _frequencyCtrl.dispose();
+    final photo = _photoPath;
+    if (photo != null) unawaited(_photoStorage?.deletePhoto(photo));
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initial,
+      listenable: Listenable.merge(
+          [_nicknameCtrl, _speciesSearchCtrl, _frequencyCtrl]),
+      saving: _saving,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final speciesAsync = ref.watch(speciesNotifierProvider);
     final locationsAsync = ref.watch(locationsNotifierProvider);
     final soilsAsync = ref.watch(soilsNotifierProvider);
+    final locations = [
+      ...?locationsAsync.value,
+      if (_createdLocation case final created?
+          when !(locationsAsync.value ?? const [])
+              .any((l) => l.id == created.id))
+        created,
+    ];
     final plants = ref.watch(plantsNotifierProvider).value ?? const [];
     final pots = ref.watch(potsNotifierProvider).value ?? const [];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -228,7 +303,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                     style: TextStyle(color: context.glass.fg),
                   ),
                 ),
-                data: (locations) => soilsAsync.when(
+                data: (_) => soilsAsync.when(
                   loading: () => Center(
                     child: CircularProgressIndicator(color: context.glass.fg),
                   ),
@@ -242,7 +317,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                     data: _darkFormTheme(context),
                     child: Form(
                       key: _formKey,
-                      child: ListView(
+                      child: FormScrollView(
                         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
                         children: [
                           _GlassCard(
@@ -252,8 +327,19 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                 _SectionTitle(
                                     context.l10n.sectionIdentification),
                                 const SizedBox(height: 12),
+                                if (!_isEditing) ...[
+                                  PlantPhotoField(
+                                    path: _photoPath,
+                                    onPick: _pickPhoto,
+                                    onRemove: _removePhoto,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
                                 TextFormField(
                                   controller: _nicknameCtrl,
+                                  textInputAction: TextInputAction.next,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
                                   style: TextStyle(color: context.glass.fg),
                                   decoration: InputDecoration(
                                     labelText:
@@ -276,12 +362,17 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                         localSpecies: species,
                                         controller: _speciesSearchCtrl,
                                         allowCustom: true,
+                                        textInputAction: TextInputAction.done,
                                         helperText: context
                                             .l10n.speciesFieldHelper,
                                         onSelected: _onSpeciesSelected,
-                                        validator: (v) =>
-                                            (v == null || v.trim().isEmpty)
-                                                ? context.l10n.speciesRequired
+                                        validator: (v) => v == null ||
+                                                v.trim().isEmpty
+                                            ? context.l10n.speciesRequired
+                                            : _selectedSpeciesId == null &&
+                                                    _newSpecies == null
+                                                ? context.l10n
+                                                    .selectSpeciesFromList
                                                 : null,
                                       ),
                                     ),
@@ -331,19 +422,16 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                   children: [
                                     Expanded(
                                       child: SoilSelectionField(
-                                        selectedSoil: soils.cast<SoilModel?>().firstWhere(
-                                              (s) => s?.id == _selectedSoilId,
-                                              orElse: () => null,
-                                            ),
+                                        selectedSoil: [
+                                          ...soils,
+                                          if (_pickedSoil != null) _pickedSoil!,
+                                        ]
+                                            .where(
+                                                (s) => s.id == _selectedSoilId)
+                                            .firstOrNull,
+                                        emptyLabel: context.l10n.dontKnow,
                                         isRecommended: _isSoilAutoFilled,
-                                        onSoilSelected: (soil) {
-                                          setState(() {
-                                            _selectedSoilId = soil?.id;
-                                            _isSoilAutoFilled = false;
-                                            _isSoilPicked = true;
-                                          });
-                                        },
-                                        errorText: _selectedSoilId == null ? null : null, // Handled in submit
+                                        onSoilSelected: _onSoilPicked,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -360,13 +448,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                         ),
-                                        onPressed: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                const AddEditSoilScreen(),
-                                          ),
-                                        ),
+                                        onPressed: _createSoil,
                                       ),
                                     ),
                                   ],
@@ -374,6 +456,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                 const SizedBox(height: 16),
                                 TextFormField(
                                   controller: _frequencyCtrl,
+                                  textInputAction: TextInputAction.done,
                                   style: TextStyle(color: context.glass.fg),
                                   decoration: InputDecoration(
                                     labelText:
@@ -403,6 +486,34 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                     return null;
                                   },
                                 ),
+                                ValueListenableBuilder(
+                                  valueListenable: _frequencyCtrl,
+                                  builder: (context, value, _) => value.text
+                                          .trim()
+                                          .isNotEmpty
+                                      ? const SizedBox.shrink()
+                                      : Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 12),
+                                          child: FrequencyQuickPicks(
+                                            speciesDays: species
+                                                .where((s) =>
+                                                    s.id == _selectedSpeciesId)
+                                                .firstOrNull
+                                                ?.defaultIrrigationFrequencyDays,
+                                            onPicked: (days) => _frequencyCtrl
+                                                .text = '$days',
+                                          ),
+                                        ),
+                                ),
+                                if (!_isEditing) ...[
+                                  const SizedBox(height: 16),
+                                  LastWateringField(
+                                    value: _lastWatering,
+                                    onChanged: (date) =>
+                                        setState(() => _lastWatering = date),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -419,7 +530,10 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                     Expanded(
                                       child: DropdownButtonFormField<String>(
                                         // ignore: deprecated_member_use
-                                        value: _selectedLocationId,
+                                        value: locations.any((l) =>
+                                                l.id == _selectedLocationId)
+                                            ? _selectedLocationId
+                                            : null,
                                         isExpanded: true,
                                         dropdownColor: context.glass.menu,
                                         iconEnabledColor: context.glass.fgMuted,
@@ -451,13 +565,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                             context.glass.tint(0.1),
                                         foregroundColor: context.glass.fg,
                                       ),
-                                      onPressed: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              const AddEditLocationScreen(),
-                                        ),
-                                      ),
+                                      onPressed: _createLocation,
                                     ),
                                   ],
                                 ),
@@ -626,6 +734,62 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     _onSpeciesSelected(SavedSpeciesOption(created));
   }
 
+  void _onSoilPicked(SoilModel? soil) {
+    setState(() {
+      _pickedSoil = soil;
+      _selectedSoilId = soil?.id;
+      _isSoilAutoFilled = false;
+      _isSoilPicked = true;
+    });
+  }
+
+  Future<void> _createSoil() async {
+    final created = await Navigator.push<SoilModel>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditSoilScreen()),
+    );
+    if (created != null && mounted) _onSoilPicked(created);
+  }
+
+  Future<void> _createLocation() async {
+    final created = await Navigator.push<LocationModel>(
+      context,
+      MaterialPageRoute(builder: (_) => const AddEditLocationScreen()),
+    );
+    if (created == null || !mounted) return;
+    setState(() {
+      _createdLocation = created;
+      _selectedLocationId = created.id;
+    });
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picked = await ref.read(photoPickerProvider).pick(source);
+      if (picked.isEmpty || !mounted) return;
+      final storage = ref.read(photoStorageProvider);
+      _photoStorage = storage;
+      final stored = await storage.savePhoto(File(picked.first));
+      if (!mounted) {
+        await storage.deletePhoto(stored);
+        return;
+      }
+      setState(() => _photoPath = stored);
+    } on PlatformException {
+      // No permission, or no app to take it with.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.photoPickFailed)),
+      );
+    }
+  }
+
+  Future<void> _removePhoto() async {
+    final path = _photoPath;
+    setState(() => _photoPath = null);
+    if (path != null) await _photoStorage?.deletePhoto(path);
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -637,21 +801,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    if (_selectedSpeciesId == null && _newSpecies == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.selectSpeciesFromList)),
-      );
-      return;
-    }
-
-    if (_selectedSoilId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.selectSoilType)),
-      );
-      return;
-    }
+    if (!validateAndReveal(_formKey)) return;
 
     setState(() => _saving = true);
     try {
@@ -672,31 +822,84 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
       }
 
       final frequencyText = _frequencyCtrl.text.trim();
+      // A second try after an entry failed: the watering may be in already.
+      final stored = _plantSaved
+          ? await ref.read(plantsRepositoryProvider).getById(_id)
+          : widget.plant;
       final plant = PlantModel(
-        id: widget.plant?.id ?? const Uuid().v4(),
+        id: _id,
         speciesId: finalSpeciesId,
         nickname: _nicknameCtrl.text.trim(),
-        soilId: _selectedSoilId!,
+        soilId: _selectedSoilId ?? SoilModel.notInformedId,
         irrigationFrequencyDays:
             frequencyText.isEmpty ? null : int.parse(frequencyText),
         acquisitionDate: _acquisitionDate,
         locationId: _selectedLocationId,
         potId: _selectedPotId,
-        lastIrrigatedAt: widget.plant?.lastIrrigatedAt,
+        lastIrrigatedAt: stored?.lastIrrigatedAt,
         lastPesticideAppliedAt: widget.plant?.lastPesticideAppliedAt,
         pesticideReapplicationDays: widget.plant?.pesticideReapplicationDays,
         status: widget.plant?.status ?? PlantStatus.active,
         statusChangedAt: widget.plant?.statusChangedAt,
         parentPlantId: _parentPlantId,
         coverPhotoId: widget.plant?.coverPhotoId,
-        createdAt: widget.plant?.createdAt ?? DateTime.now(),
+        createdAt: stored?.createdAt ?? DateTime.now(),
       );
 
       await ref.read(plantsNotifierProvider.notifier).save(plant);
+      _plantSaved = true;
+      if (!_isEditing) await _saveFirstEntries();
       if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Puts the last watering and the photo in the new plant's diary. The
+  /// watering goes as an entry because the plant's last watering is worked
+  /// out from them.
+  Future<void> _saveFirstEntries() async {
+    final now = DateTime.now();
+    final lastWatering = _lastWatering;
+    if (lastWatering != null) {
+      // A past day has no known time: midday stays on it in any timezone
+      // nearby.
+      final isToday = DateUtils.isSameDay(lastWatering, now);
+      await _createOnce(EntryModel(
+        id: _wateringEntryId,
+        plantId: _id,
+        date: isToday ? now : lastWatering.add(const Duration(hours: 12)),
+        type: EntryType.irrigation,
+        createdAt: now,
+      ));
+    }
+    final photo = _photoPath;
+    if (photo != null) {
+      await _createOnce(EntryModel(
+        id: _photoEntryId,
+        plantId: _id,
+        date: now,
+        photoPath: photo,
+        type: EntryType.observation,
+        createdAt: now,
+      ));
+      // The entry's from now on.
+      _photoPath = null;
+    }
+  }
+
+  Future<void> _createOnce(EntryModel entry) async {
+    if (_createdEntryIds.contains(entry.id)) return;
+    try {
+      await ref.read(entryMutationsProvider).create(entry);
+    } catch (_) {
+      // It may be in, with only a step after it having failed.
+      final repository = ref.read(entriesRepositoryProvider);
+      if (await repository.getById(entry.id) == null) rethrow;
+    }
+    _createdEntryIds.add(entry.id);
   }
 }
 

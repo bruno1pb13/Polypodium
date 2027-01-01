@@ -1430,12 +1430,6 @@ abstract class AppLocalizations {
   /// **'Select a species from the list'**
   String get selectSpeciesFromList;
 
-  /// No description provided for @selectSoilType.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a soil type'**
-  String get selectSoilType;
-
   /// No description provided for @newSoilType.
   ///
   /// In en, this message translates to:
@@ -5935,6 +5929,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.'**
   String speciesSuggestionsOnPlant(String name);
+
+  /// No description provided for @dontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get dontKnow;
+
+  /// No description provided for @frequencyMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:'**
+  String get frequencyMissingNote;
+
+  /// No description provided for @frequencyFromSpeciesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Left blank, the species\' interval applies: {days}.'**
+  String frequencyFromSpeciesNote(String days);
+
+  /// No description provided for @plantTypeSucculent.
+  ///
+  /// In en, this message translates to:
+  /// **'Succulent or cactus'**
+  String get plantTypeSucculent;
+
+  /// No description provided for @plantTypeFoliage.
+  ///
+  /// In en, this message translates to:
+  /// **'Foliage'**
+  String get plantTypeFoliage;
+
+  /// No description provided for @plantTypeFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get plantTypeFlower;
+
+  /// No description provided for @plantTypeVegetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables and herbs'**
+  String get plantTypeVegetable;
+
+  /// No description provided for @frequencyQuickPick.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {days}'**
+  String frequencyQuickPick(String type, String days);
+
+  /// No description provided for @lastWateringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watering'**
+  String get lastWateringLabel;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get otherDay;
+
+  /// No description provided for @daysAgoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{{days} day ago} other{{days} days ago}}'**
+  String daysAgoCount(int days);
+
+  /// No description provided for @plantPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get plantPhotoOptional;
+
+  /// No description provided for @plantPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It becomes the first photo in the diary.'**
+  String get plantPhotoHint;
+
+  /// No description provided for @photoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the photo. Check the app\'s permission.'**
+  String get photoPickFailed;
 }
 
 class _AppLocalizationsDelegate

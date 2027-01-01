@@ -1,8 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/enums.dart';
 import 'package:polypodium/core/l10n/l10n.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:polypodium/core/storage/photo_picker.dart';
+import 'package:polypodium/core/storage/photo_storage.dart';
+import 'package:polypodium/core/storage/photo_storage_provider.dart';
+import 'package:polypodium/features/entries/data/entries_repository.dart';
 import 'package:polypodium/features/entries/domain/entry_model.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
 import 'package:polypodium/features/locations/data/locations_repository.dart';
@@ -23,6 +30,8 @@ import 'package:polypodium/features/species/presentation/providers/species_provi
 import 'package:polypodium/features/species/presentation/screens/add_species_screen.dart';
 import 'package:polypodium/features/species/presentation/widgets/species_autocomplete.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../helpers/accessibility.dart';
 
 final _species = [
   SpeciesModel(
@@ -63,14 +72,24 @@ class _FakeSpeciesNotifier extends SpeciesNotifier {
 
 final _createdSpecies = <SpeciesModel>[];
 
+/// Ids of the locations and soils saved from the form, by name.
+final _createdIds = <String, String>{};
+
 class _FakeLocationsNotifier extends LocationsNotifier {
   @override
   Stream<List<LocationModel>> build() => Stream.value(_locations);
+
+  @override
+  Future<void> save(LocationModel location) async =>
+      _createdIds[location.name] = location.id;
 }
 
 class _FakeSoilsNotifier extends SoilsNotifier {
   @override
   Stream<List<SoilModel>> build() => Stream.value(_soils);
+
+  @override
+  Future<void> save(SoilModel soil) async => _createdIds[soil.name] = soil.id;
 }
 
 // The history note written on save looks the names up in the repositories.
@@ -119,7 +138,14 @@ class _FakePlantsRepository implements PlantsRepository {
       plants.where((p) => p.id == id).firstOrNull;
 
   @override
-  Future<void> save(PlantModel plant) async => saved.add(plant);
+  Future<void> save(PlantModel plant) async {
+    saved.add(plant);
+    final error = nextError;
+    nextError = null;
+    if (error != null) throw error;
+  }
+
+  Object? nextError;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -129,7 +155,42 @@ class _FakeEntryMutations implements EntryMutations {
   final created = <EntryModel>[];
 
   @override
-  Future<void> create(EntryModel entry) async => created.add(entry);
+  Future<void> create(EntryModel entry) async {
+    if (entry.type == failOnce) {
+      failOnce = null;
+      throw Exception('disk full');
+    }
+    created.add(entry);
+  }
+
+  EntryType? failOnce;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeEntriesRepository implements EntriesRepository {
+  @override
+  Future<EntryModel?> getById(String id) async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakePhotoPicker implements PhotoPicker {
+  @override
+  Future<List<String>> pick(ImageSource source, {int limit = 1}) async =>
+      ['/picked/photo.jpg'];
+}
+
+class _FakePhotoStorage implements PhotoStorage {
+  final deleted = <String>[];
+
+  @override
+  Future<String> savePhoto(File sourceFile) async => '/stored/photo.jpg';
+
+  @override
+  Future<void> deletePhoto(String path) async => deleted.add(path);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -140,6 +201,7 @@ void main() {
 
   late _FakePlantsRepository repository;
   late _FakeEntryMutations mutations;
+  late _FakePhotoStorage photos;
 
   // Pushes the screen over a launcher route so the Navigator.pop on save has
   // somewhere to go back to. The launcher deliberately doesn't watch the
@@ -147,7 +209,8 @@ void main() {
   Future<void> pump(WidgetTester tester,
       {PlantModel? plant,
       List<PlantModel> others = const [],
-      PlantModel? cuttingOf}) async {
+      PlantModel? cuttingOf,
+      ThemeData? theme}) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -156,10 +219,14 @@ void main() {
         _FakePlantsRepository([if (plant != null) plant, ...others]);
     mutations = _FakeEntryMutations();
     _createdSpecies.clear();
+    photos = _FakePhotoStorage();
     await tester.pumpWidget(ProviderScope(
       overrides: [
         plantsRepositoryProvider.overrideWithValue(repository),
         entryMutationsProvider.overrideWithValue(mutations),
+        entriesRepositoryProvider.overrideWithValue(_FakeEntriesRepository()),
+        photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
+        photoStorageProvider.overrideWithValue(photos),
         speciesNotifierProvider.overrideWith(_FakeSpeciesNotifier.new),
         locationsNotifierProvider.overrideWith(_FakeLocationsNotifier.new),
         soilsNotifierProvider.overrideWith(_FakeSoilsNotifier.new),
@@ -171,6 +238,7 @@ void main() {
             .overrideWith(_FakeExternalSpeciesRepository.new),
       ],
       child: MaterialApp(
+        theme: theme,
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -225,7 +293,7 @@ void main() {
     expect(find.text('Samambaia (Polypodium vulgare)'), findsOneWidget);
     expect(find.text('Frequência de irrigação (dias) (recomendado)'),
         findsOneWidget);
-    expect(find.text('Tipo de solo * (recomendado)'), findsOneWidget);
+    expect(find.text('Tipo de solo (recomendado)'), findsOneWidget);
     expect(find.text('Franco'), findsOneWidget);
 
     // Both can still be overridden.
@@ -238,7 +306,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Arenoso'));
     await tester.pumpAndSettle();
-    expect(find.text('Tipo de solo *'), findsOneWidget);
+    expect(find.text('Tipo de solo'), findsOneWidget);
     expect(find.text('Arenoso'), findsOneWidget);
 
     await tester.tap(find.byType(DropdownButtonFormField<String>));
@@ -497,11 +565,173 @@ void main() {
     expect(find.text('Informe um número positivo'), findsOneWidget);
     expect(repository.saved, isEmpty);
 
-    // The species has no recommended soil, so it must be picked by hand.
+    // The species has no recommended soil; not knowing it is fine.
     await tester.enterText(field('Frequência de irrigação (dias)'), '');
     await save(tester, 'Adicionar planta');
-    expect(find.text('Selecione um tipo de solo'), findsOneWidget);
-    expect(repository.saved, isEmpty);
+    expect(repository.saved.single.soilId, SoilModel.notInformedId);
+    expect(mutations.created.single.note, contains(systemL10n().notInformed));
+  });
+
+  Future<void> fillMinimum(WidgetTester tester) async {
+    await tester.enterText(field('Apelido *'), 'Jiboia da sala');
+    await pickSpecies(tester, 'jib', 'Jiboia');
+  }
+
+  testWidgets('without a frequency it warns and offers starting values',
+      (tester) async {
+    await pump(tester);
+    await fillMinimum(tester);
+    expect(find.textContaining('não recebe lembretes'), findsOneWidget);
+    await tester.tap(find.text('Suculenta ou cacto: 14 dias'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('não recebe lembretes'), findsNothing);
+
+    await save(tester, 'Adicionar planta');
+    expect(repository.saved.single.irrigationFrequencyDays, 14);
+  });
+
+  testWidgets('a cleared frequency falls back to the one of the species',
+      (tester) async {
+    await pump(tester);
+    await pickSpecies(tester, 'samam', 'Samambaia');
+    await tester.enterText(
+        field('Frequência de irrigação (dias) (recomendado)'), '');
+    await tester.pumpAndSettle();
+    expect(find.text('Em branco, vale o intervalo da espécie: 3 dias.'),
+        findsOneWidget);
+  });
+
+  testWidgets('the last watering and the photo start the diary',
+      (tester) async {
+    await pump(tester);
+    await fillMinimum(tester);
+    await tester.tap(find.byTooltip('Galeria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ontem'));
+    await tester.pumpAndSettle();
+    await save(tester, 'Adicionar planta');
+
+    final plant = repository.saved.single;
+    final entries = mutations.created
+        .where((e) => e.type != EntryType.history)
+        .toList();
+    expect(entries.map((e) => e.type),
+        [EntryType.irrigation, EntryType.observation]);
+    expect(entries.every((e) => e.plantId == plant.id), isTrue);
+    final now = DateTime.now();
+    expect(entries[0].date, DateTime(now.year, now.month, now.day - 1, 12));
+    expect(entries[1].photoPath, '/stored/photo.jpg');
+    expect(photos.deleted, isEmpty);
+  });
+
+  testWidgets('leaving asks first and drops the photo copy', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byTooltip('Galeria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddEditPlantScreen), findsNothing);
+    expect(photos.deleted, ['/stored/photo.jpg']);
+  });
+
+  testWidgets('an untouched form closes without asking', (tester) async {
+    await pump(tester,
+        plant: PlantModel(
+          id: 'p1',
+          speciesId: 's1',
+          nickname: 'Samambaia',
+          soilId: 'loamy',
+          acquisitionDate: DateTime(2024, 1, 10),
+          createdAt: DateTime(2024, 1, 10),
+        ));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddEditPlantScreen), findsNothing);
+  });
+
+  testWidgets('a failed save is reported and retried without duplicating',
+      (tester) async {
+    await pump(tester);
+    await fillMinimum(tester);
+    await tester.tap(find.byTooltip('Galeria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hoje'));
+    await tester.pumpAndSettle();
+
+    repository.nextError = Exception('disk full');
+    await save(tester, 'Adicionar planta');
+    expect(find.textContaining('Não foi possível salvar'), findsOneWidget);
+    expect(find.byType(AddEditPlantScreen), findsOneWidget);
+    expect(mutations.created, isEmpty);
+
+    // The plant goes in, the photo entry doesn't.
+    mutations.failOnce = EntryType.observation;
+    await save(tester, 'Adicionar planta');
+    expect(find.byType(AddEditPlantScreen), findsOneWidget);
+
+    await save(tester, 'Adicionar planta');
+    expect(find.byType(AddEditPlantScreen), findsNothing);
+    expect(repository.saved.map((p) => p.id).toSet(), hasLength(1));
+    expect(mutations.created.where((e) => e.type == EntryType.irrigation),
+        hasLength(1));
+    expect(mutations.created.where((e) => e.type == EntryType.observation),
+        hasLength(1));
+    expect(photos.deleted, isEmpty);
+  });
+
+  testWidgets('a location or soil created from the form is selected',
+      (tester) async {
+    await pump(tester);
+    await fillMinimum(tester);
+
+    await tester.tap(find.byTooltip('Nova localização'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome *'), 'Cozinha');
+    await tester.tap(find.text('Adicionar localização'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cozinha'), findsOneWidget);
+
+    // From the picker's own button.
+    await tester.tap(find.byType(SoilSelectionField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Novo Solo'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome do Solo *'), 'Turfa');
+    await tester.tap(find.text('Criar solo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turfa'), findsOneWidget);
+
+    await save(tester, 'Adicionar planta');
+    final plant = repository.saved.single;
+    expect(plant.locationId, _createdIds['Cozinha']);
+    expect(plant.soilId, _createdIds['Turfa']);
+  });
+
+  for (final (name, theme) in appThemes) {
+    testWidgets('the form is accessible in the $name theme', (tester) async {
+      final semantics = tester.ensureSemantics();
+      setTextScale(tester, 1.5);
+      await pump(tester, theme: theme);
+      tester.view.physicalSize = const Size(360, 3000);
+      await tester.pumpAndSettle();
+      await paintBackground(tester);
+      await expectReadableText(tester);
+      await expectTapTargetGuidelines(tester);
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('validation scrolls to the first wrong field', (tester) async {
+    await pump(tester);
+    tester.view.physicalSize = const Size(400, 600);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Adicionar planta'));
+    await tester.pumpAndSettle();
+    await save(tester, 'Adicionar planta');
+    expect(find.text('Informe um apelido').hitTestable(), findsOneWidget);
   });
 
   group('lineage', () {

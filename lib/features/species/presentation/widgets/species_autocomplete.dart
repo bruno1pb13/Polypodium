@@ -31,9 +31,8 @@ class SpeciesAutocomplete extends ConsumerStatefulWidget {
   /// Optional helper text shown below the field.
   final String? helperText;
 
-  /// Error to show regardless of [validator].
-  final String? errorText;
   final String? Function(String?)? validator;
+  final TextInputAction textInputAction;
   final FocusNode? focusNode;
   final TextStyle? style;
 
@@ -46,8 +45,8 @@ class SpeciesAutocomplete extends ConsumerStatefulWidget {
     this.label,
     this.hint,
     this.helperText,
-    this.errorText,
     this.validator,
+    this.textInputAction = TextInputAction.next,
     this.focusNode,
     this.style,
   });
@@ -64,6 +63,7 @@ class _SpeciesAutocompleteState extends ConsumerState<SpeciesAutocomplete> {
   static const _maxStarters = 8;
 
   late final FocusNode _focusNode = widget.focusNode ?? FocusNode();
+  final _fieldKey = GlobalKey<FormFieldState<String>>();
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
   List<SpeciesOption> _nearby = [];
@@ -258,6 +258,8 @@ class _SpeciesAutocompleteState extends ConsumerState<SpeciesAutocomplete> {
     widget.controller.text = option.label;
     widget.onSelected(option);
     _choosing = false;
+    final field = _fieldKey.currentState;
+    if (field?.hasError ?? false) field!.validate();
     _settledText = _lastText = widget.controller.text;
     _removeOverlay();
     _focusNode.unfocus();
@@ -369,17 +371,17 @@ class _SpeciesAutocompleteState extends ConsumerState<SpeciesAutocomplete> {
     return CompositedTransformTarget(
       link: _layerLink,
       child: TextFormField(
+        key: _fieldKey,
         controller: widget.controller,
         focusNode: _focusNode,
         style: widget.style,
-        textInputAction: TextInputAction.next,
+        textInputAction: widget.textInputAction,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
           labelText: widget.label ?? '${context.l10n.speciesFieldLabel} *',
           hintText: widget.hint ?? context.l10n.speciesSearchFieldHint,
           helperText: widget.helperText,
           helperMaxLines: 2,
-          errorText: widget.errorText,
           errorMaxLines: 2,
           suffixIcon: _isLoading
               ? const SizedBox(
