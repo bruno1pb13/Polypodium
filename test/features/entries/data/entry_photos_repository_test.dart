@@ -13,14 +13,9 @@ import 'package:polypodium/features/reminders/domain/reminder_model.dart';
 
 class _RecordingPhotoStorage implements PhotoStorage {
   final deleted = <String>[];
-  List<String>? referenced;
 
   @override
   String get baseDirName => 'plant_photos';
-
-  @override
-  Future<void> cleanOrphanPhotos(List<String> referencedPaths) async =>
-      referenced = referencedPaths;
 
   @override
   Future<void> deletePhoto(String path) async => deleted.add(path);

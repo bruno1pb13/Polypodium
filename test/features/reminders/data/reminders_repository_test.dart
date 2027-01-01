@@ -13,9 +13,6 @@ class FakePhotoStorage implements PhotoStorage {
   String get baseDirName => 'test_photos';
 
   @override
-  Future<void> cleanOrphanPhotos(List<String> referencedPaths) async {}
-
-  @override
   Future<void> deletePhoto(String path) async {}
 
   @override

@@ -77,7 +77,7 @@ class DataImportService {
 
     // Photos are written before the transaction because the rewritten
     // photoPath must be known at upsert time. If the transaction fails, the
-    // stray files are reclaimed by the existing orphan-photo cleanup.
+    // files stay and the next attempt reuses them.
     final entryRows = rowsOf('entries');
     // Backups made before schema v20 have no such section.
     final entryPhotoRows = rowsOf('entryPhotos');
