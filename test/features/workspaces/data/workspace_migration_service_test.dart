@@ -14,6 +14,9 @@ class FakePhotoStorage implements PhotoStorage {
   FakePhotoStorage(this.targetDir);
   final Directory targetDir;
 
+  /// Saves left before one fails, or null to never fail.
+  int? failAfter;
+
   @override
   String get baseDirName => 'test_photos';
 
@@ -22,6 +25,10 @@ class FakePhotoStorage implements PhotoStorage {
 
   @override
   Future<String> savePhoto(File sourceFile) async {
+    if (failAfter case final left?) {
+      if (left == 0) throw const FileSystemException('disk full');
+      failAfter = left - 1;
+    }
     final dest =
         File(p.join(targetDir.path, 'migrated_${p.basename(sourceFile.path)}'));
     await sourceFile.copy(dest.path);
@@ -339,6 +346,116 @@ void main() {
       expect(await File(migrated.photoPath).exists(), isTrue);
       expect(migrated.localRev, greaterThan(0));
       expect(await target.entryPhotosDao.getById('ph3'), isNull);
+    });
+
+    group('of a garden with pots', () {
+      late Directory dir;
+      late FakePhotoStorage photos;
+      final t0 = DateTime(2026, 1, 1);
+
+      setUp(() async {
+        dir = await Directory.systemTemp.createTemp();
+        photos = FakePhotoStorage(dir);
+        await addLocation(source, 'loc1');
+        await source.potsDao.upsert(PotsTableCompanion.insert(
+          id: 'pot1',
+          name: 'Jardineira',
+          kind: const Value(PotKind.planter),
+          diameterCm: const Value(40),
+          locationId: const Value('loc1'),
+          notes: const Value('Varanda'),
+          createdAt: t0,
+          updatedAt: t0,
+        ));
+        await source.speciesDao.upsert(SpeciesTableCompanion.insert(
+          id: 'species1',
+          scientificName: 'Sci',
+          popularName: 'Pop',
+          recommendedSoilTypes: const [],
+          createdAt: t0,
+          updatedAt: t0,
+        ));
+        await source.plantsDao.upsert(PlantsTableCompanion.insert(
+          id: 'plant1',
+          speciesId: 'species1',
+          nickname: 'Planta',
+          soilType: 'sandy',
+          acquisitionDate: t0,
+          potId: const Value('pot1'),
+          createdAt: t0,
+          updatedAt: t0,
+        ));
+        for (final id in ['entry1', 'entry2']) {
+          final photo = File(p.join(dir.path, '$id.jpg'));
+          await photo.writeAsBytes([1, 2, 3]);
+          await source.entriesDao.insert(EntriesTableCompanion.insert(
+            id: id,
+            plantId: 'plant1',
+            date: t0,
+            photoPath: Value(photo.path),
+            type: EntryType.observation,
+            createdAt: t0,
+            updatedAt: t0,
+          ));
+        }
+      });
+
+      tearDown(() => dir.delete(recursive: true));
+
+      Future<void> migrate() => service.migrateData(
+          sourceDb: source, targetDb: target, targetPhotos: photos);
+
+      test('takes the pots and keeps the plants in them', () async {
+        await migrate();
+
+        final pot = (await target.potsDao.getById('pot1'))!;
+        expect(pot.name, 'Jardineira');
+        expect(pot.kind, PotKind.planter);
+        expect(pot.diameterCm, 40);
+        expect(pot.locationId, 'loc1');
+        expect(pot.notes, 'Varanda');
+        expect(pot.localRev, greaterThan(0));
+        expect((await target.plantsDao.getById('plant1'))!.potId, 'pot1');
+      });
+
+      test('can be tried again after stopping halfway', () async {
+        photos.failAfter = 1;
+        await expectLater(migrate(), throwsA(isA<FileSystemException>()));
+        final plant = (await target.plantsDao.getById('plant1'))!;
+        expect(await target.entriesDao.getAll(), hasLength(1));
+
+        photos.failAfter = 1;
+        await migrate();
+
+        expect(await target.entriesDao.getAll(), hasLength(2));
+        // What the first attempt copied isn't written, or copied, again.
+        expect((await target.plantsDao.getById('plant1'))!.localRev,
+            plant.localRev);
+        expect(photos.failAfter, 0);
+      });
+
+      test('a new attempt leaves alone what was deleted in the target',
+          () async {
+        await migrate();
+        await target.potsDao.softDelete('pot1',
+            deletedAt: DateTime.now(),
+            rev: await target.syncMetaDao.nextRev());
+        await migrate();
+        expect((await target.potsDao.getById('pot1'))!.deletedAt, isNotNull);
+      });
+    });
+
+    test('a default soil edited by the user replaces the pristine one',
+        () async {
+      final sandy = (await source.soilsDao.getSoilById('sandy'))!;
+      await source.soilsDao.insertSoil(
+          sandy.copyWith(name: 'Areia minha', isSeeded: false).toCompanion(true));
+      await service.migrateData(
+          sourceDb: source,
+          targetDb: target,
+          targetPhotos:
+              FakePhotoStorage(await Directory.systemTemp.createTemp()));
+      expect((await target.soilsDao.getSoilById('sandy'))!.name, 'Areia minha');
     });
   });
 }
