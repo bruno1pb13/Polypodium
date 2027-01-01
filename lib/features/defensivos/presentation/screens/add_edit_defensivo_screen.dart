@@ -4,13 +4,15 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/catalog_image_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/save_error.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/defensivo_model.dart';
 import '../providers/defensivos_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
@@ -38,7 +40,20 @@ class _AddEditDefensivoScreenState
   bool _submitted = false;
   late final PhotoStorage _photoStorage;
 
+  /// One id per form, so trying a failed save again can't duplicate it.
+  late final String _id = widget.defensivo?.id ?? const Uuid().v4();
+  late final Object _initial;
+
   bool get _isEditing => widget.defensivo != null;
+
+  Object _snapshot() => (
+        _nameCtrl.text,
+        _compositionCtrl.text,
+        _carenciaCtrl.text,
+        _customCategoryCtrl.text,
+        _category,
+        _imagePath,
+      );
 
   @override
   void initState() {
@@ -53,6 +68,7 @@ class _AddEditDefensivoScreenState
         text: widget.defensivo?.customCategoryLabel ?? '');
     _category = widget.defensivo?.category;
     _imagePath = widget.defensivo?.imagePath;
+    _initial = _snapshot();
   }
 
   @override
@@ -61,22 +77,35 @@ class _AddEditDefensivoScreenState
     _compositionCtrl.dispose();
     _carenciaCtrl.dispose();
     _customCategoryCtrl.dispose();
-    if (!_submitted &&
-        _imagePath != null &&
-        _imagePath != widget.defensivo?.imagePath) {
-      _photoStorage.deletePhoto(_imagePath!);
-    }
+    // A save still running may yet store the new image's path.
+    if (!_submitted && !_saving) _deleteUnsavedImage(_imagePath);
     super.dispose();
   }
 
+  /// Deletes [path] if it was picked on this form. The image the defensivo
+  /// was opened with stays until a save replaces it.
+  Future<void> _deleteUnsavedImage(String? path) async {
+    if (path == null || path == widget.defensivo?.imagePath) return;
+    await _photoStorage.deletePhoto(path);
+  }
+
   Future<void> _pickImage() async {
-    final picker = ImagePicker();
-    final image = await picker.pickImage(source: ImageSource.gallery);
-    if (image == null) return;
+    final String savedPath;
+    try {
+      final picked = await ref.read(catalogImagePickerProvider)();
+      if (picked == null) return;
+      savedPath = await _photoStorage.savePhoto(File(picked));
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
+      return;
+    }
+    if (!mounted) {
+      await _photoStorage.deletePhoto(savedPath);
+      return;
+    }
     final oldPath = _imagePath;
-    final savedPath = await _photoStorage.savePhoto(File(image.path));
     setState(() => _imagePath = savedPath);
-    if (oldPath != null) await _photoStorage.deletePhoto(oldPath);
+    await _deleteUnsavedImage(oldPath);
   }
 
   Future<void> _submit() async {
@@ -85,7 +114,7 @@ class _AddEditDefensivoScreenState
     setState(() => _saving = true);
     try {
       final defensivo = DefensivoModel(
-        id: widget.defensivo?.id ?? const Uuid().v4(),
+        id: _id,
         name: _nameCtrl.text.trim(),
         category: _category,
         customCategoryLabel: _category == DefensivoCategory.custom
@@ -103,14 +132,41 @@ class _AddEditDefensivoScreenState
 
       await ref.read(defensivosNotifierProvider.notifier).save(defensivo);
       _submitted = true;
+      await _deleteReplacedImage();
       if (mounted) Navigator.pop(context, defensivo);
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
+  /// Only once the record points at the new image. A leftover file is no
+  /// reason to report the save as failed.
+  Future<void> _deleteReplacedImage() async {
+    final original = widget.defensivo?.imagePath;
+    if (original == null || original == _imagePath) return;
+    try {
+      await _photoStorage.deletePhoto(original);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initial,
+      listenable: Listenable.merge([
+        _nameCtrl,
+        _compositionCtrl,
+        _carenciaCtrl,
+        _customCategoryCtrl,
+      ]),
+      saving: _saving,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
@@ -221,6 +277,8 @@ class _AddEditDefensivoScreenState
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _nameCtrl,
+                            textInputAction: TextInputAction.next,
+                            textCapitalization: TextCapitalization.sentences,
                             style: TextStyle(color: context.glass.fg),
                             decoration: InputDecoration(
                               labelText: '${context.l10n.defensivoNameLabel} *',
@@ -277,6 +335,7 @@ class _AddEditDefensivoScreenState
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: _customCategoryCtrl,
+                              textInputAction: TextInputAction.next,
                               style: TextStyle(color: context.glass.fg),
                               decoration: InputDecoration(
                                 labelText:
@@ -301,6 +360,7 @@ class _AddEditDefensivoScreenState
                           const SizedBox(height: 16),
                           TextFormField(
                             controller: _carenciaCtrl,
+                            textInputAction: TextInputAction.done,
                             style: TextStyle(color: context.glass.fg),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
