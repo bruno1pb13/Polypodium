@@ -1,20 +1,27 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/links/external_links.dart';
 import '../../../../core/notifications/notification_service.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
-import '../../../weather/presentation/providers/weather_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
+
+/// Asks the OS for the notification permission; whether it was granted.
+/// Behind a provider so tests can answer for the OS.
+final notificationPermissionRequestProvider =
+    Provider<Future<bool> Function()>(
+        (ref) => NotificationService.requestPermissions);
 
 /// One-time introduction shown on the first launch of the app.
 ///
-/// Presents a short swipeable tour of the main features; once dismissed
-/// (skipped or completed) it is never shown again.
+/// Three swipeable pages: what the app is, where the data lives and the
+/// reminders. Once dismissed (skipped or completed) it is never shown again.
+/// The weather analysis is offered when the first location gets coordinates,
+/// and a server is connected from the workspaces screen.
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key});
 
@@ -26,14 +33,11 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
   final _pageController = PageController();
   int _currentPage = 0;
 
-  /// Whether the user tapped "turn on reminders" on the reminders page.
-  /// Kept here (not in the page) so it survives swiping away and back.
-  bool _remindersOptedIn = false;
+  /// Answer to the permission request made on the reminders page, null until
+  /// asked. Kept here (not in the page) so it survives swiping away and back.
+  bool? _remindersGranted;
 
-  /// Same for "turn on the weather analysis" on the weather page.
-  bool _weatherOptedIn = false;
-
-  static const _pageCount = 6;
+  static const _pageCount = 3;
 
   @override
   void dispose() {
@@ -68,19 +72,12 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
   /// Explicit opt-in: only here (and via the settings toggle) does the app
   /// ask the OS for notification permissions — never at startup.
   Future<void> _enableReminders() async {
-    final granted = await NotificationService.requestPermissions();
-    await ref.read(settingsRepositoryProvider).setNotificationsEnabled(true);
+    final granted = await ref.read(notificationPermissionRequestProvider)();
+    // Without the permission none would arrive: leave the setting off, so it
+    // doesn't say otherwise and turning it on asks again.
+    await ref.read(settingsRepositoryProvider).setNotificationsEnabled(granted);
     if (!mounted) return;
-    setState(() => _remindersOptedIn = granted);
-  }
-
-  /// The weather page itself says what is sent and to whom, so tapping
-  /// the button is the informed opt-in (the settings switch asks first).
-  Future<void> _enableWeather() async {
-    await ref.read(settingsRepositoryProvider).setLocalWeatherEnabled(true);
-    ref.invalidate(localWeatherEnabledNotifierProvider);
-    if (!mounted) return;
-    setState(() => _weatherOptedIn = true);
+    setState(() => _remindersGranted = granted);
   }
 
   Future<void> _pickReminderTime() async {
@@ -100,41 +97,38 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
       body: context.l10n.introWelcomeBody,
     ),
     _IntroPageData(
-      icon: Icons.eco,
-      title: context.l10n.introPlantsTitle,
-      body: context.l10n.introPlantsBody,
+      icon: Icons.lock_outline,
+      title: context.l10n.introDataTitle,
+      body: context.l10n.introDataBody,
+      child: const _DataOptions(),
     ),
-    _IntroPageData(
-      icon: Icons.auto_stories,
-      title: context.l10n.introDiaryTitle,
-      body: context.l10n.introDiaryBody,
-    ),
-    _IntroPageData(
-      icon: Icons.water_drop,
-      title: context.l10n.introRemindersTitle,
-      body: context.l10n.introRemindersBody,
-      child: _ReminderSetup(
-        optedIn: _remindersOptedIn,
-        onEnable: _enableReminders,
-        onPickTime: _pickReminderTime,
+    if (_remindersSupported)
+      _IntroPageData(
+        icon: Icons.water_drop,
+        title: context.l10n.introRemindersTitle,
+        body: context.l10n.introRemindersBody,
+        child: _ReminderSetup(
+          granted: _remindersGranted,
+          onEnable: _enableReminders,
+          onPickTime: _pickReminderTime,
+        ),
+      )
+    else
+      _IntroPageData(
+        icon: Icons.water_drop,
+        title: context.l10n.introCareTitle,
+        body: context.l10n.introRemindersUnsupported,
       ),
-    ),
-    _IntroPageData(
-      icon: Icons.wb_cloudy,
-      title: context.l10n.introWeatherTitle,
-      body: context.l10n.introWeatherBody,
-      child: _WeatherSetup(
-        optedIn: _weatherOptedIn,
-        onEnable: _enableWeather,
-      ),
-    ),
-    _IntroPageData(
-      icon: Icons.cloud_sync,
-      title: context.l10n.introSyncTitle,
-      body: context.l10n.introSyncBody,
-      child: const _SyncOptions(),
-    ),
   ];
+
+  /// Scheduled notifications don't exist on Linux nor Windows.
+  bool get _remindersSupported => switch (defaultTargetPlatform) {
+        TargetPlatform.android ||
+        TargetPlatform.iOS ||
+        TargetPlatform.macOS =>
+          true,
+        _ => false,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -340,12 +334,13 @@ class _IntroPage extends StatelessWidget {
 /// never asks for it unprompted.
 class _ReminderSetup extends ConsumerWidget {
   const _ReminderSetup({
-    required this.optedIn,
+    required this.granted,
     required this.onEnable,
     required this.onPickTime,
   });
 
-  final bool optedIn;
+  /// Null until the permission is asked for.
+  final bool? granted;
   final Future<void> Function() onEnable;
   final Future<void> Function() onPickTime;
 
@@ -384,7 +379,7 @@ class _ReminderSetup extends ConsumerWidget {
         const SizedBox(height: 16),
         SizedBox(
           width: double.infinity,
-          child: optedIn
+          child: granted == true
               ? FilledButton.tonalIcon(
                   onPressed: null,
                   icon: const Icon(Icons.check),
@@ -397,98 +392,24 @@ class _ReminderSetup extends ConsumerWidget {
                 ),
         ),
         const SizedBox(height: 12),
-        Text(
-          context.l10n.introRemindersLaterNote,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: context.glass.fgFaint, fontSize: 12),
+        Semantics(
+          liveRegion: granted == false,
+          child: Text(
+            granted == false
+                ? context.l10n.introRemindersDenied
+                : context.l10n.introRemindersLaterNote,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.glass.fgMuted, fontSize: 13),
+          ),
         ),
       ],
     );
   }
 }
 
-/// Opt-in block on the weather page: what turning it on sends to the
-/// third-party service, and the button. Off unless the user taps it.
-class _WeatherSetup extends StatelessWidget {
-  const _WeatherSetup({required this.optedIn, required this.onEnable});
-
-  final bool optedIn;
-  final Future<void> Function() onEnable;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: context.glass.tint(0.24)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.privacy_tip_outlined,
-                  size: 20, color: context.glass.fg),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.weatherThirdPartyTitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.glass.fg,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.weatherThirdPartyBody,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.4,
-                        color: context.glass.fgMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: optedIn
-              ? FilledButton.tonalIcon(
-                  onPressed: null,
-                  icon: const Icon(Icons.check),
-                  label: Text(context.l10n.introWeatherEnabled),
-                )
-              : FilledButton.icon(
-                  onPressed: onEnable,
-                  icon: const Icon(Icons.wb_cloudy_outlined),
-                  label: Text(context.l10n.introWeatherEnable),
-                ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          context.l10n.introWeatherLaterNote,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: context.glass.fgFaint, fontSize: 12),
-        ),
-      ],
-    );
-  }
-}
-
-/// The two ways to keep the data on the sync page, the documentation for
-/// the server one, and where the app runs.
-class _SyncOptions extends StatelessWidget {
-  const _SyncOptions();
+/// What the user can do with the data later, on the data page.
+class _DataOptions extends StatelessWidget {
+  const _DataOptions();
 
   @override
   Widget build(BuildContext context) {
@@ -516,24 +437,8 @@ class _SyncOptions extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        option(Icons.smartphone_outlined, context.l10n.introSyncOffline),
-        option(Icons.cloud_sync_outlined, context.l10n.introSyncServer),
-        OutlinedButton.icon(
-          onPressed: () => openExternalLink(
-              context, ExternalLinks.serverDocs(context.l10n.localeName)),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: context.glass.fg,
-            side: BorderSide(color: context.glass.tint(0.38)),
-          ),
-          icon: const Icon(Icons.menu_book_outlined, size: 18),
-          label: Text(context.l10n.viewDocumentation),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '${context.l10n.introSyncLaterNote} ${context.l10n.introPlatforms}',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: context.glass.fgFaint, fontSize: 12),
-        ),
+        option(Icons.save_outlined, context.l10n.introDataBackup),
+        option(Icons.cloud_sync_outlined, context.l10n.introDataServer),
       ],
     );
   }

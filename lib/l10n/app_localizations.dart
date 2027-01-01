@@ -368,18 +368,6 @@ abstract class AppLocalizations {
   /// **'A care journal for your plant collection: what each one needs, everything you\'ve done for it and when it\'s time to water, all in one place. Getting started takes less than a minute.'**
   String get introWelcomeBody;
 
-  /// No description provided for @introPlantsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Organize your garden'**
-  String get introPlantsTitle;
-
-  /// No description provided for @introPlantsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.'**
-  String get introPlantsBody;
-
   /// No description provided for @introRemindersTitle.
   ///
   /// In en, this message translates to:
@@ -415,18 +403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this anytime in Settings.'**
   String get introRemindersLaterNote;
-
-  /// No description provided for @introSyncTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your data, your way'**
-  String get introSyncTitle;
-
-  /// No description provided for @introSyncBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything works offline, right away. When you want more, connect to a Polypodium server.'**
-  String get introSyncBody;
 
   /// Date pattern used for dates embedded in persisted history notes
   ///
@@ -5528,42 +5504,6 @@ abstract class AppLocalizations {
   /// **'The name only changes on this device.'**
   String get renameWorkspaceHelper;
 
-  /// No description provided for @introDiaryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A diary for every plant'**
-  String get introDiaryTitle;
-
-  /// No description provided for @introDiaryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.'**
-  String get introDiaryBody;
-
-  /// No description provided for @introSyncOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device only: no account, nothing leaves your phone or computer.'**
-  String get introSyncOffline;
-
-  /// No description provided for @introSyncServer.
-  ///
-  /// In en, this message translates to:
-  /// **'With a server: sync between devices, keep a backup and share gardens with other people.'**
-  String get introSyncServer;
-
-  /// No description provided for @introSyncLaterNote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can connect a server whenever you like, under Manage workspaces.'**
-  String get introSyncLaterNote;
-
-  /// No description provided for @introPlatforms.
-  ///
-  /// In en, this message translates to:
-  /// **'Available for Android, Windows and Linux.'**
-  String get introPlatforms;
-
   /// No description provided for @otherPlatformAndroidTitle.
   ///
   /// In en, this message translates to:
@@ -5804,36 +5744,6 @@ abstract class AppLocalizations {
   /// **'The server has the weather forecast off, or couldn\'t be reached.'**
   String get weatherRemoteOff;
 
-  /// No description provided for @introWeatherTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Watering that follows the weather'**
-  String get introWeatherTitle;
-
-  /// No description provided for @introWeatherBody.
-  ///
-  /// In en, this message translates to:
-  /// **'If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.'**
-  String get introWeatherBody;
-
-  /// No description provided for @introWeatherEnable.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on the weather analysis'**
-  String get introWeatherEnable;
-
-  /// No description provided for @introWeatherEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Weather analysis on!'**
-  String get introWeatherEnabled;
-
-  /// No description provided for @introWeatherLaterNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
-  String get introWeatherLaterNote;
-
   /// No description provided for @discardChangesTitle.
   ///
   /// In en, this message translates to:
@@ -6043,6 +5953,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No plant uses this soil. Species that recommend it lose that recommendation.'**
   String get deleteUnusedSoilBody;
+
+  /// No description provided for @introDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays with you'**
+  String get introDataTitle;
+
+  /// No description provided for @introDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works offline, with no account. Plants, photos and diary stay on this device.'**
+  String get introDataBody;
+
+  /// No description provided for @introDataBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a backup whenever you want, in Settings.'**
+  String get introDataBackup;
+
+  /// No description provided for @introDataServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.'**
+  String get introDataServer;
+
+  /// No description provided for @introRemindersDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification permission wasn\'t granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.'**
+  String get introRemindersDenied;
+
+  /// No description provided for @introRemindersUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer the app doesn\'t send notifications. See in the Agenda what needs care each day.'**
+  String get introRemindersUnsupported;
+
+  /// No description provided for @introCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when to care'**
+  String get introCareTitle;
+
+  /// No description provided for @locationWeatherHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust watering to the weather'**
+  String get locationWeatherHintTitle;
+
+  /// No description provided for @locationWeatherHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.'**
+  String get locationWeatherHintBody;
 }
 
 class _AppLocalizationsDelegate

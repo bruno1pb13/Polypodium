@@ -145,13 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A care journal for your plant collection: what each one needs, everything you\'ve done for it and when it\'s time to water, all in one place. Getting started takes less than a minute.';
 
   @override
-  String get introPlantsTitle => 'Organize your garden';
-
-  @override
-  String get introPlantsBody =>
-      'Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.';
-
-  @override
   String get introRemindersTitle => 'Watering reminders';
 
   @override
@@ -170,13 +163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introRemindersLaterNote =>
       'You can change this anytime in Settings.';
-
-  @override
-  String get introSyncTitle => 'Your data, your way';
-
-  @override
-  String get introSyncBody =>
-      'Everything works offline, right away. When you want more, connect to a Polypodium server.';
 
   @override
   String get dateFormatPattern => 'M/d/yyyy';
@@ -3359,28 +3345,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renameWorkspaceHelper => 'The name only changes on this device.';
 
   @override
-  String get introDiaryTitle => 'A diary for every plant';
-
-  @override
-  String get introDiaryBody =>
-      'Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.';
-
-  @override
-  String get introSyncOffline =>
-      'On this device only: no account, nothing leaves your phone or computer.';
-
-  @override
-  String get introSyncServer =>
-      'With a server: sync between devices, keep a backup and share gardens with other people.';
-
-  @override
-  String get introSyncLaterNote =>
-      'You can connect a server whenever you like, under Manage workspaces.';
-
-  @override
-  String get introPlatforms => 'Available for Android, Windows and Linux.';
-
-  @override
   String get otherPlatformAndroidTitle => 'Polypodium on your phone';
 
   @override
@@ -3518,23 +3482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weatherRemoteOff =>
       'The server has the weather forecast off, or couldn\'t be reached.';
-
-  @override
-  String get introWeatherTitle => 'Watering that follows the weather';
-
-  @override
-  String get introWeatherBody =>
-      'If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.';
-
-  @override
-  String get introWeatherEnable => 'Turn on the weather analysis';
-
-  @override
-  String get introWeatherEnabled => 'Weather analysis on!';
-
-  @override
-  String get introWeatherLaterNote =>
-      'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.';
 
   @override
   String get discardChangesTitle => 'Discard changes?';
@@ -3686,4 +3633,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteUnusedSoilBody =>
       'No plant uses this soil. Species that recommend it lose that recommendation.';
+
+  @override
+  String get introDataTitle => 'Your data stays with you';
+
+  @override
+  String get introDataBody =>
+      'Everything works offline, with no account. Plants, photos and diary stay on this device.';
+
+  @override
+  String get introDataBackup => 'Make a backup whenever you want, in Settings.';
+
+  @override
+  String get introDataServer =>
+      'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.';
+
+  @override
+  String get introRemindersDenied =>
+      'The notification permission wasn\'t granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.';
+
+  @override
+  String get introRemindersUnsupported =>
+      'On a computer the app doesn\'t send notifications. See in the Agenda what needs care each day.';
+
+  @override
+  String get introCareTitle => 'Know when to care';
+
+  @override
+  String get locationWeatherHintTitle => 'Adjust watering to the weather';
+
+  @override
+  String get locationWeatherHintBody =>
+      'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.';
 }

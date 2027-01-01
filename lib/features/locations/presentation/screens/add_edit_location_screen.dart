@@ -12,6 +12,10 @@ import '../../../../core/location/location_service.dart';
 import '../../../../core/widgets/form_scroll_view.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../settings/presentation/widgets/weather_settings.dart';
+import '../../../weather/presentation/providers/weather_providers.dart';
+import '../../../workspaces/domain/workspace_model.dart';
+import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/location_model.dart';
 import '../providers/locations_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
@@ -37,6 +41,10 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
   bool _fetchingLocation = false;
   late bool _exposedToRain;
 
+  /// The user agreed here to turn the weather analysis on, which happens
+  /// once the location is saved.
+  bool _enableWeather = false;
+
   /// One id per form, so trying a failed save again can't duplicate it.
   late final String _id = widget.location?.id ?? const Uuid().v4();
   late final Object _initial;
@@ -49,6 +57,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
         _latitudeCtrl.text,
         _longitudeCtrl.text,
         _exposedToRain,
+        _enableWeather,
       );
 
   @override
@@ -293,6 +302,13 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                               ),
                             ),
                           ),
+                          ListenableBuilder(
+                            listenable:
+                                Listenable.merge([_latitudeCtrl, _longitudeCtrl]),
+                            builder: (context, _) => _offersWeather
+                                ? _weatherTile(context)
+                                : const SizedBox.shrink(),
+                          ),
                         ],
                       ),
                     ),
@@ -335,6 +351,49 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
       ),
     );
   }
+
+  bool get _hasCoordinates {
+    final latitude = _parseCoordinate(_latitudeCtrl);
+    final longitude = _parseCoordinate(_longitudeCtrl);
+    return latitude != null &&
+        longitude != null &&
+        latitude.abs() <= 90 &&
+        longitude.abs() <= 180;
+  }
+
+  /// The weather analysis is introduced when the first location gets
+  /// coordinates, which it needs. Only where this device does the analysis:
+  /// with a server, the server does.
+  bool get _offersWeather {
+    if (!_hasCoordinates) return false;
+    final others = ref.read(locationsNotifierProvider).value ?? const [];
+    if (others.any((l) => l.id != _id && l.latitude != null)) return false;
+    return ref.read(activeWorkspaceProvider).type == WorkspaceType.local &&
+        !ref.read(localWeatherEnabledNotifierProvider);
+  }
+
+  Widget _weatherTile(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _enableWeather,
+          onChanged: _saving
+              ? null
+              : (value) async {
+                  if (value && !await confirmLocalWeather(context)) return;
+                  if (mounted) setState(() => _enableWeather = value);
+                },
+          secondary: Icon(Icons.wb_cloudy_outlined, color: context.glass.fg),
+          title: Text(
+            context.l10n.locationWeatherHintTitle,
+            style: TextStyle(color: context.glass.fg),
+          ),
+          subtitle: Text(
+            context.l10n.locationWeatherHintBody,
+            style: TextStyle(color: context.glass.fgMuted),
+          ),
+        ),
+      );
 
   String? _validateCoordinate(String? v, double min, double max) {
     if (v == null || v.trim().isEmpty) return null;
@@ -392,6 +451,11 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
         createdAt: widget.location?.createdAt ?? DateTime.now(),
       );
       await ref.read(locationsNotifierProvider.notifier).save(location);
+      if (_enableWeather && _offersWeather) {
+        await ref
+            .read(localWeatherEnabledNotifierProvider.notifier)
+            .setEnabled(true);
+      }
       if (mounted) Navigator.pop(context, location);
     } catch (e) {
       if (mounted) showSaveError(context, e);
