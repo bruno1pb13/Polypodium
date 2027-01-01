@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/entries/presentation/providers/entries_providers.dart';
 import '../../features/plants/presentation/providers/plants_providers.dart';
 import '../../features/plants/presentation/screens/plant_detail_screen.dart';
@@ -23,6 +24,11 @@ class NotificationResponseHandler {
   final GlobalKey<NavigatorState> navigatorKey;
 
   Future<void> handle(NotificationResponse response) async {
+    if (response.payload == NotificationService.agendaPayload) {
+      await navigatorKey.currentState?.push(
+          MaterialPageRoute<void>(builder: (_) => const AgendaScreen()));
+      return;
+    }
     final payload = ReminderPayload.decode(response.payload);
     if (payload == null) return;
     try {

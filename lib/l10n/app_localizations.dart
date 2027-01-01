@@ -5899,6 +5899,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.'**
   String get remindersWhileOpenSubtitle;
+
+  /// No description provided for @dueCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s care'**
+  String get dueCareTitle;
+
+  /// No description provided for @dueCareNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Needing care: {names}.'**
+  String dueCareNames(String names);
+
+  /// No description provided for @dueCareCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} plants need care today.'**
+  String dueCareCount(int count);
+
+  /// No description provided for @dueCareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open agenda'**
+  String get dueCareOpen;
+
+  /// No description provided for @dueCareDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss for today'**
+  String get dueCareDismiss;
+
+  /// No description provided for @sessionExpiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session in \"{workspace}\" has expired. Nothing syncs until you sign in again.'**
+  String sessionExpiredBanner(String workspace);
+
+  /// No description provided for @sessionSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get sessionSignInAgain;
+
+  /// No description provided for @gardenAccessBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer has access to the garden \"{workspace}\". The data on this device is still here, but it no longer syncs.'**
+  String gardenAccessBanner(String workspace);
+
+  /// No description provided for @gardenAccessOpenWorkspaces.
+  ///
+  /// In en, this message translates to:
+  /// **'See workspaces'**
+  String get gardenAccessOpenWorkspaces;
+
+  /// No description provided for @startupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium couldn\'t start'**
+  String get startupFailedTitle;
+
+  /// No description provided for @startupFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s settings couldn\'t be read. Your plants and photos were not deleted.'**
+  String get startupFailedBody;
+
+  /// No description provided for @startupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get startupRetry;
+
+  /// No description provided for @exportDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diagnostics'**
+  String get exportDiagnostics;
+
+  /// No description provided for @exportDiagnosticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with versions and the app\'s recent failures, to ask for help. No passwords, tokens or notes.'**
+  String get exportDiagnosticsSubtitle;
+
+  /// No description provided for @diagnosticsSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics saved to {path}'**
+  String diagnosticsSavedTo(String path);
+
+  /// No description provided for @diagnosticsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the diagnostics.'**
+  String get diagnosticsFailed;
 }
 
 class _AppLocalizationsDelegate

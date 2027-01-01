@@ -3579,4 +3579,64 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get remindersWhileOpenSubtitle =>
       'Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia.';
+
+  @override
+  String get dueCareTitle => 'Cuidados de hoje';
+
+  @override
+  String dueCareNames(String names) {
+    return 'Precisando de cuidado: $names.';
+  }
+
+  @override
+  String dueCareCount(int count) {
+    return '$count plantas precisam de cuidado hoje.';
+  }
+
+  @override
+  String get dueCareOpen => 'Ver agenda';
+
+  @override
+  String get dueCareDismiss => 'Dispensar por hoje';
+
+  @override
+  String sessionExpiredBanner(String workspace) {
+    return 'Sua sessão em \"$workspace\" expirou. Nada é sincronizado até você entrar de novo.';
+  }
+
+  @override
+  String get sessionSignInAgain => 'Entrar de novo';
+
+  @override
+  String gardenAccessBanner(String workspace) {
+    return 'Esta conta não tem mais acesso ao jardim \"$workspace\". Os dados deste aparelho continuam aqui, mas não são sincronizados.';
+  }
+
+  @override
+  String get gardenAccessOpenWorkspaces => 'Ver workspaces';
+
+  @override
+  String get startupFailedTitle => 'O Polypodium não conseguiu abrir';
+
+  @override
+  String get startupFailedBody =>
+      'As configurações do app não puderam ser lidas. Suas plantas e fotos não foram apagadas.';
+
+  @override
+  String get startupRetry => 'Tentar de novo';
+
+  @override
+  String get exportDiagnostics => 'Exportar diagnóstico';
+
+  @override
+  String get exportDiagnosticsSubtitle =>
+      'Um arquivo com as versões e as falhas recentes do app, para pedir ajuda. Sem senhas, tokens nem anotações.';
+
+  @override
+  String diagnosticsSavedTo(String path) {
+    return 'Diagnóstico salvo em $path';
+  }
+
+  @override
+  String get diagnosticsFailed => 'Não foi possível exportar o diagnóstico.';
 }

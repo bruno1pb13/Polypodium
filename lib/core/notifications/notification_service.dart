@@ -121,9 +121,10 @@ class NotificationService implements INotificationService {
   }) async {
     await _initTimezone();
     if (Platform.isLinux) {
-      await initializeLinuxNotifications(
-          () => _initializePlugin(onResponse: onResponse),
-          client: linuxSession);
+      await initializeLinuxNotifications(() async {
+        await _initializePlugin(onResponse: onResponse);
+        _linuxReady = true;
+      }, client: linuxSession);
     } else {
       await _initializePlugin(onResponse: onResponse);
     }
@@ -214,6 +215,32 @@ class NotificationService implements INotificationService {
       AppLog.instance
           .write('Notifications', 'time zone unknown, using UTC', error: e);
       tz.setLocalLocation(tz.getLocation('UTC'));
+    }
+  }
+
+  /// Payload of the desktop reminder: a tap opens the agenda.
+  static const agendaPayload = 'agenda';
+  static const _dueCareId = 1;
+
+  /// Set once the Linux plugin is talking to the session's D-Bus.
+  static bool _linuxReady = false;
+
+  /// Shows the day's due care right now; see DesktopReminderController.
+  /// Returns false when it can't be shown: on Windows, which the plugin
+  /// doesn't support, or on Linux without a notification server.
+  static Future<bool> showDueCare(String title, String body) async {
+    if (!Platform.isLinux) return false;
+    await _initializing;
+    if (!_linuxReady) return false;
+    try {
+      await _plugin.show(_dueCareId, title, body,
+          const NotificationDetails(linux: LinuxNotificationDetails()),
+          payload: agendaPayload);
+      return true;
+    } catch (e) {
+      AppLog.instance
+          .write('Notifications', 'due care not shown', error: e);
+      return false;
     }
   }
 

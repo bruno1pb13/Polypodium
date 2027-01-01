@@ -3574,4 +3574,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersWhileOpenSubtitle =>
       'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.';
+
+  @override
+  String get dueCareTitle => 'Today\'s care';
+
+  @override
+  String dueCareNames(String names) {
+    return 'Needing care: $names.';
+  }
+
+  @override
+  String dueCareCount(int count) {
+    return '$count plants need care today.';
+  }
+
+  @override
+  String get dueCareOpen => 'Open agenda';
+
+  @override
+  String get dueCareDismiss => 'Dismiss for today';
+
+  @override
+  String sessionExpiredBanner(String workspace) {
+    return 'Your session in \"$workspace\" has expired. Nothing syncs until you sign in again.';
+  }
+
+  @override
+  String get sessionSignInAgain => 'Sign in again';
+
+  @override
+  String gardenAccessBanner(String workspace) {
+    return 'This account no longer has access to the garden \"$workspace\". The data on this device is still here, but it no longer syncs.';
+  }
+
+  @override
+  String get gardenAccessOpenWorkspaces => 'See workspaces';
+
+  @override
+  String get startupFailedTitle => 'Polypodium couldn\'t start';
+
+  @override
+  String get startupFailedBody =>
+      'The app\'s settings couldn\'t be read. Your plants and photos were not deleted.';
+
+  @override
+  String get startupRetry => 'Try again';
+
+  @override
+  String get exportDiagnostics => 'Export diagnostics';
+
+  @override
+  String get exportDiagnosticsSubtitle =>
+      'A file with versions and the app\'s recent failures, to ask for help. No passwords, tokens or notes.';
+
+  @override
+  String diagnosticsSavedTo(String path) {
+    return 'Diagnostics saved to $path';
+  }
+
+  @override
+  String get diagnosticsFailed => 'Couldn\'t export the diagnostics.';
 }

@@ -999,5 +999,21 @@
   "settingsRemindersBlocked": "Bloqueados pelo sistema",
   "remindersInexactTitle": "Os lembretes podem atrasar alguns minutos",
   "remindersInexactBody": "Para recebê-los na hora certa, permita alarmes exatos nas configurações do sistema.",
-  "remindersWhileOpenSubtitle": "Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia."
+  "remindersWhileOpenSubtitle": "Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia.",
+  "dueCareTitle": "Cuidados de hoje",
+  "dueCareNames": "Precisando de cuidado: {names}.",
+  "dueCareCount": "{count} plantas precisam de cuidado hoje.",
+  "dueCareOpen": "Ver agenda",
+  "dueCareDismiss": "Dispensar por hoje",
+  "sessionExpiredBanner": "Sua sessão em \"{workspace}\" expirou. Nada é sincronizado até você entrar de novo.",
+  "sessionSignInAgain": "Entrar de novo",
+  "gardenAccessBanner": "Esta conta não tem mais acesso ao jardim \"{workspace}\". Os dados deste aparelho continuam aqui, mas não são sincronizados.",
+  "gardenAccessOpenWorkspaces": "Ver workspaces",
+  "startupFailedTitle": "O Polypodium não conseguiu abrir",
+  "startupFailedBody": "As configurações do app não puderam ser lidas. Suas plantas e fotos não foram apagadas.",
+  "startupRetry": "Tentar de novo",
+  "exportDiagnostics": "Exportar diagnóstico",
+  "exportDiagnosticsSubtitle": "Um arquivo com as versões e as falhas recentes do app, para pedir ajuda. Sem senhas, tokens nem anotações.",
+  "diagnosticsSavedTo": "Diagnóstico salvo em {path}",
+  "diagnosticsFailed": "Não foi possível exportar o diagnóstico."
 }
