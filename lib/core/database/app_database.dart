@@ -87,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
   final String? deviceId;
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   late final SpeciesDao speciesDao = SpeciesDao(this);
   late final PlantsDao plantsDao = PlantsDao(this);
@@ -134,6 +134,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _createIndexes();
           await _seedFresh();
         },
         onUpgrade: (m, from, to) async {
@@ -158,6 +159,7 @@ class AppDatabase extends _$AppDatabase {
             await m.deleteTable('sync_cursors');
 
             await m.createAll();
+            await _createIndexes();
             await _seedFresh();
             return;
           }
@@ -290,8 +292,46 @@ class AppDatabase extends _$AppDatabase {
             // Forecasts the device fetches itself for the local workspace.
             await m.createTable(localWeatherRegionsTable);
           }
+          if (from < 25) {
+            await _createIndexes();
+          }
         },
       );
+
+  /// Columns the app looks rows up by, per table: a plant's diary, the latest
+  /// entry of a type, what is still to be pushed and the plants of a pot or
+  /// location.
+  static const _indexes = {
+    'entries': [
+      ['plant_id', 'deleted_at', 'date'],
+      ['plant_id', 'type', 'date'],
+      ['local_rev'],
+    ],
+    'entry_photos': [
+      ['entry_id'],
+      ['local_rev'],
+    ],
+    'plants': [
+      ['pot_id'],
+      ['location_id'],
+      ['local_rev'],
+    ],
+    'reminders': [
+      ['plant_id'],
+    ],
+  };
+
+  Future<void> _createIndexes() async {
+    for (final MapEntry(key: table, value: indexes) in _indexes.entries) {
+      final columns = await _columnNames(allTables
+          .firstWhere((t) => t.actualTableName == table));
+      if (columns.isEmpty) continue;
+      for (final index in indexes) {
+        await customStatement('CREATE INDEX IF NOT EXISTS '
+            'idx_${table}_${index.join('_')} ON $table (${index.join(', ')})');
+      }
+    }
+  }
 
   /// Adds locations.exposed_to_rain unless the table is missing or already
   /// has it.

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:polypodium/core/database/app_database.dart';
@@ -738,6 +740,68 @@ void main() {
     final version =
         await db.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), db.schemaVersion);
+  });
+
+  group('indexes', () {
+    Future<Set<String>> indexNames() async => {
+          for (final row in await db
+              .customSelect("SELECT name FROM sqlite_master "
+                  "WHERE type = 'index' AND name LIKE 'idx_%'")
+              .get())
+            row.read<String>('name'),
+        };
+
+    const expected = {
+      'idx_entries_plant_id_deleted_at_date',
+      'idx_entries_plant_id_type_date',
+      'idx_entries_local_rev',
+      'idx_entry_photos_entry_id',
+      'idx_entry_photos_local_rev',
+      'idx_plants_pot_id',
+      'idx_plants_location_id',
+      'idx_plants_local_rev',
+      'idx_reminders_plant_id',
+    };
+
+    test('a new database has them and uses them', () async {
+      expect(await indexNames(), expected);
+      final plan = await db
+          .customSelect('EXPLAIN QUERY PLAN SELECT * FROM entries '
+              "WHERE plant_id = 'p1' AND deleted_at IS NULL "
+              'ORDER BY date DESC')
+          .get();
+      expect(plan.map((r) => r.read<String>('detail')).join('\n'),
+          contains('idx_entries_plant_id_deleted_at_date'));
+    });
+
+    test('migration from v24 adds them, keeping the data', () async {
+      final dir = await Directory.systemTemp.createTemp();
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/ws.db');
+      await db.close();
+      db = AppDatabase.forTesting(NativeDatabase(file));
+      await db.entriesDao.insert(EntriesTableCompanion.insert(
+        id: 'e1',
+        plantId: 'p1',
+        date: DateTime(2026, 1, 1),
+        type: EntryType.irrigation,
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      ));
+      // Back to a v24 file, with one of them already there.
+      for (final name in expected.skip(1)) {
+        await db.customStatement('DROP INDEX $name');
+      }
+      await db.customStatement('PRAGMA user_version = 24');
+      await db.close();
+
+      db = AppDatabase.forTesting(NativeDatabase(file));
+      expect((await db.entriesDao.getByPlant('p1')).single.id, 'e1');
+      expect(await indexNames(), expected);
+      final version =
+          await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), db.schemaVersion);
+    });
   });
 
   test('migrating from before v14 rebuilds plants with the parent column',
