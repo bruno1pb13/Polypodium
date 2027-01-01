@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3/common.dart' show CommonDatabase, SqliteException;
 
 import '../enums.dart';
 import '../l10n/l10n.dart';
@@ -310,8 +312,26 @@ class AppDatabase extends _$AppDatabase {
   static LazyDatabase _openConnection(String fileName) {
     return LazyDatabase(() async {
       final dir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dir.path, fileName));
-      return NativeDatabase.createInBackground(file);
+      return openFile(File(p.join(dir.path, fileName)));
     });
+  }
+
+  /// Opens [file] in a background isolate. Write-ahead logging keeps the
+  /// screens reading while a sync writes; the WorkManager and notification
+  /// isolates open the same file, so writes wait for their locks instead of
+  /// failing with SQLITE_BUSY.
+  @visibleForTesting
+  static QueryExecutor openFile(File file) =>
+      NativeDatabase.createInBackground(file, setup: _configure);
+
+  /// Sent to the background isolate, so it must not capture anything.
+  static void _configure(CommonDatabase raw) {
+    raw.execute('PRAGMA busy_timeout = 5000;');
+    try {
+      raw.execute('PRAGMA journal_mode = WAL;');
+    } on SqliteException {
+      // The switch needs the file to itself the first time. Another isolate
+      // holding it is no reason not to open: the next launch switches.
+    }
   }
 }
