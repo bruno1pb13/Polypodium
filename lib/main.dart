@@ -5,6 +5,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'core/database/database_provider.dart';
@@ -17,6 +18,7 @@ import 'core/notifications/notification_service.dart';
 import 'core/notifications/reminder_availability.dart';
 import 'core/startup/optional_step.dart';
 import 'core/startup/startup_failed_app.dart';
+import 'core/storage/private_files.dart';
 import 'core/sync/auto_sync_controller.dart';
 import 'core/sync/background_sync.dart';
 import 'l10n/app_localizations.dart';
@@ -39,7 +41,9 @@ import 'features/plants/presentation/providers/plants_providers.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/settings/presentation/providers/settings_providers.dart';
 import 'features/weather/presentation/providers/weather_providers.dart';
+import 'features/workspaces/data/workspace_list_backup.dart';
 import 'features/workspaces/data/workspace_repository.dart';
+import 'features/workspaces/presentation/providers/workspace_providers.dart';
 
 /// Background entry point for WorkManager tasks (Android only).
 @pragma('vm:entry-point')
@@ -75,7 +79,14 @@ Future<void> _start() async {
     // All the first frame needs: the settings and workspace providers read
     // the preferences with requireValue.
     final prefs = await container.read(sharedPreferencesProvider.future);
-    await WorkspaceRepository(prefs).ensureBootstrapped();
+    final workspaces = WorkspaceRepository(prefs);
+    if (Platform.isAndroid && workspaces.needsBootstrap()) {
+      await optionalStep('workspace list restore', () async {
+        final dir = await getApplicationDocumentsDirectory();
+        await WorkspaceListBackup(dir).restoreInto(workspaces);
+      });
+    }
+    await workspaces.ensureBootstrapped();
     showIntro = !SettingsRepository(prefs).hasSeenIntro();
   } catch (e, st) {
     AppLog.instance
@@ -120,7 +131,22 @@ void _startExtras(ProviderContainer container, {required bool showIntro}) {
     }));
   }
 
+  if (Platform.isLinux) {
+    unawaited(optionalStep('preferences file', protectPreferencesFile));
+  }
+
   if (Platform.isAndroid) {
+    unawaited(optionalStep('workspace list copy', () async {
+      final backup =
+          WorkspaceListBackup(await getApplicationDocumentsDirectory());
+      void save() => unawaited(optionalStep(
+          'workspace list copy',
+          () => backup.save(container.read(workspacesNotifierProvider),
+              container.read(activeWorkspaceIdNotifierProvider))));
+      container.listen(workspacesNotifierProvider, (_, __) => save());
+      container.listen(activeWorkspaceIdNotifierProvider, (_, __) => save());
+      save();
+    }));
     unawaited(optionalStep('periodic check', () async {
       await Workmanager().initialize(callbackDispatcher);
       // No network constraint: the reminder reschedule must also run

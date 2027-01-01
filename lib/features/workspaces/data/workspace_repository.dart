@@ -30,6 +30,9 @@ class WorkspaceRepository {
 
   bool needsBootstrap() => !_prefs.containsKey(_workspacesKey);
 
+  /// Logged in by a version that predates workspaces.
+  bool hasLegacySession() => _prefs.containsKey(_legacyTokenKey);
+
   List<Workspace> loadAll() {
     final raw = _prefs.getString(_workspacesKey);
     if (raw == null) return [];
