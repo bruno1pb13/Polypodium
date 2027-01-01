@@ -13,14 +13,9 @@ import 'package:polypodium/features/reminders/domain/reminder_model.dart';
 
 class _RecordingPhotoStorage implements PhotoStorage {
   final deleted = <String>[];
-  List<String>? referenced;
 
   @override
   String get baseDirName => 'plant_photos';
-
-  @override
-  Future<void> cleanOrphanPhotos(List<String> referencedPaths) async =>
-      referenced = referencedPaths;
 
   @override
   Future<void> deletePhoto(String path) async => deleted.add(path);
@@ -140,17 +135,17 @@ void main() {
     expect(tombstone.localRev, greaterThan(0));
   });
 
-  test('the retention policy deletes the photos of dropped entries', () async {
+  test('a long history keeps every entry and photo', () async {
     await repo.create(entry('old', 1, photoPaths: ['/old1', '/old2']));
-    for (var day = 2; day <= 31; day++) {
+    for (var day = 2; day <= 60; day++) {
       await repo.create(entry('e$day', day));
     }
-    await repo.create(entry('new', 32, photoPaths: ['/new1', '/new2']));
+    await repo.create(entry('new', 61, photoPaths: ['/new1', '/new2']));
 
-    expect(photos.deleted, ['/old1', '/old2']);
-    expect((await db.entryPhotosDao.getById('old-ph2'))!.deletedAt, isNotNull);
-    // Orphan cleanup keeps every live photo, extra ones included.
-    expect(photos.referenced, unorderedEquals(['/new1', '/new2']));
+    expect(photos.deleted, isEmpty);
+    expect(await repo.getByPlant('p1'), hasLength(61));
+    expect((await repo.getById('old'))!.photos.map((p) => p.path),
+        ['/old1', '/old2']);
   });
 
   test(

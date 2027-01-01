@@ -158,12 +158,17 @@ final class PushCursorToServerProvider
 String _$pushCursorToServerHash() =>
     r'91514ec6534bb0e5117d2b2bc4062ed03d9e81ef';
 
+/// How many rows, of every synced kind, the server hasn't received yet.
+
 @ProviderFor(pendingSyncCount)
 final pendingSyncCountProvider = PendingSyncCountProvider._();
+
+/// How many rows, of every synced kind, the server hasn't received yet.
 
 final class PendingSyncCountProvider
     extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
     with $FutureModifier<int>, $FutureProvider<int> {
+  /// How many rows, of every synced kind, the server hasn't received yet.
   PendingSyncCountProvider._()
       : super(
           from: null,
@@ -189,7 +194,7 @@ final class PendingSyncCountProvider
   }
 }
 
-String _$pendingSyncCountHash() => r'd1bfe432b7927c0cdcd8f35a029c6581ad581dfd';
+String _$pendingSyncCountHash() => r'72f2f74ce359ad32ce47c7dcc4113e8c7fdbdea0';
 
 @ProviderFor(SyncNotifier)
 final syncNotifierProvider = SyncNotifierProvider._();

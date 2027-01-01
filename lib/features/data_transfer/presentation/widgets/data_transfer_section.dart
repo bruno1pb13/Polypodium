@@ -12,6 +12,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../data/data_export_service.dart';
 import '../../data/data_import_service.dart';
 import '../../domain/data_transfer_permission.dart';
+import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../providers/data_transfer_providers.dart';
 
 /// The "Dados" block of the settings screen: export the active workspace to
@@ -91,16 +92,23 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
+    final workspaceId = ref.read(activeWorkspaceIdNotifierProvider);
+    final lastBackup = ref.read(lastBackupAtProvider.notifier);
+    final exporter = ref.read(dataExportServiceProvider);
     try {
-      final bytes =
-          await ref.read(dataExportServiceProvider).buildArchiveBytes();
       final fileName = DataExportService.suggestedFileName();
+      final startedAt = DateTime.now();
 
       if (Platform.isAndroid || Platform.isIOS) {
-        final dir = await getTemporaryDirectory();
+        // Whatever app receives the file may still be reading it when the
+        // share sheet closes, so it is the next export that clears it.
+        final dir = Directory(
+            p.join((await getTemporaryDirectory()).path, 'backup_export'));
+        if (dir.existsSync()) await dir.delete(recursive: true);
+        await dir.create(recursive: true);
         final file = File(p.join(dir.path, fileName));
-        await file.writeAsBytes(bytes);
-        await SharePlus.instance.share(
+        await exporter.writeArchive(file.path);
+        final result = await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: 'application/zip')],
             sharePositionOrigin: box != null
@@ -108,6 +116,9 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
                 : null,
           ),
         );
+        if (result.status != ShareResultStatus.dismissed) {
+          await lastBackup.record(workspaceId, startedAt);
+        }
       } else {
         final location = await getSaveLocation(
           suggestedName: fileName,
@@ -116,7 +127,17 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
           ],
         );
         if (location == null) return;
-        await File(location.path).writeAsBytes(bytes);
+        // Written aside first: a failure halfway must not ruin an older
+        // backup chosen to be replaced.
+        final dir = await Directory.systemTemp.createTemp('polypodium-export');
+        try {
+          final file = File(p.join(dir.path, fileName));
+          await exporter.writeArchive(file.path);
+          await file.copy(location.path);
+        } finally {
+          await dir.delete(recursive: true);
+        }
+        await lastBackup.record(workspaceId, startedAt);
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.dataExportedTo(location.path))),
         );
@@ -163,9 +184,11 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
       );
       if (confirmed != true) return;
 
-      final bytes = await file.readAsBytes();
-      final summary =
-          await ref.read(dataImportServiceProvider).importFromBytes(bytes);
+      final importer = ref.read(dataImportServiceProvider);
+      // Some Android providers hand over a stream without a file behind it.
+      final summary = File(file.path).existsSync()
+          ? await importer.importFromFile(file.path)
+          : await importer.importFromBytes(await file.readAsBytes());
       messenger.showSnackBar(
         SnackBar(
           content: Text(

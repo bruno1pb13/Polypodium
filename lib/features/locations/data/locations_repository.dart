@@ -38,9 +38,7 @@ class LocationsRepository {
     await _db.transaction(() async {
       // Replicates the `KeyAction.setNull` FK behavior that only fires on a
       // real SQLite DELETE, which a soft-delete never triggers.
-      final clearRev = await _db.syncMetaDao.nextRev();
-      await _db.plantsDao
-          .clearLocationForPlants(id, updatedAt: now, rev: clearRev);
+      await _db.plantsDao.clearLocationForPlants(id, updatedAt: now);
       final rev = await _db.syncMetaDao.nextRev();
       await _dao.softDelete(id, deletedAt: now, rev: rev);
     });

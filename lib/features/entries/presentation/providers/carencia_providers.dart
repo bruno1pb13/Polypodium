@@ -1,20 +1,39 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/enums.dart';
 import '../../../defensivos/presentation/providers/defensivos_providers.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../domain/carencia.dart';
+import '../../domain/entry_model.dart';
 import 'entries_providers.dart';
 
-/// Today's carência of a plant, following its entries and the defensivos
-/// catalog as they change. Null when the plant can be harvested.
-final plantCarenciaProvider =
-    Provider.autoDispose.family<CarenciaStatus?, String>((ref, plantId) {
-  final entries = ref.watch(entriesNotifierProvider(plantId)).value;
-  if (entries == null) return null;
+final _pesticideEntriesProvider =
+    StreamProvider.autoDispose<List<EntryModel>>((ref) => ref
+        .watch(entriesRepositoryProvider)
+        .watchOfTypes(const [EntryType.pesticide]));
+
+/// Today's carência of every plant in one, following the entries and the
+/// defensivos catalog as they change. The other plants can be harvested.
+final plantCarenciasProvider =
+    Provider.autoDispose<Map<String, CarenciaStatus>>((ref) {
+  final entries = ref.watch(_pesticideEntriesProvider).value ?? const [];
   final defensivos = ref.watch(defensivosNotifierProvider).value ?? const [];
-  return carenciaOn(
-      DateTime.now(), entries, carenciaDaysByDefensivo(defensivos));
+  final catalog = carenciaDaysByDefensivo(defensivos);
+  final byPlant = <String, List<EntryModel>>{};
+  for (final entry in entries) {
+    (byPlant[entry.plantId] ??= []).add(entry);
+  }
+  final now = DateTime.now();
+  return {
+    for (final MapEntry(key: plantId, value: applied) in byPlant.entries)
+      if (carenciaOn(now, applied, catalog) case final status?) plantId: status,
+  };
 });
+
+/// [plantCarenciasProvider] for one plant; null when it can be harvested.
+final plantCarenciaProvider =
+    Provider.autoDispose.family<CarenciaStatus?, String>((ref, plantId) =>
+        ref.watch(plantCarenciasProvider.select((all) => all[plantId])));
 
 typedef PlantCarencia = ({
   String plantId,

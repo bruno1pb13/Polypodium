@@ -58,9 +58,6 @@ class _FakePhotoStorage implements PhotoStorage {
   Future<void> deletePhoto(String path) async => deleted.add(path);
 
   @override
-  Future<void> cleanOrphanPhotos(List<String> referencedPaths) async {}
-
-  @override
   Future<String> savePhotoBytes(List<int> bytes, String fileName) async => '';
 
   @override

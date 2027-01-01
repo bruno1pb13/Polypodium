@@ -18,9 +18,6 @@ class MockPhotoStorage implements PhotoStorage {
   String get baseDirName => 'plant_photos';
 
   @override
-  Future<void> cleanOrphanPhotos(List<String> referencedPaths) async {}
-
-  @override
   Future<void> deletePhoto(String path) async {}
 
   @override

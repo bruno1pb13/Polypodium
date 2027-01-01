@@ -75,17 +75,18 @@ class RemindersDao extends DatabaseAccessor<AppDatabase>
 
   /// Soft-deletes every active reminder of [plantId] (replicating the
   /// `KeyAction.cascade` FK behavior that only fires on a real SQLite
-  /// DELETE).
+  /// DELETE), each as its own local write.
   Future<void> softDeleteByPlant(String plantId,
-          {required DateTime deletedAt, required int rev}) =>
-      (update(remindersTable)
-            ..where((t) => t.plantId.equals(plantId) & t.deletedAt.isNull()))
-          .write(RemindersTableCompanion(
-        deletedAt: Value(deletedAt),
-        updatedAt: Value(deletedAt),
-        localRev: Value(rev),
-        deviceId: Value(attachedDatabase.deviceId),
-      ));
+      {required DateTime deletedAt}) async {
+    final rows = await (select(remindersTable)
+          ..where((t) => t.plantId.equals(plantId) & t.deletedAt.isNull()))
+        .get();
+    for (final row in rows) {
+      await softDelete(row.id,
+          deletedAt: deletedAt,
+          rev: await attachedDatabase.syncMetaDao.nextRev());
+    }
+  }
 
   Future<List<RemindersTableData>> changesSince(int since,
           {required int limit}) =>

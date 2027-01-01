@@ -67,21 +67,13 @@ Future<int?> pushCursorToServer(Ref ref) async {
   return db.syncCursorsDao.getCursor(syncServerPeerId, syncDirectionPush);
 }
 
+/// How many rows, of every synced kind, the server hasn't received yet.
 @riverpod
 Future<int> pendingSyncCount(Ref ref) async {
   final cursor = await ref.watch(pushCursorToServerProvider.future);
   if (cursor == null) return 0;
 
-  final db = ref.watch(appDatabaseProvider);
-  const noLimit = 0x7fffffff;
-  final counts = await Future.wait([
-    db.speciesDao.changesSince(cursor, limit: noLimit),
-    db.plantsDao.changesSince(cursor, limit: noLimit),
-    db.entriesDao.changesSince(cursor, limit: noLimit),
-    db.locationsDao.changesSince(cursor, limit: noLimit),
-    db.soilsDao.changesSince(cursor, limit: noLimit),
-  ]);
-  return counts.fold<int>(0, (sum, list) => sum + list.length);
+  return ref.watch(appDatabaseProvider).countLocalChangesSince(cursor);
 }
 
 @riverpod

@@ -219,8 +219,12 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
 
   Future<void> _deleteWorkspaceStorage(Workspace workspace) async {
     final dir = await getApplicationDocumentsDirectory();
+    final dbPath = p.join(dir.path, dbFileNameFor(workspace));
     final targets = <FileSystemEntity>[
-      File(p.join(dir.path, dbFileNameFor(workspace))),
+      File(dbPath),
+      // Left behind when another connection was still open.
+      File('$dbPath-wal'),
+      File('$dbPath-shm'),
       Directory(p.join(dir.path, photoDirNameFor(workspace))),
     ];
     for (final target in targets) {

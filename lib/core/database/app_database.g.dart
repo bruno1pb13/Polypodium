@@ -7754,6 +7754,371 @@ class LocalWeatherRegionsTableCompanion
   }
 }
 
+class $PhotoRecordsTableTable extends PhotoRecordsTable
+    with TableInfo<$PhotoRecordsTableTable, PhotoRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhotoRecordsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityIdMeta =
+      const VerificationMeta('entityId');
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+      'entity_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _entityTypeMeta =
+      const VerificationMeta('entityType');
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+      'entity_type', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+      'status', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _photoKeyMeta =
+      const VerificationMeta('photoKey');
+  @override
+  late final GeneratedColumn<String> photoKey = GeneratedColumn<String>(
+      'photo_key', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _photoPathMeta =
+      const VerificationMeta('photoPath');
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+      'photo_path', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _checkedAtMeta =
+      const VerificationMeta('checkedAt');
+  @override
+  late final GeneratedColumn<DateTime> checkedAt = GeneratedColumn<DateTime>(
+      'checked_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [entityId, entityType, status, photoKey, photoPath, checkedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'photo_records';
+  @override
+  VerificationContext validateIntegrity(Insertable<PhotoRecordRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity_id')) {
+      context.handle(_entityIdMeta,
+          entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta));
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+          _entityTypeMeta,
+          entityType.isAcceptableOrUnknown(
+              data['entity_type']!, _entityTypeMeta));
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta,
+          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('photo_key')) {
+      context.handle(_photoKeyMeta,
+          photoKey.isAcceptableOrUnknown(data['photo_key']!, _photoKeyMeta));
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(_photoPathMeta,
+          photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta));
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(_checkedAtMeta,
+          checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta));
+    } else if (isInserting) {
+      context.missing(_checkedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entityId};
+  @override
+  PhotoRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhotoRecordRow(
+      entityId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_id'])!,
+      entityType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entity_type'])!,
+      status: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+      photoKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}photo_key']),
+      photoPath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}photo_path']),
+      checkedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}checked_at'])!,
+    );
+  }
+
+  @override
+  $PhotoRecordsTableTable createAlias(String alias) {
+    return $PhotoRecordsTableTable(attachedDatabase, alias);
+  }
+}
+
+class PhotoRecordRow extends DataClass implements Insertable<PhotoRecordRow> {
+  /// Id of the entry or entry photo.
+  final String entityId;
+  final String entityType;
+
+  /// Name of a PhotoRecordStatus.
+  final String status;
+
+  /// Stored: the file's key on the server. Download failed: the key the
+  /// server doesn't have. Upload failed: the key of an earlier photo the
+  /// server still has, if any.
+  final String? photoKey;
+
+  /// The row's local file when this was recorded; a row pointing at another
+  /// one since has outgrown the record.
+  final String? photoPath;
+
+  /// Last attempt.
+  final DateTime checkedAt;
+  const PhotoRecordRow(
+      {required this.entityId,
+      required this.entityType,
+      required this.status,
+      this.photoKey,
+      this.photoPath,
+      required this.checkedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity_id'] = Variable<String>(entityId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || photoKey != null) {
+      map['photo_key'] = Variable<String>(photoKey);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    map['checked_at'] = Variable<DateTime>(checkedAt);
+    return map;
+  }
+
+  PhotoRecordsTableCompanion toCompanion(bool nullToAbsent) {
+    return PhotoRecordsTableCompanion(
+      entityId: Value(entityId),
+      entityType: Value(entityType),
+      status: Value(status),
+      photoKey: photoKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoKey),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      checkedAt: Value(checkedAt),
+    );
+  }
+
+  factory PhotoRecordRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhotoRecordRow(
+      entityId: serializer.fromJson<String>(json['entityId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      status: serializer.fromJson<String>(json['status']),
+      photoKey: serializer.fromJson<String?>(json['photoKey']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      checkedAt: serializer.fromJson<DateTime>(json['checkedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityId': serializer.toJson<String>(entityId),
+      'entityType': serializer.toJson<String>(entityType),
+      'status': serializer.toJson<String>(status),
+      'photoKey': serializer.toJson<String?>(photoKey),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'checkedAt': serializer.toJson<DateTime>(checkedAt),
+    };
+  }
+
+  PhotoRecordRow copyWith(
+          {String? entityId,
+          String? entityType,
+          String? status,
+          Value<String?> photoKey = const Value.absent(),
+          Value<String?> photoPath = const Value.absent(),
+          DateTime? checkedAt}) =>
+      PhotoRecordRow(
+        entityId: entityId ?? this.entityId,
+        entityType: entityType ?? this.entityType,
+        status: status ?? this.status,
+        photoKey: photoKey.present ? photoKey.value : this.photoKey,
+        photoPath: photoPath.present ? photoPath.value : this.photoPath,
+        checkedAt: checkedAt ?? this.checkedAt,
+      );
+  PhotoRecordRow copyWithCompanion(PhotoRecordsTableCompanion data) {
+    return PhotoRecordRow(
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      entityType:
+          data.entityType.present ? data.entityType.value : this.entityType,
+      status: data.status.present ? data.status.value : this.status,
+      photoKey: data.photoKey.present ? data.photoKey.value : this.photoKey,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoRecordRow(')
+          ..write('entityId: $entityId, ')
+          ..write('entityType: $entityType, ')
+          ..write('status: $status, ')
+          ..write('photoKey: $photoKey, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('checkedAt: $checkedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(entityId, entityType, status, photoKey, photoPath, checkedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhotoRecordRow &&
+          other.entityId == this.entityId &&
+          other.entityType == this.entityType &&
+          other.status == this.status &&
+          other.photoKey == this.photoKey &&
+          other.photoPath == this.photoPath &&
+          other.checkedAt == this.checkedAt);
+}
+
+class PhotoRecordsTableCompanion extends UpdateCompanion<PhotoRecordRow> {
+  final Value<String> entityId;
+  final Value<String> entityType;
+  final Value<String> status;
+  final Value<String?> photoKey;
+  final Value<String?> photoPath;
+  final Value<DateTime> checkedAt;
+  final Value<int> rowid;
+  const PhotoRecordsTableCompanion({
+    this.entityId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.status = const Value.absent(),
+    this.photoKey = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.checkedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhotoRecordsTableCompanion.insert({
+    required String entityId,
+    required String entityType,
+    required String status,
+    this.photoKey = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    required DateTime checkedAt,
+    this.rowid = const Value.absent(),
+  })  : entityId = Value(entityId),
+        entityType = Value(entityType),
+        status = Value(status),
+        checkedAt = Value(checkedAt);
+  static Insertable<PhotoRecordRow> custom({
+    Expression<String>? entityId,
+    Expression<String>? entityType,
+    Expression<String>? status,
+    Expression<String>? photoKey,
+    Expression<String>? photoPath,
+    Expression<DateTime>? checkedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityId != null) 'entity_id': entityId,
+      if (entityType != null) 'entity_type': entityType,
+      if (status != null) 'status': status,
+      if (photoKey != null) 'photo_key': photoKey,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (checkedAt != null) 'checked_at': checkedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhotoRecordsTableCompanion copyWith(
+      {Value<String>? entityId,
+      Value<String>? entityType,
+      Value<String>? status,
+      Value<String?>? photoKey,
+      Value<String?>? photoPath,
+      Value<DateTime>? checkedAt,
+      Value<int>? rowid}) {
+    return PhotoRecordsTableCompanion(
+      entityId: entityId ?? this.entityId,
+      entityType: entityType ?? this.entityType,
+      status: status ?? this.status,
+      photoKey: photoKey ?? this.photoKey,
+      photoPath: photoPath ?? this.photoPath,
+      checkedAt: checkedAt ?? this.checkedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (photoKey.present) {
+      map['photo_key'] = Variable<String>(photoKey.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<DateTime>(checkedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotoRecordsTableCompanion(')
+          ..write('entityId: $entityId, ')
+          ..write('entityType: $entityType, ')
+          ..write('status: $status, ')
+          ..write('photoKey: $photoKey, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('checkedAt: $checkedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7781,6 +8146,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $WateringAdjustmentsTableTable(this);
   late final $LocalWeatherRegionsTableTable localWeatherRegionsTable =
       $LocalWeatherRegionsTableTable(this);
+  late final $PhotoRecordsTableTable photoRecordsTable =
+      $PhotoRecordsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7801,7 +8168,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         syncEntityTypesTable,
         syncConfirmedEntityTypesTable,
         wateringAdjustmentsTable,
-        localWeatherRegionsTable
+        localWeatherRegionsTable,
+        photoRecordsTable
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -13074,6 +13442,196 @@ typedef $$LocalWeatherRegionsTableTableProcessedTableManager
         ),
         LocalWeatherRegionsTableData,
         PrefetchHooks Function()>;
+typedef $$PhotoRecordsTableTableCreateCompanionBuilder
+    = PhotoRecordsTableCompanion Function({
+  required String entityId,
+  required String entityType,
+  required String status,
+  Value<String?> photoKey,
+  Value<String?> photoPath,
+  required DateTime checkedAt,
+  Value<int> rowid,
+});
+typedef $$PhotoRecordsTableTableUpdateCompanionBuilder
+    = PhotoRecordsTableCompanion Function({
+  Value<String> entityId,
+  Value<String> entityType,
+  Value<String> status,
+  Value<String?> photoKey,
+  Value<String?> photoPath,
+  Value<DateTime> checkedAt,
+  Value<int> rowid,
+});
+
+class $$PhotoRecordsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $PhotoRecordsTableTable> {
+  $$PhotoRecordsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get photoKey => $composableBuilder(
+      column: $table.photoKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+      column: $table.photoPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get checkedAt => $composableBuilder(
+      column: $table.checkedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$PhotoRecordsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $PhotoRecordsTableTable> {
+  $$PhotoRecordsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entityId => $composableBuilder(
+      column: $table.entityId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status => $composableBuilder(
+      column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get photoKey => $composableBuilder(
+      column: $table.photoKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+      column: $table.photoPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get checkedAt => $composableBuilder(
+      column: $table.checkedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PhotoRecordsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PhotoRecordsTableTable> {
+  $$PhotoRecordsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+      column: $table.entityType, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get photoKey =>
+      $composableBuilder(column: $table.photoKey, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
+}
+
+class $$PhotoRecordsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PhotoRecordsTableTable,
+    PhotoRecordRow,
+    $$PhotoRecordsTableTableFilterComposer,
+    $$PhotoRecordsTableTableOrderingComposer,
+    $$PhotoRecordsTableTableAnnotationComposer,
+    $$PhotoRecordsTableTableCreateCompanionBuilder,
+    $$PhotoRecordsTableTableUpdateCompanionBuilder,
+    (
+      PhotoRecordRow,
+      BaseReferences<_$AppDatabase, $PhotoRecordsTableTable, PhotoRecordRow>
+    ),
+    PhotoRecordRow,
+    PrefetchHooks Function()> {
+  $$PhotoRecordsTableTableTableManager(
+      _$AppDatabase db, $PhotoRecordsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhotoRecordsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhotoRecordsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhotoRecordsTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> entityId = const Value.absent(),
+            Value<String> entityType = const Value.absent(),
+            Value<String> status = const Value.absent(),
+            Value<String?> photoKey = const Value.absent(),
+            Value<String?> photoPath = const Value.absent(),
+            Value<DateTime> checkedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PhotoRecordsTableCompanion(
+            entityId: entityId,
+            entityType: entityType,
+            status: status,
+            photoKey: photoKey,
+            photoPath: photoPath,
+            checkedAt: checkedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String entityId,
+            required String entityType,
+            required String status,
+            Value<String?> photoKey = const Value.absent(),
+            Value<String?> photoPath = const Value.absent(),
+            required DateTime checkedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PhotoRecordsTableCompanion.insert(
+            entityId: entityId,
+            entityType: entityType,
+            status: status,
+            photoKey: photoKey,
+            photoPath: photoPath,
+            checkedAt: checkedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PhotoRecordsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PhotoRecordsTableTable,
+    PhotoRecordRow,
+    $$PhotoRecordsTableTableFilterComposer,
+    $$PhotoRecordsTableTableOrderingComposer,
+    $$PhotoRecordsTableTableAnnotationComposer,
+    $$PhotoRecordsTableTableCreateCompanionBuilder,
+    $$PhotoRecordsTableTableUpdateCompanionBuilder,
+    (
+      PhotoRecordRow,
+      BaseReferences<_$AppDatabase, $PhotoRecordsTableTable, PhotoRecordRow>
+    ),
+    PhotoRecordRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13114,4 +13672,6 @@ class $AppDatabaseManager {
   $$LocalWeatherRegionsTableTableTableManager get localWeatherRegionsTable =>
       $$LocalWeatherRegionsTableTableTableManager(
           _db, _db.localWeatherRegionsTable);
+  $$PhotoRecordsTableTableTableManager get photoRecordsTable =>
+      $$PhotoRecordsTableTableTableManager(_db, _db.photoRecordsTable);
 }

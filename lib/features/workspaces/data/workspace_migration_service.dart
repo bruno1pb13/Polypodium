@@ -34,6 +34,7 @@ class WorkspaceMigrationService {
     if ((await db.speciesDao.getAll()).isNotEmpty) return true;
     if ((await db.soilsDao.getAllSoils()).any((s) => !s.isSeeded)) return true;
     if ((await db.locationsDao.getAll()).isNotEmpty) return true;
+    if ((await db.potsDao.getAll()).isNotEmpty) return true;
     if ((await db.defensivosDao.getAllDefensivos()).isNotEmpty) return true;
     if ((await db.plantsDao.getAll()).isNotEmpty) return true;
     if ((await db.entriesDao.getAll()).isNotEmpty) return true;
@@ -62,7 +63,8 @@ class WorkspaceMigrationService {
   }
 
   /// Core of [migrateLocalInto], split out so it can be exercised in tests
-  /// against in-memory databases instead of real files.
+  /// against in-memory databases instead of real files. Can be run again
+  /// after stopping halfway: rows already copied are left as they are.
   Future<void> migrateData({
     required AppDatabase sourceDb,
     required AppDatabase targetDb,
@@ -71,6 +73,7 @@ class WorkspaceMigrationService {
     await _migrateSpecies(sourceDb, targetDb);
     await _migrateSoils(sourceDb, targetDb);
     await _migrateLocations(sourceDb, targetDb);
+    await _migratePots(sourceDb, targetDb);
     await _migrateDefensivos(sourceDb, targetDb);
     await _migratePlants(sourceDb, targetDb);
     await _migrateEntries(sourceDb, targetDb, targetPhotos);
@@ -78,8 +81,19 @@ class WorkspaceMigrationService {
     await _migrateReminders(sourceDb, targetDb);
   }
 
+  /// Whether a row last changed at [sourceUpdatedAt] still has to be copied,
+  /// given the target's row of the same id, if any. One deleted there stays
+  /// deleted; one copied by an earlier attempt goes again only if the local
+  /// row was edited since.
+  bool _pending(
+          DateTime sourceUpdatedAt, DateTime? updatedAt, DateTime? deletedAt) =>
+      deletedAt == null &&
+      (updatedAt == null || updatedAt.isBefore(sourceUpdatedAt));
+
   Future<void> _migrateSpecies(AppDatabase source, AppDatabase target) async {
     for (final row in await source.speciesDao.getAll()) {
+      final copy = await target.speciesDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.speciesDao.upsert(SpeciesTableCompanion.insert(
@@ -106,6 +120,12 @@ class WorkspaceMigrationService {
   Future<void> _migrateSoils(AppDatabase source, AppDatabase target) async {
     for (final row in await source.soilsDao.getAllSoils()) {
       if (row.isSeeded) continue;
+      final copy = await target.soilsDao.getSoilById(row.id);
+      // A default soil the user edited replaces the target's pristine one.
+      if (copy?.isSeeded != true &&
+          !_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) {
+        continue;
+      }
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.soilsDao.insertSoil(SoilsTableCompanion.insert(
@@ -127,6 +147,8 @@ class WorkspaceMigrationService {
   Future<void> _migrateLocations(
       AppDatabase source, AppDatabase target) async {
     for (final row in await source.locationsDao.getAll()) {
+      final copy = await target.locationsDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.locationsDao.upsert(LocationsTableCompanion.insert(
@@ -145,8 +167,33 @@ class WorkspaceMigrationService {
     }
   }
 
+  Future<void> _migratePots(AppDatabase source, AppDatabase target) async {
+    for (final row in await source.potsDao.getAll()) {
+      final copy = await target.potsDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
+      await target.transaction(() async {
+        final rev = await target.syncMetaDao.nextRev();
+        await target.potsDao.upsert(PotsTableCompanion.insert(
+          id: row.id,
+          name: row.name,
+          kind: Value(row.kind),
+          diameterCm: Value(row.diameterCm),
+          material: Value(row.material),
+          locationId: Value(row.locationId),
+          notes: Value(row.notes),
+          createdAt: row.createdAt,
+          updatedAt: DateTime.now(),
+          localRev: Value(rev),
+          deviceId: Value(target.deviceId),
+        ));
+      });
+    }
+  }
+
   Future<void> _migrateDefensivos(AppDatabase source, AppDatabase target) async {
     for (final row in await source.defensivosDao.getAllDefensivos()) {
+      final copy = await target.defensivosDao.getDefensivoById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.defensivosDao
@@ -170,6 +217,8 @@ class WorkspaceMigrationService {
 
   Future<void> _migratePlants(AppDatabase source, AppDatabase target) async {
     for (final row in await source.plantsDao.getAll()) {
+      final copy = await target.plantsDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.plantsDao.upsert(PlantsTableCompanion.insert(
@@ -187,6 +236,7 @@ class WorkspaceMigrationService {
           statusChangedAt: Value(row.statusChangedAt),
           parentPlantId: Value(row.parentPlantId),
           coverPhotoId: Value(row.coverPhotoId),
+          potId: Value(row.potId),
           createdAt: row.createdAt,
           updatedAt: DateTime.now(),
           localRev: Value(rev),
@@ -205,6 +255,8 @@ class WorkspaceMigrationService {
     PhotoStorage targetPhotos,
   ) async {
     for (final row in await source.entriesDao.getAll()) {
+      final copy = await target.entriesDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       String? photoPath;
       if (row.photoPath != null) {
         final file = File(row.photoPath!);
@@ -215,7 +267,7 @@ class WorkspaceMigrationService {
 
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
-        await target.entriesDao.insert(EntriesTableCompanion.insert(
+        await target.entriesDao.upsert(EntriesTableCompanion.insert(
           id: row.id,
           plantId: row.plantId,
           date: row.date,
@@ -241,6 +293,8 @@ class WorkspaceMigrationService {
     PhotoStorage targetPhotos,
   ) async {
     for (final row in await source.entryPhotosDao.getAll()) {
+      final copy = await target.entryPhotosDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       final file = File(row.photoPath);
       if (!await file.exists()) continue;
       final photoPath = await targetPhotos.savePhoto(file);
@@ -263,6 +317,8 @@ class WorkspaceMigrationService {
 
   Future<void> _migrateReminders(AppDatabase source, AppDatabase target) async {
     for (final row in await source.remindersDao.getAll()) {
+      final copy = await target.remindersDao.getById(row.id);
+      if (!_pending(row.updatedAt, copy?.updatedAt, copy?.deletedAt)) continue;
       await target.transaction(() async {
         final rev = await target.syncMetaDao.nextRev();
         await target.remindersDao.upsert(RemindersTableCompanion.insert(

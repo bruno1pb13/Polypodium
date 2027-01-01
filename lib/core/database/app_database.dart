@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:sqlite3/common.dart' show CommonDatabase, SqliteException;
 
 import '../enums.dart';
 import '../l10n/l10n.dart';
@@ -30,6 +32,7 @@ import '../../features/weather/data/local_weather_regions_table.dart';
 import '../../features/weather/data/watering_adjustments_dao.dart';
 import '../../features/weather/data/watering_adjustments_table.dart';
 import 'converters.dart';
+import 'photo_records_table.dart';
 import 'sync_cursors_dao.dart';
 import 'sync_cursors_table.dart';
 import 'sync_meta_dao.dart';
@@ -46,6 +49,7 @@ export '../../features/soils/data/soils_table.dart';
 export '../../features/species/data/species_table.dart';
 export '../../features/weather/data/local_weather_regions_table.dart';
 export '../../features/weather/data/watering_adjustments_table.dart';
+export 'photo_records_table.dart';
 export 'sync_cursors_table.dart';
 export 'sync_meta_table.dart';
 
@@ -69,6 +73,7 @@ part 'app_database.g.dart';
     SyncConfirmedEntityTypesTable,
     WateringAdjustmentsTable,
     LocalWeatherRegionsTable,
+    PhotoRecordsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -85,7 +90,7 @@ class AppDatabase extends _$AppDatabase {
   final String? deviceId;
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   late final SpeciesDao speciesDao = SpeciesDao(this);
   late final PlantsDao plantsDao = PlantsDao(this);
@@ -132,6 +137,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _createIndexes();
           await _seedFresh();
         },
         onUpgrade: (m, from, to) async {
@@ -156,6 +162,7 @@ class AppDatabase extends _$AppDatabase {
             await m.deleteTable('sync_cursors');
 
             await m.createAll();
+            await _createIndexes();
             await _seedFresh();
             return;
           }
@@ -288,8 +295,47 @@ class AppDatabase extends _$AppDatabase {
             // Forecasts the device fetches itself for the local workspace.
             await m.createTable(localWeatherRegionsTable);
           }
+          if (from < 25) {
+            await m.createTable(photoRecordsTable);
+            await _createIndexes();
+          }
         },
       );
+
+  /// Columns the app looks rows up by, per table: a plant's diary, the latest
+  /// entry of a type, what is still to be pushed and the plants of a pot or
+  /// location.
+  static const _indexes = {
+    'entries': [
+      ['plant_id', 'deleted_at', 'date'],
+      ['plant_id', 'type', 'date'],
+      ['local_rev'],
+    ],
+    'entry_photos': [
+      ['entry_id'],
+      ['local_rev'],
+    ],
+    'plants': [
+      ['pot_id'],
+      ['location_id'],
+      ['local_rev'],
+    ],
+    'reminders': [
+      ['plant_id'],
+    ],
+  };
+
+  Future<void> _createIndexes() async {
+    for (final MapEntry(key: table, value: indexes) in _indexes.entries) {
+      final columns = await _columnNames(allTables
+          .firstWhere((t) => t.actualTableName == table));
+      if (columns.isEmpty) continue;
+      for (final index in indexes) {
+        await customStatement('CREATE INDEX IF NOT EXISTS '
+            'idx_${table}_${index.join('_')} ON $table (${index.join(', ')})');
+      }
+    }
+  }
 
   /// Adds locations.exposed_to_rain unless the table is missing or already
   /// has it.
@@ -301,6 +347,29 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// How many synced rows (tombstones included) were written here past the
+  /// local rev [cursor].
+  Future<int> countLocalChangesSince(int cursor) async {
+    final tables = <TableInfo>[
+      speciesTable,
+      soilsTable,
+      locationsTable,
+      potsTable,
+      defensivosTable,
+      plantsTable,
+      entriesTable,
+      entryPhotosTable,
+      remindersTable,
+    ];
+    final counts = [
+      for (final table in tables)
+        '(SELECT COUNT(*) FROM ${table.actualTableName} WHERE local_rev > ?1)',
+    ];
+    final row = await customSelect('SELECT ${counts.join(' + ')} AS pending',
+        variables: [Variable.withInt(cursor)]).getSingle();
+    return row.read<int>('pending');
+  }
+
   Future<List<String>> _columnNames(TableInfo table) =>
       customSelect('SELECT name FROM pragma_table_info(?)',
               variables: [Variable(table.actualTableName)])
@@ -310,8 +379,26 @@ class AppDatabase extends _$AppDatabase {
   static LazyDatabase _openConnection(String fileName) {
     return LazyDatabase(() async {
       final dir = await getApplicationDocumentsDirectory();
-      final file = File(p.join(dir.path, fileName));
-      return NativeDatabase.createInBackground(file);
+      return openFile(File(p.join(dir.path, fileName)));
     });
+  }
+
+  /// Opens [file] in a background isolate. Write-ahead logging keeps the
+  /// screens reading while a sync writes; the WorkManager and notification
+  /// isolates open the same file, so writes wait for their locks instead of
+  /// failing with SQLITE_BUSY.
+  @visibleForTesting
+  static QueryExecutor openFile(File file) =>
+      NativeDatabase.createInBackground(file, setup: _configure);
+
+  /// Sent to the background isolate, so it must not capture anything.
+  static void _configure(CommonDatabase raw) {
+    raw.execute('PRAGMA busy_timeout = 5000;');
+    try {
+      raw.execute('PRAGMA journal_mode = WAL;');
+    } on SqliteException {
+      // The switch needs the file to itself the first time. Another isolate
+      // holding it is no reason not to open: the next launch switches.
+    }
   }
 }
