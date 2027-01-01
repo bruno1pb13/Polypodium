@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/entries/presentation/providers/entries_providers.dart';
 import '../../features/plants/presentation/providers/plants_providers.dart';
 import '../../features/plants/presentation/screens/plant_detail_screen.dart';
+import '../diagnostics/app_log.dart';
 import 'notification_service.dart';
 import 'reminder_payload.dart';
 
@@ -50,8 +51,8 @@ class NotificationResponseHandler {
           }
       }
     } catch (e) {
-      // ignore: avoid_print
-      print('[NotificationResponseHandler] Failed to handle response: $e');
+      AppLog.instance
+          .write('Notifications', 'response not handled', error: e);
     }
   }
 
