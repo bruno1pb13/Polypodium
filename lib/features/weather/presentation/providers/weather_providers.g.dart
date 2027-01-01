@@ -391,7 +391,7 @@ final class LocalWateringRulesNotifierProvider
 }
 
 String _$localWateringRulesNotifierHash() =>
-    r'b76a8c0e70f48631bdc595b78270de34f6df1bfc';
+    r'1f7ed40b0c7b8183f1019ec8028960ad60ea7dfe';
 
 /// The watering rules of the local workspace's weather advice, tuned in
 /// the weather settings (see SettingsRepository.getLocalWateringRules).

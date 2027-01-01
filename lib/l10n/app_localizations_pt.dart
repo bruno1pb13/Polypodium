@@ -3554,4 +3554,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.';
+
+  @override
+  String get remindersBlockedTitle => 'As notificações estão bloqueadas';
+
+  @override
+  String get remindersBlockedBody =>
+      'O sistema não deixa o Polypodium mostrar avisos. Permita as notificações para receber os lembretes.';
+
+  @override
+  String get remindersAllow => 'Permitir';
+
+  @override
+  String get settingsRemindersBlocked => 'Bloqueados pelo sistema';
+
+  @override
+  String get remindersInexactTitle =>
+      'Os lembretes podem atrasar alguns minutos';
+
+  @override
+  String get remindersInexactBody =>
+      'Para recebê-los na hora certa, permita alarmes exatos nas configurações do sistema.';
+
+  @override
+  String get remindersWhileOpenSubtitle =>
+      'Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia.';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/links/external_links.dart';
+import '../../../../core/notifications/reminder_availability.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/updates/distribution_channel.dart';
 import '../../../../core/updates/update_controller.dart';
@@ -21,7 +22,10 @@ class RemindersSettings extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notificationsEnabled = ref.watch(notificationsEnabledNotifierProvider);
+    final availability = ref.watch(reminderAvailabilityProvider).value;
+    // Until the OS answers, what the user chose.
+    final bool active = availability?.isActive ??
+        ref.watch(notificationsEnabledNotifierProvider);
     final notificationTime = ref.watch(notificationTimeNotifierProvider);
 
     return Column(
@@ -29,17 +33,43 @@ class RemindersSettings extends ConsumerWidget {
       children: [
         SwitchListTile(
           title: Text(context.l10n.wateringNotifications),
-          subtitle: Text(context.l10n.wateringNotificationsSubtitle),
+          subtitle: Text(availability?.delivery == ReminderDelivery.whileOpen
+              ? context.l10n.remindersWhileOpenSubtitle
+              : context.l10n.wateringNotificationsSubtitle),
           secondary: const Icon(Icons.notifications_outlined),
-          value: notificationsEnabled,
+          value: active,
           onChanged: (value) {
             ref
                 .read(notificationsEnabledNotifierProvider.notifier)
                 .setEnabled(value);
           },
         ),
+        if (availability?.isBlocked ?? false)
+          ListTile(
+            leading: Icon(Icons.notifications_off_outlined,
+                color: Theme.of(context).colorScheme.error),
+            title: Text(context.l10n.remindersBlockedTitle),
+            subtitle: Text(context.l10n.remindersBlockedBody),
+            trailing: TextButton(
+              onPressed: () => _allow(context, ref),
+              child: Text(context.l10n.remindersAllow),
+            ),
+          ),
+        if (availability != null &&
+            availability.isActive &&
+            !availability.exactTime)
+          ListTile(
+            leading: const Icon(Icons.alarm_outlined),
+            title: Text(context.l10n.remindersInexactTitle),
+            subtitle: Text(context.l10n.remindersInexactBody),
+            trailing: TextButton(
+              onPressed: () =>
+                  ref.read(reminderPermissionsProvider).requestExact(),
+              child: Text(context.l10n.remindersAllow),
+            ),
+          ),
         ListTile(
-          enabled: notificationsEnabled,
+          enabled: active,
           leading: const Icon(Icons.schedule_outlined),
           title: Text(context.l10n.notificationTime),
           subtitle: Text(context.l10n.notificationTimeSubtitle),
@@ -61,6 +91,14 @@ class RemindersSettings extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Asks again; when the OS refuses without asking (the user denied it
+  /// before), its settings are the only way left.
+  Future<void> _allow(BuildContext context, WidgetRef ref) async {
+    final permissions = ref.read(reminderPermissionsProvider);
+    if (!await permissions.request()) await permissions.openSystemSettings();
+    if (context.mounted) ref.invalidate(reminderPermissionStateProvider);
   }
 }
 

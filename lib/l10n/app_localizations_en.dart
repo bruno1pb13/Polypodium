@@ -3550,4 +3550,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.';
+
+  @override
+  String get remindersBlockedTitle => 'Notifications are blocked';
+
+  @override
+  String get remindersBlockedBody =>
+      'The system doesn\'t let Polypodium show notifications. Allow them to get your reminders.';
+
+  @override
+  String get remindersAllow => 'Allow';
+
+  @override
+  String get settingsRemindersBlocked => 'Blocked by the system';
+
+  @override
+  String get remindersInexactTitle => 'Reminders can be a few minutes late';
+
+  @override
+  String get remindersInexactBody =>
+      'To get them right on time, allow exact alarms in the system settings.';
+
+  @override
+  String get remindersWhileOpenSubtitle =>
+      'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.';
 }

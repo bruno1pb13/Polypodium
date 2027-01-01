@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/database/app_database.dart';
 import 'package:polypodium/core/database/database_provider.dart';
+import 'package:polypodium/core/notifications/reminder_availability.dart';
 import 'package:polypodium/core/sync/sync_providers.dart';
 import 'package:polypodium/features/data_transfer/domain/data_transfer_permission.dart';
 import 'package:polypodium/features/data_transfer/presentation/providers/data_transfer_providers.dart';
@@ -32,6 +33,41 @@ class _FakePlantsRepository implements PlantsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakePermissions implements ReminderPermissions {
+  _FakePermissions({
+    this.granted = false,
+    this.grantsOnRequest = false,
+    this.exact = true,
+    this.delivery = ReminderDelivery.scheduled,
+  });
+
+  bool granted;
+  final bool grantsOnRequest;
+  final bool exact;
+  final calls = <String>[];
+
+  @override
+  final ReminderDelivery delivery;
+
+  @override
+  Future<bool> isGranted() async => granted;
+
+  @override
+  Future<bool> request() async {
+    calls.add('request');
+    return granted = granted || grantsOnRequest;
+  }
+
+  @override
+  Future<bool> canBeExact() async => exact;
+
+  @override
+  Future<void> requestExact() async => calls.add('exact');
+
+  @override
+  Future<void> openSystemSettings() async => calls.add('settings');
+}
+
 class _NoLocations extends LocationsNotifier {
   @override
   Stream<List<LocationModel>> build() => Stream.value(const []);
@@ -54,7 +90,8 @@ void main() {
   Future<void> pump(WidgetTester tester, Workspace workspace,
       {Size size = const Size(800, 2000),
       ThemeData? theme,
-      Map<String, Object> initialPrefs = const {}}) async {
+      Map<String, Object> initialPrefs = const {},
+      ReminderPermissions? permissions}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -73,6 +110,8 @@ void main() {
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         plantsRepositoryProvider.overrideWithValue(plants),
         activeWorkspaceProvider.overrideWithValue(workspace),
+        reminderPermissionsProvider
+            .overrideWithValue(permissions ?? _FakePermissions(granted: true)),
         pendingSyncCountProvider.overrideWith((ref) async => 0),
         dataTransferPermissionProvider
             .overrideWith((ref) async => DataTransferPermission.allowed),
@@ -120,6 +159,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getBool('notifications_enabled'), isTrue);
     expect(plants.reschedules, 2);
+  });
+
+  testWidgets('reminders never show as on while the system blocks them',
+      (tester) async {
+    final permissions = _FakePermissions();
+    await pump(tester, Workspace.newLocal(), permissions: permissions);
+    // On by default in the app, but never allowed by the system.
+    expect(prefs.getBool('notifications_enabled'), isNull);
+    expect(switchTile(tester, 'Notificações de Rega').value, isFalse);
+    expect(find.text('Bloqueados pelo sistema'), findsOneWidget);
+
+    await tester.tap(find.text('Notificações de Rega'));
+    await tester.pumpAndSettle();
+    expect(permissions.calls, ['request']);
+    expect(switchTile(tester, 'Notificações de Rega').value, isFalse,
+        reason: 'refused again');
+
+    permissions.calls.clear();
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    expect(permissions.calls, ['request', 'settings']);
+  });
+
+  testWidgets('allowing the notifications turns the switch on',
+      (tester) async {
+    await pump(tester, Workspace.newLocal(),
+        permissions: _FakePermissions(grantsOnRequest: true));
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    expect(switchTile(tester, 'Notificações de Rega').value, isTrue);
+    expect(find.text('As notificações estão bloqueadas'), findsNothing);
+  });
+
+  testWidgets('without exact alarms it says reminders can be late',
+      (tester) async {
+    final permissions = _FakePermissions(granted: true, exact: false);
+    await pump(tester, Workspace.newLocal(), permissions: permissions);
+    expect(switchTile(tester, 'Notificações de Rega').value, isTrue);
+    await tester.tap(find.text('Permitir'));
+    expect(permissions.calls, ['exact']);
+  });
+
+  testWidgets('on a desktop it says the app must be open', (tester) async {
+    await pump(tester, Workspace.newLocal(),
+        permissions: _FakePermissions(
+            granted: true, delivery: ReminderDelivery.whileOpen));
+    expect(find.textContaining('só com o Polypodium aberto'), findsOneWidget);
   });
 
   testWidgets('toggling auto-sync persists it', (tester) async {

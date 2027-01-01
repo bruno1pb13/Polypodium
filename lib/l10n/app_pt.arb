@@ -992,5 +992,12 @@
   "introWeatherBody": "Se quiser, o app analisa a previsão do tempo: adia a rega quando chove e adianta em dias quentes. Fica desligado até você ativar.",
   "introWeatherEnable": "Ativar a análise do clima",
   "introWeatherEnabled": "Análise do clima ativada!",
-  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo."
+  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.",
+  "remindersBlockedTitle": "As notificações estão bloqueadas",
+  "remindersBlockedBody": "O sistema não deixa o Polypodium mostrar avisos. Permita as notificações para receber os lembretes.",
+  "remindersAllow": "Permitir",
+  "settingsRemindersBlocked": "Bloqueados pelo sistema",
+  "remindersInexactTitle": "Os lembretes podem atrasar alguns minutos",
+  "remindersInexactBody": "Para recebê-los na hora certa, permita alarmes exatos nas configurações do sistema.",
+  "remindersWhileOpenSubtitle": "Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia."
 }

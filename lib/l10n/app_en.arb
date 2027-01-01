@@ -1607,5 +1607,12 @@
   "introWeatherBody": "If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.",
   "introWeatherEnable": "Turn on the weather analysis",
   "introWeatherEnabled": "Weather analysis on!",
-  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast."
+  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.",
+  "remindersBlockedTitle": "Notifications are blocked",
+  "remindersBlockedBody": "The system doesn't let Polypodium show notifications. Allow them to get your reminders.",
+  "remindersAllow": "Allow",
+  "settingsRemindersBlocked": "Blocked by the system",
+  "remindersInexactTitle": "Reminders can be a few minutes late",
+  "remindersInexactBody": "To get them right on time, allow exact alarms in the system settings.",
+  "remindersWhileOpenSubtitle": "On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day's care."
 }

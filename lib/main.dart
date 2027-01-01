@@ -11,6 +11,7 @@ import 'core/database/database_provider.dart';
 import 'core/links/app_link_handler.dart';
 import 'core/notifications/notification_response_handler.dart';
 import 'core/notifications/notification_service.dart';
+import 'core/notifications/reminder_availability.dart';
 import 'core/sync/auto_sync_controller.dart';
 import 'core/sync/background_sync.dart';
 import 'l10n/app_localizations.dart';
@@ -187,6 +188,8 @@ class _AutoSyncScopeState extends ConsumerState<_AutoSyncScope>
       // isolate, invisible to this isolate's Drift streams: re-run them.
       final db = ref.read(appDatabaseProvider);
       db.markTablesUpdated(db.allTables);
+      // The user may be coming back from the system's settings.
+      ref.invalidate(reminderPermissionStateProvider);
       _triggerSync();
     }
   }

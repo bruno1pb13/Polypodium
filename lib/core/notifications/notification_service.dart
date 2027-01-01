@@ -108,7 +108,8 @@ class NotificationService implements INotificationService {
     final running =
         _initialize(onResponse: onResponse, linuxSession: linuxSession);
     // Whoever reschedules meanwhile waits for it, and goes on if it fails.
-    _initializing = running.then((_) {}, onError: (_) {});
+    void done([Object? _]) => _initializing = null;
+    _initializing = running.then(done, onError: done);
     return running;
   }
 
@@ -128,8 +129,7 @@ class NotificationService implements INotificationService {
     }
 
     if (Platform.isAndroid) {
-      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin = _android;
       await androidPlugin?.createNotificationChannel(
         AndroidNotificationChannel(
           _channelId,
@@ -220,32 +220,85 @@ class NotificationService implements INotificationService {
   /// Asks the OS for notification permissions. Call only after an explicit
   /// user gesture (onboarding opt-in or the settings toggle).
   ///
-  /// Returns whether notifications are allowed afterwards. On platforms
-  /// without a runtime permission this is a no-op returning true.
+  /// Returns whether scheduled reminders are allowed afterwards: always
+  /// false on Linux and Windows, which can't schedule any (see
+  /// ReminderAvailability for the whole picture).
   static Future<bool> requestPermissions() async {
-    if (Platform.isAndroid) {
-      final android = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      final granted = await android?.requestNotificationsPermission();
-      await android?.requestExactAlarmsPermission();
-      return granted ?? false;
+    try {
+      await _initializing;
+      if (Platform.isAndroid) {
+        return await _android?.requestNotificationsPermission() ?? false;
+      }
+      if (Platform.isIOS) {
+        return await _ios?.requestPermissions(
+                alert: true, badge: true, sound: true) ??
+            false;
+      }
+      if (Platform.isMacOS) {
+        return await _macOS?.requestPermissions(
+                alert: true, badge: true, sound: true) ??
+            false;
+      }
+    } catch (e) {
+      // E.g. a request already in progress (a double tap).
+      AppLog.instance
+          .write('Notifications', 'permission request failed', error: e);
+      return hasPermission();
     }
-    if (Platform.isIOS) {
-      final ios = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
-      final granted =
-          await ios?.requestPermissions(alert: true, badge: true, sound: true);
-      return granted ?? false;
-    }
-    if (Platform.isMacOS) {
-      final macos = _plugin.resolvePlatformSpecificImplementation<
-          MacOSFlutterLocalNotificationsPlugin>();
-      final granted = await macos?.requestPermissions(
-          alert: true, badge: true, sound: true);
-      return granted ?? false;
-    }
-    return true;
+    return false;
   }
+
+  /// Whether the OS shows this app's notifications, without asking anything.
+  /// False on Linux and Windows, like [requestPermissions].
+  static Future<bool> hasPermission() async {
+    try {
+      await _initializing;
+      if (Platform.isAndroid) {
+        return await _android?.areNotificationsEnabled() ?? false;
+      }
+      if (Platform.isIOS) {
+        return (await _ios?.checkPermissions())?.isEnabled ?? false;
+      }
+      if (Platform.isMacOS) {
+        return (await _macOS?.checkPermissions())?.isEnabled ?? false;
+      }
+    } catch (e) {
+      AppLog.instance.write('Notifications', 'permission unknown', error: e);
+    }
+    return false;
+  }
+
+  /// Whether reminders can fire at the exact minute. Only Android ever says
+  /// no; they are then scheduled as inexact alarms.
+  static Future<bool> canScheduleExact() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens Android's "Alarms & reminders" page for this app.
+  static Future<void> requestExactPermission() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      AppLog.instance
+          .write('Notifications', 'exact alarm request failed', error: e);
+    }
+  }
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+  static IOSFlutterLocalNotificationsPlugin? get _ios =>
+      _plugin.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
+  static MacOSFlutterLocalNotificationsPlugin? get _macOS =>
+      _plugin.resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin>();
 
   // INotificationService --------------------------------------------------
 
@@ -898,12 +951,7 @@ class _PluginReminderGateway implements ReminderGateway {
   FlutterLocalNotificationsPlugin get _plugin => NotificationService._plugin;
 
   @override
-  Future<bool> canScheduleExact() async {
-    if (!Platform.isAndroid) return true;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    return await android?.canScheduleExactNotifications() ?? false;
-  }
+  Future<bool> canScheduleExact() => NotificationService.canScheduleExact();
 
   @override
   Future<Set<int>> pendingIds() async => {

@@ -5857,6 +5857,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
   String get introWeatherLaterNote;
+
+  /// No description provided for @remindersBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked'**
+  String get remindersBlockedTitle;
+
+  /// No description provided for @remindersBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let Polypodium show notifications. Allow them to get your reminders.'**
+  String get remindersBlockedBody;
+
+  /// No description provided for @remindersAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get remindersAllow;
+
+  /// No description provided for @settingsRemindersBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by the system'**
+  String get settingsRemindersBlocked;
+
+  /// No description provided for @remindersInexactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders can be a few minutes late'**
+  String get remindersInexactTitle;
+
+  /// No description provided for @remindersInexactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To get them right on time, allow exact alarms in the system settings.'**
+  String get remindersInexactBody;
+
+  /// No description provided for @remindersWhileOpenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.'**
+  String get remindersWhileOpenSubtitle;
 }
 
 class _AppLocalizationsDelegate
