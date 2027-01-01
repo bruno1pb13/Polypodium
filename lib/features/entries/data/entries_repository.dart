@@ -99,7 +99,14 @@ class EntriesRepository {
 
       // Each change to a photo row is its own synced write, like on create.
       final extra = photoPaths.skip(1).toList();
-      final rows = await _db.entryPhotosDao.getByEntries([entryId]);
+      // Photos [_fromRow] leaves out couldn't be dropped by the user: one
+      // whose file hasn't come down yet, or all of them while the entry's own
+      // hasn't.
+      final rows = [
+        if (row.photoPath != null)
+          for (final r in await _db.entryPhotosDao.getByEntries([entryId]))
+            if (r.photoPath.isNotEmpty) r,
+      ];
       final byPath = {for (final r in rows) r.photoPath: r};
       Future<void> write(EntryPhotosTableCompanion companion) async {
         final rev = await _db.syncMetaDao.nextRev();
@@ -183,7 +190,9 @@ class EntriesRepository {
         extraPhotos: row.photoPath == null
             ? const []
             : [
-                for (final p in photos) EntryPhoto(id: p.id, path: p.photoPath),
+                for (final p in photos)
+                  if (p.photoPath.isNotEmpty)
+                    EntryPhoto(id: p.id, path: p.photoPath),
               ],
       );
 

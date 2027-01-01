@@ -192,18 +192,6 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
     return rows.map((r) => r.photoPath!).toList();
   }
 
-  /// Files of every active photo, the entries' own and their extra ones.
-  Future<List<String>> getAllPhotoPaths() async {
-    final rows = await (select(entriesTable)
-          ..where((t) => t.photoPath.isNotNull() & t.deletedAt.isNull()))
-        .get();
-    final extra = await attachedDatabase.entryPhotosDao.getAll();
-    return [
-      ...rows.map((r) => r.photoPath!),
-      ...extra.map((r) => r.photoPath),
-    ];
-  }
-
   Future<String?> getLatestPhotoPath(String plantId) async {
     final row = await (select(entriesTable)
           ..where((t) =>
@@ -224,8 +212,8 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
         '(SELECT ep.photo_path FROM entry_photos ep '
         'JOIN entries e ON e.id = ep.entry_id '
         'WHERE ep.id = (SELECT cover_photo_id FROM plants WHERE id = ?1) '
-        'AND e.plant_id = ?1 AND ep.deleted_at IS NULL '
-        'AND e.deleted_at IS NULL), '
+        "AND e.plant_id = ?1 AND ep.photo_path <> '' "
+        'AND ep.deleted_at IS NULL AND e.deleted_at IS NULL), '
         '(SELECT e.photo_path FROM entries e '
         'WHERE e.id = (SELECT cover_photo_id FROM plants WHERE id = ?1) '
         'AND e.plant_id = ?1 AND e.photo_path IS NOT NULL '

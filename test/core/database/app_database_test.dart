@@ -774,7 +774,7 @@ void main() {
           contains('idx_entries_plant_id_deleted_at_date'));
     });
 
-    test('migration from v24 adds them, keeping the data', () async {
+    test('migration from v24 adds them and the photo records, keeping the data', () async {
       final dir = await Directory.systemTemp.createTemp();
       addTearDown(() => dir.delete(recursive: true));
       final file = File('${dir.path}/ws.db');
@@ -792,12 +792,14 @@ void main() {
       for (final name in expected.skip(1)) {
         await db.customStatement('DROP INDEX $name');
       }
+      await db.customStatement('DROP TABLE photo_records');
       await db.customStatement('PRAGMA user_version = 24');
       await db.close();
 
       db = AppDatabase.forTesting(NativeDatabase(file));
       expect((await db.entriesDao.getByPlant('p1')).single.id, 'e1');
       expect(await indexNames(), expected);
+      expect(await db.select(db.photoRecordsTable).get(), isEmpty);
       final version =
           await db.customSelect('PRAGMA user_version').getSingle();
       expect(version.read<int>('user_version'), db.schemaVersion);

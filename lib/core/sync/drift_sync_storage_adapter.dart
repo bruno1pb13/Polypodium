@@ -5,6 +5,8 @@ import '../../features/plants/data/plant_care_dates.dart';
 import '../database/app_database.dart';
 import '../database/converters.dart';
 import '../enums.dart';
+import 'drift_photo_record_store.dart';
+import 'i_photo_record_store.dart';
 import 'i_sync_storage_adapter.dart';
 
 /// Drift-backed implementation of the sync storage contract. Absorbs the
@@ -14,9 +16,13 @@ import 'i_sync_storage_adapter.dart';
 /// complete row plus a `deletedAt` flag rather than a create/update/delete
 /// operation tag.
 class DriftSyncStorageAdapter implements ISyncStorageAdapter {
-  DriftSyncStorageAdapter(this._db) : _careDates = PlantCareDates(_db);
+  DriftSyncStorageAdapter(this._db)
+      : _careDates = PlantCareDates(_db),
+        photoRecords = DriftPhotoRecordStore(_db);
 
   final AppDatabase _db;
+  @override
+  final IPhotoRecordStore photoRecords;
   final PlantCareDates _careDates;
 
   /// In FK-dependency order. `bed` is the wire name of pots (PotsTable):
@@ -100,7 +106,46 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
   static const _unlimited = 0x7fffffff;
 
   @override
-  Future<void> applyRemoteChange(SyncChange change) async {
+  Future<void> applyRemoteChange(SyncChange change) =>
+      _db.transaction(() => _apply(change));
+
+  @override
+  Future<void> applyRemoteChanges(List<SyncChange> changes) async {
+    try {
+      await _db.transaction(() async {
+        for (final change in changes) {
+          await _apply(change);
+        }
+      });
+    } catch (_) {
+      // Nothing was kept. Apply what comes before the failing change, which
+      // throws again here.
+      for (final change in changes) {
+        await applyRemoteChange(change);
+      }
+    }
+  }
+
+  @override
+  Future<({bool applies, String? photoPath})> photoChangeOutcome(
+      SyncChange change) async {
+    if (change.entityType == 'entry') {
+      final existing = await _db.entriesDao.getById(change.entityId);
+      final known = EntryType.fromName(change.payload['type'] as String?);
+      return (
+        applies: known != null &&
+            _incomingWins(change, existing?.updatedAt, existing?.deviceId),
+        photoPath: existing?.photoPath,
+      );
+    }
+    final existing = await _db.entryPhotosDao.getById(change.entityId);
+    return (
+      applies: _incomingWins(change, existing?.updatedAt, existing?.deviceId),
+      photoPath: existing?.photoPath,
+    );
+  }
+
+  Future<void> _apply(SyncChange change) async {
     switch (change.entityType) {
       case 'species':
         await _applySpecies(change);
@@ -433,11 +478,12 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
     if (!_incomingWins(change, existing?.updatedAt, existing?.deviceId)) {
       return;
     }
+    final photoPath = await _settlePhoto(change, existing?.photoPath);
     await _db.entriesDao.upsert(EntriesTableCompanion.insert(
       id: change.entityId,
       plantId: p['plantId'] as String,
       date: DateTime.parse(p['date'] as String),
-      photoPath: Value(p['photoPath'] as String?),
+      photoPath: Value(photoPath),
       note: Value(p['note'] as String?),
       type: entryType,
       numericValue: Value((p['numericValue'] as num?)?.toDouble()),
@@ -452,19 +498,46 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
     await _careDates.entryWritten(p['plantId'] as String, entryType, existing);
   }
 
+  /// The photo file the row of a winning [change] points at, given the
+  /// [current] one, noting where that photo stands.
+  Future<String?> _settlePhoto(SyncChange change, String? current) async {
+    // A tombstone comes with the sender's path, not a downloaded file.
+    if (change.deletedAt != null) {
+      await photoRecords.forget(change.entityId);
+      return current;
+    }
+    final photoKey = change.payload['photoKey'] as String?;
+    final downloaded = change.payload['photoPath'] as String?;
+    if (photoKey != null) {
+      await photoRecords.save(PhotoRecord(
+        entityType: change.entityType,
+        entityId: change.entityId,
+        status: downloaded != null
+            ? PhotoRecordStatus.stored
+            : PhotoRecordStatus.downloadFailed,
+        photoKey: photoKey,
+        photoPath: downloaded ?? current,
+      ));
+      return downloaded ?? current;
+    }
+    await photoRecords.forget(change.entityId);
+    // The sender has a photo it couldn't send: this one isn't gone.
+    if (change.payload['photoUnavailable'] == true) return current;
+    return downloaded;
+  }
+
   Future<void> _applyEntryPhoto(SyncChange change) async {
     final existing = await _db.entryPhotosDao.getById(change.entityId);
     if (!_incomingWins(change, existing?.updatedAt, existing?.deviceId)) {
       return;
     }
     final p = change.payload;
+    final photoPath = await _settlePhoto(change, existing?.photoPath);
     await _db.entryPhotosDao.upsert(EntryPhotosTableCompanion.insert(
       id: change.entityId,
       entryId: p['entryId'] as String,
-      // A tombstone comes with the sender's path, not a downloaded file.
-      photoPath: change.deletedAt != null && existing != null
-          ? existing.photoPath
-          : p['photoPath'] as String? ?? '',
+      // Empty until the file can be downloaded.
+      photoPath: photoPath ?? '',
       position: Value(p['position'] as int? ?? 0),
       createdAt: DateTime.parse(p['createdAt'] as String),
       updatedAt: change.updatedAt,

@@ -32,6 +32,7 @@ import '../../features/weather/data/local_weather_regions_table.dart';
 import '../../features/weather/data/watering_adjustments_dao.dart';
 import '../../features/weather/data/watering_adjustments_table.dart';
 import 'converters.dart';
+import 'photo_records_table.dart';
 import 'sync_cursors_dao.dart';
 import 'sync_cursors_table.dart';
 import 'sync_meta_dao.dart';
@@ -48,6 +49,7 @@ export '../../features/soils/data/soils_table.dart';
 export '../../features/species/data/species_table.dart';
 export '../../features/weather/data/local_weather_regions_table.dart';
 export '../../features/weather/data/watering_adjustments_table.dart';
+export 'photo_records_table.dart';
 export 'sync_cursors_table.dart';
 export 'sync_meta_table.dart';
 
@@ -71,6 +73,7 @@ part 'app_database.g.dart';
     SyncConfirmedEntityTypesTable,
     WateringAdjustmentsTable,
     LocalWeatherRegionsTable,
+    PhotoRecordsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -293,6 +296,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(localWeatherRegionsTable);
           }
           if (from < 25) {
+            await m.createTable(photoRecordsTable);
             await _createIndexes();
           }
         },
