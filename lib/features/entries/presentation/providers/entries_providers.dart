@@ -182,8 +182,10 @@ class EntryMutations {
         entries: entries, lastIrrigatedBefore: lastIrrigatedBefore);
   }
 
-  /// Takes back the waterings in [created]: removes exactly those entries
-  /// and puts each plant's last watering back to what it was.
+  /// Takes back [created]: removes exactly those entries and puts each
+  /// plant's last watering back to what it was. Not for entries that move
+  /// the plant (a repotting with a new soil or pot) or set its pesticide
+  /// reminder.
   Future<void> undoCreate(CreatedEntries created) async {
     if (created.entries.isEmpty) return;
     final entriesRepo = _ref.read(entriesRepositoryProvider);

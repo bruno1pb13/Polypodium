@@ -3712,4 +3712,81 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get agendaGroupByLocation => 'Agrupar por local';
+
+  @override
+  String get agendaGroupByDay => 'Agrupar por dia';
+
+  @override
+  String agendaPostponeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Adiar $days dias',
+      one: 'Adiar 1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaSkip => 'Pular desta vez';
+
+  @override
+  String get agendaRestore => 'Voltar à data original';
+
+  @override
+  String agendaPostponed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados adiados',
+      one: 'Cuidado adiado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agendaSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados pulados desta vez',
+      one: 'Cuidado pulado desta vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaPostponedTag => 'Adiado';
+
+  @override
+  String agendaTaskOptions(String task, String plant) {
+    return 'Opções: $task, $plant';
+  }
+
+  @override
+  String get agendaPostponeSelected => 'Adiar selecionados';
+
+  @override
+  String get agendaMarkSelectedDone => 'Marcar como feitos';
+
+  @override
+  String agendaDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados registrados',
+      one: 'Cuidado registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaDoneUndone => 'Registros desfeitos';
+
+  @override
+  String get agendaPesticideNeedsForm =>
+      'Registre a aplicação de defensivo uma a uma, para informar o produto.';
 }

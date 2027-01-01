@@ -1034,5 +1034,19 @@
   "plantFilterNoPot": "Sem vaso",
   "plantFilterClear": "Limpar filtros",
   "plantFilterDone": "Pronto",
-  "plantFilterShow": "{count, plural, =0{Nenhuma planta} one{Ver {count} planta} other{Ver {count} plantas}}"
+  "plantFilterShow": "{count, plural, =0{Nenhuma planta} one{Ver {count} planta} other{Ver {count} plantas}}",
+  "agendaGroupByLocation": "Agrupar por local",
+  "agendaGroupByDay": "Agrupar por dia",
+  "agendaPostponeDays": "{days, plural, one{Adiar 1 dia} other{Adiar {days} dias}}",
+  "agendaSkip": "Pular desta vez",
+  "agendaRestore": "Voltar à data original",
+  "agendaPostponed": "{count, plural, one{Cuidado adiado} other{{count} cuidados adiados}}",
+  "agendaSkipped": "{count, plural, one{Cuidado pulado desta vez} other{{count} cuidados pulados desta vez}}",
+  "agendaPostponedTag": "Adiado",
+  "agendaTaskOptions": "Opções: {task}, {plant}",
+  "agendaPostponeSelected": "Adiar selecionados",
+  "agendaMarkSelectedDone": "Marcar como feitos",
+  "agendaDoneCount": "{count, plural, one{Cuidado registrado} other{{count} cuidados registrados}}",
+  "agendaDoneUndone": "Registros desfeitos",
+  "agendaPesticideNeedsForm": "Registre a aplicação de defensivo uma a uma, para informar o produto."
 }

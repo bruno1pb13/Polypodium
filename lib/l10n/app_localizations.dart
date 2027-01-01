@@ -6109,6 +6109,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No plants} one{Show {count} plant} other{Show {count} plants}}'**
   String plantFilterShow(int count);
+
+  /// No description provided for @agendaGroupByLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by location'**
+  String get agendaGroupByLocation;
+
+  /// No description provided for @agendaGroupByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by day'**
+  String get agendaGroupByDay;
+
+  /// No description provided for @agendaPostponeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Postpone 1 day} other{Postpone {days} days}}'**
+  String agendaPostponeDays(int days);
+
+  /// No description provided for @agendaSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this time'**
+  String get agendaSkip;
+
+  /// No description provided for @agendaRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the original date'**
+  String get agendaRestore;
+
+  /// No description provided for @agendaPostponed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task postponed} other{{count} tasks postponed}}'**
+  String agendaPostponed(int count);
+
+  /// No description provided for @agendaSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task skipped this time} other{{count} tasks skipped this time}}'**
+  String agendaSkipped(int count);
+
+  /// No description provided for @agendaPostponedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed'**
+  String get agendaPostponedTag;
+
+  /// No description provided for @agendaTaskOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options: {task}, {plant}'**
+  String agendaTaskOptions(String task, String plant);
+
+  /// No description provided for @agendaPostponeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone selected'**
+  String get agendaPostponeSelected;
+
+  /// No description provided for @agendaMarkSelectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get agendaMarkSelectedDone;
+
+  /// No description provided for @agendaDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task recorded} other{{count} tasks recorded}}'**
+  String agendaDoneCount(int count);
+
+  /// No description provided for @agendaDoneUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries undone'**
+  String get agendaDoneUndone;
+
+  /// No description provided for @agendaPesticideNeedsForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Record pesticide applications one by one, so you can tell which product was used.'**
+  String get agendaPesticideNeedsForm;
 }
 
 class _AppLocalizationsDelegate

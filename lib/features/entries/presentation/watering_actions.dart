@@ -55,8 +55,17 @@ Future<bool> waterPlants(
   try {
     final created = await mutations.recordIrrigation(ids);
     guard.release(ids, watered: true);
-    showWateringUndo(messenger, l10n, mutations, created, ids.length,
-        onUndo: () => guard.forget(ids));
+    showCreatedWithUndo(
+      messenger,
+      l10n,
+      mutations,
+      created,
+      message: ids.length == 1
+          ? l10n.irrigationRecorded
+          : l10n.irrigationRecordedForPlants(ids.length),
+      undoneMessage: l10n.wateringUndone,
+      onUndo: () => guard.forget(ids),
+    );
     return true;
   } catch (e) {
     guard.release(ids, watered: false);
@@ -71,39 +80,38 @@ Future<bool> waterPlants(
   }
 }
 
-/// Snack bar telling [count] plants were watered, whose action removes
-/// exactly the entries in [created].
-void showWateringUndo(
+/// Snack bar with [message] whose action removes exactly the entries in
+/// [created], and then says [undoneMessage].
+void showCreatedWithUndo(
   ScaffoldMessengerState messenger,
   AppLocalizations l10n,
   EntryMutations mutations,
-  CreatedEntries created,
-  int count, {
+  CreatedEntries created, {
+  required String message,
+  required String undoneMessage,
   VoidCallback? onUndo,
 }) {
   if (!messenger.mounted) return;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(count == 1
-          ? l10n.irrigationRecorded
-          : l10n.irrigationRecordedForPlants(count)),
+      content: Text(message),
       duration: const Duration(seconds: 6),
       persist: false,
       action: SnackBarAction(
         label: l10n.undo,
         onPressed: () async {
           onUndo?.call();
-          var message = l10n.wateringUndone;
+          var result = undoneMessage;
           try {
             await mutations.undoCreate(created);
           } catch (e) {
-            debugPrint('[showWateringUndo] $e');
-            message = l10n.undoFailed;
+            debugPrint('[showCreatedWithUndo] $e');
+            result = l10n.undoFailed;
           }
           if (!messenger.mounted) return;
           messenger.showSnackBar(SnackBar(
-            content: Text(message),
+            content: Text(result),
             duration: const Duration(seconds: 2),
           ));
         },

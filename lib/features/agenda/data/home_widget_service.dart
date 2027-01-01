@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:home_widget/home_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/l10n/l10n.dart';
@@ -11,8 +12,10 @@ import '../../plants/data/plants_repository.dart';
 import '../../plants/domain/plant_model.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../species/data/species_repository.dart';
+import '../domain/agenda_postponements.dart';
 import '../domain/agenda_task.dart';
 import '../domain/home_widget_snapshot.dart';
+import 'agenda_postponements_store.dart';
 
 /// Where the home-screen widget reads its content from.
 abstract interface class HomeWidgetGateway {
@@ -67,7 +70,21 @@ Future<List<AgendaTask>> loadAgendaTasks(AppDatabase db) async {
           ),
     ],
     reminders: await RemindersRepository(db).getAllStatuses(),
+    postponements: await _loadPostponements(),
   );
+}
+
+Future<AgendaPostponements> _loadPostponements() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    // Another isolate may have changed them since.
+    await prefs.reload();
+    return AgendaPostponementsStore(prefs).load();
+  } catch (e) {
+    // ignore: avoid_print
+    print('[HomeWidget] Postponed tasks not read: $e');
+    return const AgendaPostponements();
+  }
 }
 
 /// Recomputes the widget snapshot from [db] and publishes it.

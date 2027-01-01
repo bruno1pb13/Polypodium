@@ -5,11 +5,14 @@ import 'package:polypodium/core/enums.dart';
 import 'package:polypodium/features/agenda/domain/agenda_task.dart';
 import 'package:polypodium/features/agenda/presentation/providers/agenda_providers.dart';
 import 'package:polypodium/features/agenda/presentation/screens/agenda_screen.dart';
+import 'package:polypodium/features/entries/domain/entry_model.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
+import 'package:polypodium/features/locations/domain/location_model.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/accessibility.dart';
 
@@ -27,6 +30,15 @@ class _FakeEntryMutations implements EntryMutations {
     return const CreatedEntries();
   }
 
+  final created = <List<EntryModel>>[];
+
+  @override
+  Future<CreatedEntries> createMany(List<EntryModel> entries,
+      {int? reminderIntervalDays}) async {
+    created.add(entries);
+    return CreatedEntries(entries: entries);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -35,7 +47,13 @@ void main() {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
 
-  PlantWithSpecies plant(String id) => PlantWithSpecies(
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  PlantWithSpecies plant(String id, {String? location}) => PlantWithSpecies(
+        location: location == null
+            ? null
+            : LocationModel(
+                id: location, name: location, createdAt: DateTime(2024)),
         plant: PlantModel(
           id: id,
           speciesId: 's1',
@@ -56,9 +74,13 @@ void main() {
 
   AgendaTask task(String plantId, int daysRelative,
           {AgendaTaskKind kind = AgendaTaskKind.irrigation,
-          EntryType type = EntryType.irrigation}) =>
+          EntryType type = EntryType.irrigation,
+          String? location,
+          bool isPostponed = false}) =>
       AgendaTask(
-        plant: plant(plantId),
+        plant: plant(plantId, location: location),
+        isPostponed: isPostponed,
+        intervalDays: 10,
         kind: kind,
         entryType: type,
         dueDate: DateTime(today.year, today.month, today.day - daysRelative),
@@ -170,6 +192,128 @@ void main() {
       ['Samambaia', 'Jiboia'],
     ]);
     expect(find.text('Rega registrada em 2 plantas'), findsOneWidget);
+  });
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(tester.element(find.byType(AgendaScreen)));
+
+  testWidgets('a task is put off, and the move undone', (tester) async {
+    await pump(tester, [task('Samambaia', 3)]);
+    Future<void> choose(String item) async {
+      await tester.tap(find.byTooltip('Opções: Irrigação, Samambaia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+    }
+
+    DateTime? until() => containerOf(tester)
+        .read(agendaPostponementsProvider)
+        .byTask['Samambaia-irrigation-irrigation']
+        ?.until;
+
+    await choose('Adiar 3 dias');
+    expect(find.text('Cuidado adiado'), findsOneWidget);
+    expect(until(), DateTime(today.year, today.month, today.day + 3));
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(until(), isNull);
+
+    // Skipping waits for the usual interval.
+    await choose('Pular desta vez');
+    expect(find.text('Cuidado pulado desta vez'), findsOneWidget);
+    expect(until(), DateTime(today.year, today.month, today.day + 10));
+  });
+
+  testWidgets('a postponed task says so and can go back', (tester) async {
+    await pump(tester, [task('Samambaia', -2, isPostponed: true)]);
+    expect(find.text('Adiado'), findsOneWidget);
+    await tester.tap(find.byTooltip('Opções: Irrigação, Samambaia'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voltar à data original'), findsOneWidget);
+  });
+
+  testWidgets('groups by location and remembers it', (tester) async {
+    final tasks = [
+      task('Samambaia', 3, location: 'Varanda'),
+      task('Jiboia', 0),
+      task('Costela', -1, location: 'Sala'),
+    ];
+    await pump(tester, tasks);
+    await tester.tap(find.byTooltip('Agrupar por local'));
+    await tester.pumpAndSettle();
+
+    final tops = [
+      for (final title in ['Sala (1)', 'Varanda (1)', 'Sem localização (1)'])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(find.text('Amanhã'), findsOneWidget);
+    expect(find.text('Atrasados (1)'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, tasks);
+    expect(find.text('Sala (1)'), findsOneWidget);
+  });
+
+  group('selection', () {
+    testWidgets('records several at once, leaving pesticides out',
+        (tester) async {
+      await pump(tester, [
+        task('Samambaia', 1),
+        task('Jiboia', 0,
+            kind: AgendaTaskKind.care, type: EntryType.fertilizer),
+        task('Hera', -3,
+            kind: AgendaTaskKind.pesticide, type: EntryType.pesticide),
+      ]);
+      await tester.longPress(find.text('Samambaia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Selecionar todas'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('3 selecionadas'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Marcar como feitos'));
+      await tester.pumpAndSettle();
+      expect(mutations.created.single.map((e) => (e.plantId, e.type)), [
+        ('Samambaia', EntryType.irrigation),
+        ('Jiboia', EntryType.fertilizer),
+      ]);
+      expect(find.text('2 cuidados registrados'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 selecionada'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Marcar como feitos'));
+      await tester.pumpAndSettle();
+      expect(mutations.created, hasLength(1));
+    });
+
+    testWidgets('puts several off and leaves with back', (tester) async {
+      await pump(tester, [task('Samambaia', 1), task('Jiboia', 0)]);
+      await tester.longPress(find.text('Samambaia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Jiboia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Adiar selecionados'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Adiar 1 dia'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 cuidados adiados'), findsOneWidget);
+      expect(find.text('Agenda'), findsOneWidget);
+
+      await tester.longPress(find.text('Samambaia'));
+      await tester.pumpAndSettle();
+      await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('Agenda'), findsOneWidget);
+    });
+
+    testWidgets('meets the guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, [task('Samambaia', 1), task('Jiboia', 0)]);
+      await tester.longPress(find.text('Samambaia'));
+      await tester.pumpAndSettle();
+      await expectTapTargetGuidelines(tester);
+      semantics.dispose();
+    });
   });
 
   group('accessibility', () {
