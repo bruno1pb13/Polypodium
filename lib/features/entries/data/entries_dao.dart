@@ -231,19 +231,6 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
         },
       ).watchSingle().map((row) => row.read<String?>('path'));
 
-  /// Returns active entries beyond [keepCount] (oldest first) using a SQL
-  /// OFFSET, evitando carregar todas as entradas da planta em memória.
-  Future<List<EntriesTableData>> getOverRetentionLimit(
-    String plantId, {
-    int keepCount = 30,
-  }) {
-    return (select(entriesTable)
-          ..where((t) => t.plantId.equals(plantId) & t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm.desc(t.date)])
-          ..limit(0x7fffffff, offset: keepCount))
-        .get();
-  }
-
   Future<bool> hasChangesSince(String plantId, int cursor) async {
     final row = await (select(entriesTable)
           ..where((t) =>

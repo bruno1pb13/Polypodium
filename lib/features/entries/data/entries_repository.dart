@@ -4,7 +4,6 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/enums.dart';
 import '../../../core/storage/photo_storage.dart';
-import '../../reminders/domain/reminder_model.dart';
 import '../domain/entry_model.dart';
 import 'entries_dao.dart';
 
@@ -16,8 +15,6 @@ class EntriesRepository {
   final AppDatabase _db;
   final EntriesDao _dao;
   final PhotoStorage _photoStorage;
-
-  static const _retentionLimit = 30;
 
   Future<EntryModel?> getById(String id) async {
     final row = await _dao.getById(id);
@@ -74,7 +71,6 @@ class EntriesRepository {
         ));
       }
     });
-    await _enforceRetentionPolicy(entry.plantId);
   }
 
   /// Saves the edited [note] and photos of the existing entry [entryId].
@@ -167,45 +163,6 @@ class EntriesRepository {
   }
 
   // ---------------------------------------------------------------------------
-
-  /// Soft-deletes entries beyond [_retentionLimit] (oldest first) and cleans
-  /// orphaned photo files from disk. The latest entry of each type a
-  /// recurring reminder can track is always kept: the reminder derives when
-  /// the care was last done from it.
-  Future<void> _enforceRetentionPolicy(String plantId) async {
-    final overflow =
-        await _dao.getOverRetentionLimit(plantId, keepCount: _retentionLimit);
-    final keep = <String>{};
-    for (final type in {for (final row in overflow) row.type}) {
-      if (!reminderEntryTypes.contains(type)) continue;
-      final last = await _dao.getLastEntryOfType(plantId, type);
-      if (last != null) keep.add(last.id);
-    }
-    overflow.removeWhere((row) => keep.contains(row.id));
-    if (overflow.isEmpty) {
-      return;
-    }
-
-    final now = DateTime.now();
-    final photoPaths = <String>[];
-    await _db.transaction(() async {
-      for (final row in overflow) {
-        final rev = await _db.syncMetaDao.nextRev();
-        await _dao.softDelete(row.id, deletedAt: now, rev: rev);
-        if (row.photoPath != null) photoPaths.add(row.photoPath!);
-        final extra =
-            await _db.entryPhotosDao.softDeleteByEntry(row.id, deletedAt: now);
-        photoPaths.addAll(extra.map((p) => p.photoPath));
-      }
-    });
-    for (final path in photoPaths) {
-      await _photoStorage.deletePhoto(path);
-    }
-
-    // Remove any photos on disk that are no longer referenced by any entry
-    final referenced = await _dao.getAllPhotoPaths();
-    await _photoStorage.cleanOrphanPhotos(referenced);
-  }
 
   static EntryModel _fromRow(
           EntriesTableData row, List<EntryPhotosTableData> photos) =>
