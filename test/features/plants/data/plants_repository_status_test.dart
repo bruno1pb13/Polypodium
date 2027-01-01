@@ -164,6 +164,36 @@ void main() {
     expect(notifications.lastReminders, isEmpty);
   });
 
+  group('saving a plant loaded before its latest care', () {
+    final watered = DateTime(2026, 2, 1);
+    final treated = DateTime(2026, 2, 3);
+
+    test('keeps the dates recorded meanwhile', () async {
+      await repo.save(plant('p1'));
+      final onForm = (await repo.getById('p1'))!;
+      await db.plantsDao.patch(
+          'p1',
+          PlantsTableCompanion(
+            lastIrrigatedAt: Value(watered),
+            lastPesticideAppliedAt: Value(treated),
+            pesticideReapplicationDays: const Value(14),
+          ));
+
+      await repo.save(onForm.copyWith(nickname: 'Renamed'));
+
+      final saved = (await repo.getById('p1'))!;
+      expect(saved.nickname, 'Renamed');
+      expect(saved.lastIrrigatedAt, watered);
+      expect(saved.lastPesticideAppliedAt, treated);
+      expect(saved.pesticideReapplicationDays, 14);
+    });
+
+    test('takes the date given to a new plant', () async {
+      await repo.save(plant('p1').copyWith(lastIrrigatedAt: watered));
+      expect((await repo.getById('p1'))!.lastIrrigatedAt, watered);
+    });
+  });
+
   group('refreshPesticideStatus', () {
     Future<void> pesticideEntry(String id, DateTime date, String? extraData) =>
         db.entriesDao.insert(EntriesTableCompanion.insert(

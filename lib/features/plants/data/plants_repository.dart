@@ -38,13 +38,40 @@ class PlantsRepository {
     return row == null ? null : _fromRow(row);
   }
 
+  /// Saves [plant]. Over an existing one, the care dates derived from its
+  /// entries never go back: [plant] may have been loaded into a form before
+  /// the latest watering was recorded, here or on another device.
   Future<void> save(PlantModel plant) async {
     await _db.transaction(() async {
+      final current = await _dao.getById(plant.id);
+      if (current != null && current.deletedAt == null) {
+        plant = _withLatestCare(plant, current);
+      }
       final rev = await _db.syncMetaDao.nextRev();
       await _dao
           .upsert(_toCompanion(plant, updatedAt: DateTime.now(), rev: rev));
     });
     await rescheduleNotifications();
+  }
+
+  static PlantModel _withLatestCare(PlantModel plant, PlantsTableData current) {
+    final watered = current.lastIrrigatedAt;
+    final treated = current.lastPesticideAppliedAt;
+    bool behind(DateTime? saved, DateTime? now) =>
+        now != null && (saved == null || saved.isBefore(now));
+    return plant.copyWith(
+      lastIrrigatedAt: behind(plant.lastIrrigatedAt, watered)
+          ? watered
+          : plant.lastIrrigatedAt,
+      lastPesticideAppliedAt: behind(plant.lastPesticideAppliedAt, treated)
+          ? treated
+          : plant.lastPesticideAppliedAt,
+      // Belongs to the application the date above is from.
+      pesticideReapplicationDays:
+          behind(plant.lastPesticideAppliedAt, treated)
+              ? current.pesticideReapplicationDays
+              : plant.pesticideReapplicationDays,
+    );
   }
 
   /// Records an irrigation event and updates lastIrrigatedAt.
