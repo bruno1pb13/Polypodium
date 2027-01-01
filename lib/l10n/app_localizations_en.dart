@@ -3550,4 +3550,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get wateringUndone => 'Watering undone';
+
+  @override
+  String get undoFailed =>
+      'Couldn\'t undo. Delete the entry from the plant\'s diary.';
+
+  @override
+  String get irrigationRecordFailed =>
+      'Couldn\'t record the watering. Try again.';
+
+  @override
+  String get waterMenuTooltip => 'Water plants';
+
+  @override
+  String waterDueCount(int count) {
+    return 'Water only the ones due ($count)';
+  }
+
+  @override
+  String get waterDueNone => 'No plant needs water right now';
+
+  @override
+  String waterAllCount(int count) {
+    return 'Water all ($count)';
+  }
 }

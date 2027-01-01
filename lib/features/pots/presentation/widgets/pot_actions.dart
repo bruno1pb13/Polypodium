@@ -3,32 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../domain/pot_model.dart';
 import '../../domain/pot_with_plants.dart';
 import '../providers/pots_providers.dart';
 import 'pot_picker_sheet.dart';
 import 'pot_ui.dart';
-
-/// Records a plain irrigation for each of [plantIds], with a snackbar.
-Future<void> waterPotPlants(BuildContext context, EntryMutations mutations,
-    List<String> plantIds) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = context.l10n;
-  try {
-    await mutations.recordIrrigation(plantIds);
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordedForPlants(plantIds.length)),
-      duration: const Duration(seconds: 2),
-    ));
-  } catch (e) {
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordError('$e')),
-      backgroundColor: Colors.red,
-    ));
-  }
-}
 
 /// Asks to delete [pot], saying how many plants it holds, and deletes it.
 /// Returns whether it was deleted.

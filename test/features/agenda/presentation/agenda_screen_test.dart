@@ -22,8 +22,10 @@ class _FakeEntryMutations implements EntryMutations {
   final irrigated = <List<String>>[];
 
   @override
-  Future<void> recordIrrigation(Iterable<String> plantIds) async =>
-      irrigated.add(plantIds.toList());
+  Future<CreatedEntries> recordIrrigation(Iterable<String> plantIds) async {
+    irrigated.add(plantIds.toList());
+    return const CreatedEntries();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -149,7 +151,7 @@ void main() {
     expect(mutations.irrigated, [
       ['Samambaia'],
     ]);
-    expect(find.text('Irrigação registrada!'), findsOneWidget);
+    expect(find.text('Rega registrada!'), findsOneWidget);
   });
 
   testWidgets('"Regar todas" waters only the overdue and today tasks',

@@ -6,8 +6,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
@@ -55,7 +55,7 @@ class AgendaScreen extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.water_drop_outlined),
               tooltip: context.l10n.waterAll,
-              onPressed: () => _waterAll(context, ref, dueIrrigation),
+              onPressed: () => waterPlants(context, ref, dueIrrigation),
             ),
         ],
       ),
@@ -184,24 +184,6 @@ class AgendaScreen extends ConsumerWidget {
   }
 }
 
-Future<void> _waterAll(
-    BuildContext context, WidgetRef ref, List<String> plantIds) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = context.l10n;
-  try {
-    await ref.read(entryMutationsProvider).recordIrrigation(plantIds);
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordedForPlants(plantIds.length)),
-      duration: const Duration(seconds: 2),
-    ));
-  } catch (e) {
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordError('$e')),
-      backgroundColor: Colors.red,
-    ));
-  }
-}
-
 class _SectionHeader extends StatelessWidget {
   final String title;
   final int count;
@@ -261,25 +243,6 @@ class _AgendaTaskItem extends ConsumerWidget {
   final AgendaTask task;
 
   const _AgendaTaskItem({super.key, required this.task});
-
-  Future<void> _water(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    try {
-      await ref
-          .read(entryMutationsProvider)
-          .recordIrrigation([task.plant.plant.id]);
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecorded),
-        duration: const Duration(seconds: 2),
-      ));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordError('$e')),
-        backgroundColor: Colors.red,
-      ));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -420,7 +383,7 @@ class _AgendaTaskItem extends ConsumerWidget {
                               : colorScheme.primary,
                         ),
                         onPressed: isIrrigation
-                            ? () => _water(context, ref)
+                            ? () => waterPlants(context, ref, [pws.plant.id])
                             : () => Navigator.push(
                                   context,
                                   MaterialPageRoute(

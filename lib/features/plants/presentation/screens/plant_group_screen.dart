@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_layout.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../domain/plant_model.dart';
 import '../providers/plants_providers.dart';
 import '../widgets/plant_list_item.dart';
@@ -66,12 +66,7 @@ class PlantGroupScreen extends ConsumerWidget {
             ? null
             : _SurvivalLine(speciesId: speciesId!),
         actions: [
-          if (plants.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.water_drop_outlined),
-              tooltip: context.l10n.waterAll,
-              onPressed: () => _waterAll(context, ref, plants),
-            ),
+          if (plants.isNotEmpty) _WaterMenu(plants: plants),
         ],
       ),
       body: Stack(
@@ -151,23 +146,38 @@ class PlantGroupScreen extends ConsumerWidget {
   }
 }
 
-Future<void> _waterAll(
-    BuildContext context, WidgetRef ref, List<PlantWithSpecies> plants) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = context.l10n;
-  try {
-    await ref
-        .read(entryMutationsProvider)
-        .recordIrrigation(plants.map((p) => p.plant.id));
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordedForPlants(plants.length)),
-      duration: const Duration(seconds: 2),
-    ));
-  } catch (e) {
-    messenger.showSnackBar(SnackBar(
-      content: Text(l10n.irrigationRecordError('$e')),
-      backgroundColor: Colors.red,
-    ));
+/// Waters the plants of the group that are due, or every one of them.
+class _WaterMenu extends ConsumerWidget {
+  final List<PlantWithSpecies> plants;
+
+  const _WaterMenu({required this.plants});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final due = [
+      for (final p in plants)
+        if (p.needsWatering) p.plant.id,
+    ];
+    final all = [for (final p in plants) p.plant.id];
+    return PopupMenuButton<List<String>>(
+      icon: const Icon(Icons.water_drop_outlined),
+      tooltip: l10n.waterMenuTooltip,
+      onSelected: (ids) => waterPlants(context, ref, ids),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: due,
+          enabled: due.isNotEmpty,
+          child: Text(due.isEmpty
+              ? l10n.waterDueNone
+              : l10n.waterDueCount(due.length)),
+        ),
+        PopupMenuItem(
+          value: all,
+          child: Text(l10n.waterAllCount(all.length)),
+        ),
+      ],
+    );
   }
 }
 

@@ -33,8 +33,10 @@ class _FakeEntryMutations implements EntryMutations {
   final irrigated = <List<String>>[];
 
   @override
-  Future<void> recordIrrigation(Iterable<String> plantIds) async =>
-      irrigated.add(plantIds.toList());
+  Future<CreatedEntries> recordIrrigation(Iterable<String> plantIds) async {
+    irrigated.add(plantIds.toList());
+    return const CreatedEntries();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -165,6 +167,9 @@ void main() {
       ['Samambaia'],
     ]);
 
+    // Past the window in which a repeated tap is ignored.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2100)));
     await tester.tap(find.text('Regar todas (2)'));
     await tester.pumpAndSettle();
     expect(mutations.irrigated.last, ['Samambaia', 'Jiboia']);

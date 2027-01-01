@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../entries/domain/entry_model.dart';
 import '../../../entries/presentation/providers/carencia_providers.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../labels/presentation/screens/plant_labels_screen.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../../pots/presentation/widgets/plant_pot_card.dart';
@@ -322,7 +321,7 @@ class PlantDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 FloatingActionButton.extended(
                   heroTag: 'irrigate',
-                  onPressed: () => _irrigate(context, ref),
+                  onPressed: () => waterPlants(context, ref, [plantId]),
                   icon: const Icon(Icons.water_drop),
                   label: Text(context.l10n.wateredNow),
                 ),
@@ -343,37 +342,5 @@ class PlantDetailScreen extends ConsumerWidget {
       content: Text(message),
       duration: const Duration(seconds: 2),
     ));
-  }
-
-  Future<void> _irrigate(BuildContext context, WidgetRef ref) async {
-    try {
-      final entry = EntryModel(
-        id: const Uuid().v4(),
-        plantId: plantId,
-        date: DateTime.now(),
-        type: EntryType.irrigation,
-        createdAt: DateTime.now(),
-      );
-
-      await ref.read(entriesNotifierProvider(plantId).notifier).create(entry);
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.irrigationRecorded),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.irrigationRecordError('$e')),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-    }
   }
 }

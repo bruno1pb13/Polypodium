@@ -1607,5 +1607,15 @@
   "introWeatherBody": "If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.",
   "introWeatherEnable": "Turn on the weather analysis",
   "introWeatherEnabled": "Weather analysis on!",
-  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast."
+  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.",
+  "undo": "Undo",
+  "wateringUndone": "Watering undone",
+  "undoFailed": "Couldn't undo. Delete the entry from the plant's diary.",
+  "irrigationRecordFailed": "Couldn't record the watering. Try again.",
+  "waterMenuTooltip": "Water plants",
+  "waterDueCount": "Water only the ones due ({count})",
+  "@waterDueCount": {"placeholders": {"count": {"type": "int"}}},
+  "waterDueNone": "No plant needs water right now",
+  "waterAllCount": "Water all ({count})",
+  "@waterAllCount": {"placeholders": {"count": {"type": "int"}}}
 }

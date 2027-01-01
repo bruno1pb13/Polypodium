@@ -878,7 +878,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wateredNow => 'Reguei agora';
 
   @override
-  String get irrigationRecorded => 'Irrigação registrada!';
+  String get irrigationRecorded => 'Rega registrada!';
 
   @override
   String irrigationRecordError(String error) {
@@ -3554,4 +3554,34 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get wateringUndone => 'Rega desfeita';
+
+  @override
+  String get undoFailed =>
+      'Não foi possível desfazer. Exclua o registro no diário da planta.';
+
+  @override
+  String get irrigationRecordFailed =>
+      'Não foi possível registrar a rega. Tente de novo.';
+
+  @override
+  String get waterMenuTooltip => 'Regar plantas';
+
+  @override
+  String waterDueCount(int count) {
+    return 'Regar só as que precisam ($count)';
+  }
+
+  @override
+  String get waterDueNone => 'Nenhuma planta precisa de água agora';
+
+  @override
+  String waterAllCount(int count) {
+    return 'Regar todas ($count)';
+  }
 }

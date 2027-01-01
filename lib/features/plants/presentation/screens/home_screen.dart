@@ -10,8 +10,8 @@ import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/widgets/app_search_bar.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../labels/presentation/screens/plant_labels_screen.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
@@ -95,20 +95,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _waterSelected(Set<String> plantIds) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    try {
-      await ref.read(entryMutationsProvider).recordIrrigation(plantIds);
+    final watered = await waterPlants(context, ref, plantIds);
+    if (watered && mounted) {
       ref.read(plantSelectionProvider.notifier).state = {};
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordedForPlants(plantIds.length)),
-        duration: const Duration(seconds: 2),
-      ));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordError('$e')),
-        backgroundColor: Colors.red,
-      ));
     }
   }
 

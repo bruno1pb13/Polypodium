@@ -56,8 +56,10 @@ class _FakeEntryMutations implements EntryMutations {
   final irrigated = <Set<String>>[];
 
   @override
-  Future<void> recordIrrigation(Iterable<String> plantIds) async =>
-      irrigated.add(plantIds.toSet());
+  Future<CreatedEntries> recordIrrigation(Iterable<String> plantIds) async {
+    irrigated.add(plantIds.toSet());
+    return const CreatedEntries();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -26,10 +26,11 @@ class _FakeEntryMutations implements EntryMutations {
   final reminderIntervals = <int?>[];
 
   @override
-  Future<void> createMany(List<EntryModel> entries,
+  Future<CreatedEntries> createMany(List<EntryModel> entries,
       {int? reminderIntervalDays}) async {
     created.add(entries);
     reminderIntervals.add(reminderIntervalDays);
+    return CreatedEntries(entries: entries);
   }
 
   @override

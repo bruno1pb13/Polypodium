@@ -5857,6 +5857,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
   String get introWeatherLaterNote;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @wateringUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering undone'**
+  String get wateringUndone;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo. Delete the entry from the plant\'s diary.'**
+  String get undoFailed;
+
+  /// No description provided for @irrigationRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record the watering. Try again.'**
+  String get irrigationRecordFailed;
+
+  /// No description provided for @waterMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Water plants'**
+  String get waterMenuTooltip;
+
+  /// No description provided for @waterDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water only the ones due ({count})'**
+  String waterDueCount(int count);
+
+  /// No description provided for @waterDueNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant needs water right now'**
+  String get waterDueNone;
+
+  /// No description provided for @waterAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water all ({count})'**
+  String waterAllCount(int count);
 }
 
 class _AppLocalizationsDelegate

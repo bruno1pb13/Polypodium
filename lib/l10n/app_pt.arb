@@ -256,7 +256,7 @@
   "lastWateringNotRecorded": "Última rega não registrada",
   "daysOverdue": "{days, plural, one{{days} dia em atraso} other{{days} dias em atraso}}",
   "wateredNow": "Reguei agora",
-  "irrigationRecorded": "Irrigação registrada!",
+  "irrigationRecorded": "Rega registrada!",
   "irrigationRecordError": "Erro ao registrar irrigação: {error}",
   "entriesTitle": "Registros",
   "entryTypesTitle": "Tipos de registro",
@@ -992,5 +992,13 @@
   "introWeatherBody": "Se quiser, o app analisa a previsão do tempo: adia a rega quando chove e adianta em dias quentes. Fica desligado até você ativar.",
   "introWeatherEnable": "Ativar a análise do clima",
   "introWeatherEnabled": "Análise do clima ativada!",
-  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo."
+  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.",
+  "undo": "Desfazer",
+  "wateringUndone": "Rega desfeita",
+  "undoFailed": "Não foi possível desfazer. Exclua o registro no diário da planta.",
+  "irrigationRecordFailed": "Não foi possível registrar a rega. Tente de novo.",
+  "waterMenuTooltip": "Regar plantas",
+  "waterDueCount": "Regar só as que precisam ({count})",
+  "waterDueNone": "Nenhuma planta precisa de água agora",
+  "waterAllCount": "Regar todas ({count})"
 }
