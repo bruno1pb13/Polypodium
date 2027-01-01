@@ -49,6 +49,11 @@ class EntriesRepository {
       .watchOfTypes(types)
       .map((rows) => [for (final row in rows) _fromRow(row, const [])]);
 
+  /// Measured value of each plant's latest entry of each of [types].
+  Stream<List<({String plantId, EntryType type, double? value})>>
+      watchLatestValues(List<EntryType> types) =>
+          _dao.watchLatestValues(types);
+
   /// Saves [entry] with its extra photos, each its own synced row written
   /// after the entry so a peer applies them in that order.
   Future<void> create(EntryModel entry) async {

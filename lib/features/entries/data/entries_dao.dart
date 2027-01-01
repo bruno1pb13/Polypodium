@@ -204,38 +204,65 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
     return row?.photoPath;
   }
 
-  /// Path of the plant's cover photo: the one picked in
+  /// Path of each live plant's cover photo: the one picked in
   /// `plants.cover_photo_id` (an entry photo or an entry's own photo) while
   /// it still exists among the plant's live entries, else the latest photo.
-  Stream<String?> watchCoverPhotoPath(String plantId) => customSelect(
-        'SELECT COALESCE('
+  /// One query for the whole garden: a list of cards watching their plant
+  /// each would rerun as many on every entry written.
+  Stream<Map<String, String?>> watchCoverPhotoPaths() => customSelect(
+        'SELECT p.id, COALESCE('
         '(SELECT ep.photo_path FROM entry_photos ep '
         'JOIN entries e ON e.id = ep.entry_id '
-        'WHERE ep.id = (SELECT cover_photo_id FROM plants WHERE id = ?1) '
-        "AND e.plant_id = ?1 AND ep.photo_path <> '' "
+        'WHERE ep.id = p.cover_photo_id '
+        "AND e.plant_id = p.id AND ep.photo_path <> '' "
         'AND ep.deleted_at IS NULL AND e.deleted_at IS NULL), '
         '(SELECT e.photo_path FROM entries e '
-        'WHERE e.id = (SELECT cover_photo_id FROM plants WHERE id = ?1) '
-        'AND e.plant_id = ?1 AND e.photo_path IS NOT NULL '
+        'WHERE e.id = p.cover_photo_id '
+        'AND e.plant_id = p.id AND e.photo_path IS NOT NULL '
         'AND e.deleted_at IS NULL), '
-        '(SELECT photo_path FROM entries '
-        'WHERE plant_id = ?1 AND photo_path IS NOT NULL '
-        'AND deleted_at IS NULL ORDER BY date DESC LIMIT 1)'
-        ') AS path',
-        variables: [Variable.withString(plantId)],
+        '(SELECT e.photo_path FROM entries e '
+        'WHERE e.plant_id = p.id AND e.photo_path IS NOT NULL '
+        'AND e.deleted_at IS NULL ORDER BY e.date DESC LIMIT 1)'
+        ') AS path FROM plants p WHERE p.deleted_at IS NULL',
         readsFrom: {
           entriesTable,
           entryPhotosTable,
           attachedDatabase.plantsTable,
         },
-      ).watchSingle().map((row) => row.read<String?>('path'));
+      ).watch().map((rows) => {
+            for (final row in rows)
+              row.read<String>('id'): row.read<String?>('path'),
+          });
 
-  Future<bool> hasChangesSince(String plantId, int cursor) async {
-    final row = await (select(entriesTable)
-          ..where((t) =>
-              t.plantId.equals(plantId) & t.localRev.isBiggerThanValue(cursor))
-          ..limit(1))
-        .getSingleOrNull();
-    return row != null;
+  /// [watchCoverPhotoPaths] for one plant.
+  Stream<String?> watchCoverPhotoPath(String plantId) =>
+      watchCoverPhotoPaths().map((covers) => covers[plantId]);
+
+  /// Measured value of each plant's latest active entry of each of [types].
+  Stream<List<({String plantId, EntryType type, double? value})>>
+      watchLatestValues(List<EntryType> types) => customSelect(
+            // SQLite takes the bare columns from the row holding the MAX.
+            'SELECT plant_id, type, numeric_value, MAX(date) FROM entries '
+            'WHERE deleted_at IS NULL '
+            "AND type IN (${types.map((_) => '?').join(', ')}) "
+            'GROUP BY plant_id, type',
+            variables: [for (final t in types) Variable.withString(t.name)],
+            readsFrom: {entriesTable},
+          ).watch().map((rows) => [
+                for (final row in rows)
+                  (
+                    plantId: row.read<String>('plant_id'),
+                    type: EntryType.values.byName(row.read<String>('type')),
+                    value: row.read<double?>('numeric_value'),
+                  ),
+              ]);
+
+  /// Ids of the plants with entries (tombstones included) past [cursor].
+  Future<Set<String>> plantsChangedSince(int cursor) async {
+    final query = selectOnly(entriesTable, distinct: true)
+      ..addColumns([entriesTable.plantId])
+      ..where(entriesTable.localRev.isBiggerThanValue(cursor));
+    return (await query.map((row) => row.read(entriesTable.plantId)!).get())
+        .toSet();
   }
 }
