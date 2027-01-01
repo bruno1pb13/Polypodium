@@ -10,6 +10,7 @@ import '../../../entries/presentation/providers/carencia_providers.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/plant_model.dart';
+import 'plant_menu.dart';
 import 'plant_status.dart';
 import '../../../../core/theme/glass_colors.dart';
 import 'plant_short_code_text.dart';
@@ -20,6 +21,9 @@ class PlantListItem extends ConsumerWidget {
   final bool isSelectionMode;
   final bool isSelected;
   final VoidCallback? onToggleSelect;
+
+  /// Null where plants can't be selected: the photo then opens the plant,
+  /// like the rest of the card.
   final VoidCallback? onStartSelection;
 
   /// Adds the plant's pot to the subtitle line, after the location.
@@ -54,9 +58,14 @@ class PlantListItem extends ConsumerWidget {
       if (isSelectionMode) {
         onToggleSelect?.call();
       } else {
-        onStartSelection?.call();
+        (onStartSelection ?? onTap)();
       }
     }
+
+    final canSelect = isSelectionMode || onStartSelection != null;
+    final menuColor = transparencyEnabled
+        ? context.glass.fgMuted
+        : colorScheme.onSurfaceVariant;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -86,13 +95,17 @@ class PlantListItem extends ConsumerWidget {
               onLongPress: isSelectionMode ? null : onStartSelection,
               borderRadius: BorderRadius.circular(16),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.fromLTRB(
+                    12, 12, isSelectionMode ? 12 : 0, 12),
                 child: Row(
                   children: [
                     Semantics(
-                      container: true,
+                      container: canSelect,
+                      excludeSemantics: !canSelect,
                       checked: isSelectionMode ? isSelected : null,
-                      label: context.l10n.selectPlant(pws.plant.nickname),
+                      label: canSelect
+                          ? context.l10n.selectPlant(pws.plant.nickname)
+                          : null,
                       child: GestureDetector(
                         onTap: handleThumbnailTap,
                         child: Stack(
@@ -193,15 +206,6 @@ class PlantListItem extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
-                              Icon(
-                                Icons.more_vert,
-                                size: 20,
-                                color: transparencyEnabled
-                                    ? context.glass.fgMuted
-                                    : Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                              ),
                             ],
                           ),
                           Text(
@@ -232,6 +236,18 @@ class PlantListItem extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (!isSelectionMode)
+                      PopupMenuButton<PlantMenuAction>(
+                        icon: Icon(Icons.more_vert, color: menuColor),
+                        tooltip:
+                            context.l10n.plantMenuTooltip(pws.plant.nickname),
+                        itemBuilder: (context) => plantMenuItems(
+                            context.l10n, pws.plant,
+                            canSelect: onStartSelection != null),
+                        onSelected: (action) => runPlantMenuAction(
+                            context, ref, pws.plant, action,
+                            onSelect: onStartSelection),
+                      ),
                   ],
                 ),
               ),

@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
+import 'package:polypodium/features/plants/presentation/screens/plant_detail_screen.dart';
 import 'package:polypodium/features/plants/presentation/screens/plant_group_screen.dart';
+import 'package:polypodium/features/plants/presentation/widgets/plant_list_item.dart';
+import 'package:polypodium/features/plants/presentation/widgets/plant_menu.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
@@ -115,5 +118,30 @@ void main() {
     await tester.tap(find.text('Nenhuma planta precisa de água agora'));
     await tester.pumpAndSettle();
     expect(mutations.irrigated, isEmpty);
+  });
+
+  testWidgets('tapping the photo opens the plant', (tester) async {
+    await pump(tester, [plant('Seca', wateredDaysAgo: 5)]);
+    await tester.tapAt(tester.getTopLeft(find.byType(PlantListItem)) +
+        const Offset(16 + 12 + 36, 6 + 12 + 36));
+    // The detail screen has providers of its own; its route is enough here.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(PlantDetailScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    tester.takeException();
+  });
+
+  testWidgets('the plant menu has no selection to offer', (tester) async {
+    await pump(tester, [plant('Seca', wateredDaysAgo: 5)]);
+    await tester.tap(find.byTooltip('Opções de Seca'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selecionar'), findsNothing);
+    await tester
+        .tap(find.widgetWithText(PopupMenuItem<PlantMenuAction>, 'Regar'));
+    await tester.pumpAndSettle();
+    expect(mutations.irrigated, [
+      ['Seca'],
+    ]);
   });
 }

@@ -213,7 +213,7 @@
   "historyFieldParent": "Muda de",
   "speciesSurvivalRate": "{total, plural, one{Sobrevivência: {percent}% ({alive} de {total} planta)} other{Sobrevivência: {percent}% ({alive} de {total} plantas)}}",
   "cancelSelection": "Cancelar seleção",
-  "selectedCount": "{count} selecionada(s)",
+  "selectedCount": "{count, plural, one{{count} selecionada} other{{count} selecionadas}}",
   "deleteSelected": "Excluir selecionadas",
 
   "bulkEntryButton": "Registro em massa",
@@ -1011,5 +1011,10 @@
   "entryDatePick": "Escolher data",
   "entryDateChange": "Alterar data e hora",
   "entryDateFuture": "Esse horário ainda não chegou. Escolha um que já passou.",
-  "repottingMovesLocked": "O solo e o vaso não mudam aqui: a planta já foi movida quando o registro foi criado. Para movê-la de novo, faça um novo replantio."
+  "repottingMovesLocked": "O solo e o vaso não mudam aqui: a planta já foi movida quando o registro foi criado. Para movê-la de novo, faça um novo replantio.",
+  "plantMenuTooltip": "Opções de {name}",
+  "plantMenuWater": "Regar",
+  "plantMenuAddEntry": "Novo registro",
+  "plantMenuSelect": "Selecionar",
+  "selectAllPlants": "Selecionar todas"
 }

@@ -732,7 +732,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    return '$count selected';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3617,4 +3622,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get repottingMovesLocked =>
       'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.';
+
+  @override
+  String plantMenuTooltip(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get plantMenuWater => 'Water';
+
+  @override
+  String get plantMenuAddEntry => 'New entry';
+
+  @override
+  String get plantMenuSelect => 'Select';
+
+  @override
+  String get selectAllPlants => 'Select all';
 }

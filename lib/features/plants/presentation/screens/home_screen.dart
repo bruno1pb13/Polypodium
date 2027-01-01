@@ -91,24 +91,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           await notifier.delete(id);
       }
     }
-    ref.read(plantSelectionProvider.notifier).state = {};
+    _clearSelection();
+  }
+
+  void _clearSelection() =>
+      ref.read(plantSelectionProvider.notifier).state = {};
+
+  /// Adds every plant listed (so, with a search or filter, the matches).
+  void _selectAll() {
+    final listed = ref.read(filteredSortedPlantsProvider).value ?? const [];
+    final selection = ref.read(plantSelectionProvider.notifier);
+    selection.state = {
+      ...selection.state,
+      for (final p in listed) p.plant.id,
+    };
   }
 
   Future<void> _waterSelected(Set<String> plantIds) async {
     final watered = await waterPlants(context, ref, plantIds);
     if (watered && mounted) {
-      ref.read(plantSelectionProvider.notifier).state = {};
+      _clearSelection();
     }
   }
 
   Future<void> _bulkEntryForSelected(Set<String> plantIds) async {
-    await Navigator.push(
+    final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => AddEntryScreen.bulk(plantIds: plantIds.toList()),
       ),
     );
-    if (mounted) ref.read(plantSelectionProvider.notifier).state = {};
+    // Backing out of the entry keeps the selection for another try.
+    if (saved == true && mounted) _clearSelection();
   }
 
   /// Labels follow the list's order, not the order of selection.
@@ -125,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         builder: (_) => PlantLabelsScreen(plantIds: [...ordered, ...rest]),
       ),
     );
-    if (mounted) ref.read(plantSelectionProvider.notifier).state = {};
+    if (mounted) _clearSelection();
   }
 
   Future<void> _scanLabel() async {
@@ -151,7 +165,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+        canPop: ref.watch(plantSelectionProvider).isEmpty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _clearSelection();
+        },
+        child: _buildScaffold(context),
+      );
+
+  Widget _buildScaffold(BuildContext context) {
     final plantsAsync = ref.watch(filteredSortedPlantsProvider);
     final selectedIds = ref.watch(plantSelectionProvider);
     final isSelectionMode = selectedIds.isNotEmpty;
@@ -174,14 +196,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               leading: IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.cancelSelection,
-                onPressed: () =>
-                    ref.read(plantSelectionProvider.notifier).state = {},
+                onPressed: _clearSelection,
               ),
               title: Text(
-                context.l10n.selectedCount(selectedIds.length),
+                // The actions leave no room for the words on a phone.
+                MediaQuery.sizeOf(context).width < 600
+                    ? '${selectedIds.length}'
+                    : context.l10n.selectedCount(selectedIds.length),
+                semanticsLabel: context.l10n.selectedCount(selectedIds.length),
                 style: const TextStyle(color: Colors.white),
               ),
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.select_all),
+                  tooltip: context.l10n.selectAllPlants,
+                  onPressed: _selectAll,
+                ),
                 IconButton(
                   icon: const Icon(Icons.water_drop_outlined),
                   tooltip: context.l10n.waterSelected,

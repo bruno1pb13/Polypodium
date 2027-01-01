@@ -1289,7 +1289,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} selected'**
+  /// **'{count, plural, other{{count} selected}}'**
   String selectedCount(int count);
 
   /// No description provided for @deleteSelected.
@@ -5971,6 +5971,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.'**
   String get repottingMovesLocked;
+
+  /// No description provided for @plantMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String plantMenuTooltip(String name);
+
+  /// No description provided for @plantMenuWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get plantMenuWater;
+
+  /// No description provided for @plantMenuAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get plantMenuAddEntry;
+
+  /// No description provided for @plantMenuSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get plantMenuSelect;
+
+  /// No description provided for @selectAllPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAllPlants;
 }
 
 class _AppLocalizationsDelegate

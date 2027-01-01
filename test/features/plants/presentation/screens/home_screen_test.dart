@@ -7,6 +7,7 @@ import 'package:polypodium/core/theme/app_theme.dart';
 import 'package:polypodium/features/entries/domain/carencia.dart';
 import 'package:polypodium/features/entries/presentation/providers/carencia_providers.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
+import 'package:polypodium/features/entries/presentation/screens/add_entry_screen.dart';
 import 'package:polypodium/features/labels/data/label_scanner.dart';
 import 'package:polypodium/features/labels/presentation/screens/plant_labels_screen.dart';
 import 'package:polypodium/features/plants/data/plants_repository.dart';
@@ -16,6 +17,8 @@ import 'package:polypodium/features/plants/presentation/screens/add_edit_plant_s
 import 'package:polypodium/features/plants/presentation/screens/home_screen.dart';
 import 'package:polypodium/features/plants/presentation/screens/plant_detail_screen.dart';
 import 'package:polypodium/features/plants/presentation/widgets/plant_list_item.dart';
+import 'package:polypodium/features/plants/presentation/widgets/plant_menu.dart';
+import 'package:polypodium/features/reminders/presentation/providers/reminders_providers.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/features/species/presentation/providers/species_providers.dart';
@@ -172,6 +175,8 @@ void main() {
             .overrideWith(_FakeTransparencyNotifier.new),
         activeWorkspaceProvider.overrideWithValue(Workspace.newLocal()),
         plantsWithSpeciesProvider.overrideWith((ref) async => plants),
+        plantRemindersProvider('p1')
+            .overrideWith((ref) => Stream.value(const [])),
         plantsRepositoryProvider.overrideWithValue(
             _FakePlantsRepository({for (final p in plants) p.plant.id: p.plant})),
         if (scanner != null) labelScannerProvider.overrideWithValue(scanner),
@@ -346,7 +351,7 @@ void main() {
 
     await tester.longPress(find.text('Samambaia'));
     await tester.pumpAndSettle();
-    expect(find.text('1 selecionada(s)'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 selecionada'), findsOneWidget);
     expect(find.byTooltip('Regar selecionadas'), findsOneWidget);
     expect(find.byTooltip('Registrar nas selecionadas'), findsOneWidget);
     expect(find.byTooltip('Excluir selecionadas'), findsOneWidget);
@@ -355,7 +360,7 @@ void main() {
     // In selection mode a tap toggles instead of opening the plant.
     await tester.tap(find.text('Antúrio'));
     await tester.pumpAndSettle();
-    expect(find.text('2 selecionada(s)'), findsOneWidget);
+    expect(find.bySemanticsLabel('2 selecionadas'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Regar selecionadas'));
     await tester.pumpAndSettle();
@@ -450,6 +455,81 @@ void main() {
     expect(mutations.irrigated, isEmpty);
   });
 
+  testWidgets('back cancels the selection before leaving', (tester) async {
+    await pump(tester, [anturio, samambaia]);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    await tester.longPress(find.text('Samambaia'));
+    await tester.pumpAndSettle();
+
+    await navigator.maybePop();
+    await tester.pumpAndSettle();
+    expect(find.text('Minhas Plantas'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('selects every plant listed', (tester) async {
+    await pump(tester, [anturio, samambaia, babosa]);
+    await tester.longPress(find.text('Samambaia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Selecionar todas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Regar selecionadas'));
+    await tester.pumpAndSettle();
+    // The archived one isn't listed.
+    expect(mutations.irrigated, [
+      {'p1', 'p2'}
+    ]);
+  });
+
+  testWidgets('a bulk entry given up keeps the selection', (tester) async {
+    await pump(tester, [anturio, samambaia]);
+    await tester.longPress(find.text('Samambaia'));
+    await tester.pumpAndSettle();
+
+    Future<void> leaveEntry([bool? saved]) async {
+      await tester.tap(find.byTooltip('Registrar nas selecionadas'));
+      await tester.pumpAndSettle();
+      Navigator.pop(tester.element(find.byType(AddEntryScreen)), saved);
+      await tester.pumpAndSettle();
+    }
+
+    await leaveEntry();
+    expect(find.bySemanticsLabel('1 selecionada'), findsOneWidget);
+    await leaveEntry(true);
+    expect(find.text('Minhas Plantas'), findsOneWidget);
+  });
+
+  testWidgets('the plant menu waters, records, edits and selects',
+      (tester) async {
+    await pump(tester, [samambaia]);
+    Future<void> choose(String item) async {
+      await tester.tap(find.byTooltip('Opções de Samambaia'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PopupMenuItem<PlantMenuAction>, item));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Regar');
+    expect(mutations.irrigated, [
+      {'p1'}
+    ]);
+
+    await choose('Novo registro');
+    expect(tester.widget<AddEntryScreen>(find.byType(AddEntryScreen)).plantIds,
+        ['p1']);
+    Navigator.pop(tester.element(find.byType(AddEntryScreen)));
+    await tester.pumpAndSettle();
+
+    await choose('Selecionar');
+    expect(find.bySemanticsLabel('1 selecionada'), findsOneWidget);
+    expect(find.byTooltip('Opções de Samambaia'), findsNothing);
+    await tester.tap(find.byTooltip('Cancelar seleção'));
+    await tester.pumpAndSettle();
+
+    await choose('Editar planta');
+    expect(find.byType(AddEditPlantScreen), findsOneWidget);
+  });
+
   testWidgets('bulk delete suggests archiving', (tester) async {
     await pump(tester, [anturio, samambaia]);
 
@@ -483,7 +563,7 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(plantCalls, isEmpty);
-    expect(find.text('1 selecionada(s)'), findsOneWidget);
+    expect(find.bySemanticsLabel('1 selecionada'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Excluir selecionadas'));
     await tester.pumpAndSettle();
