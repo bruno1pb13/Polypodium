@@ -2,9 +2,11 @@ import 'package:polypodium_core/polypodium_core.dart';
 
 import '../database/sync_cursors_dao.dart' show syncServerPeerId;
 import '../enums.dart';
+import 'i_photo_record_store.dart';
 import 'i_sync_cursor_store.dart';
 import 'i_sync_storage_adapter.dart';
 import 'photo_sync_client.dart';
+import 'shared_http_client.dart';
 import 'sync_http_client.dart';
 
 /// Entry types a device is assumed to have declared before it recorded any:
@@ -127,6 +129,18 @@ class SyncOrchestrator {
     required String token,
     required String deviceId,
     void Function(SyncProgress? progress)? onProgress,
+  }) =>
+      withSharedHttpClient(() => _sync(
+          serverUrl: serverUrl,
+          token: token,
+          deviceId: deviceId,
+          onProgress: onProgress));
+
+  Future<SyncResult> _sync({
+    required String serverUrl,
+    required String token,
+    required String deviceId,
+    void Function(SyncProgress? progress)? onProgress,
   }) async {
     final fresh = await _cursors.getPullCursor(_serverPeerId) == 0;
     // Before the pull, which moves the cursor the first record depends on.
@@ -140,7 +154,10 @@ class SyncOrchestrator {
       onProgress?.call(const SyncProgress(
           stage: SyncStage.essentials, done: 0, large: true));
       await _pullEssentials(
-          serverUrl: serverUrl, token: token, onProgress: onProgress);
+          serverUrl: serverUrl,
+          token: token,
+          deviceId: deviceId,
+          onProgress: onProgress);
     }
     final pull = await _pull(
         serverUrl: serverUrl,
@@ -164,6 +181,7 @@ class SyncOrchestrator {
     final repush = supported == null
         ? const <String>{}
         : await _unconfirmedEntityTypes(supported, pushedBefore: pushedBefore);
+    await _retryUploads(serverUrl, token);
     var pushed = await _push(
         serverUrl: serverUrl, token: token, deviceId: deviceId);
     for (final entityType in repush) {
@@ -175,12 +193,19 @@ class SyncOrchestrator {
     }
     if (newEntryTypes.isNotEmpty) {
       pulled += await _backfill(
-          serverUrl: serverUrl, token: token, entryTypes: newEntryTypes);
+          serverUrl: serverUrl,
+          token: token,
+          deviceId: deviceId,
+          entryTypes: newEntryTypes);
     }
     if (newEntities.isNotEmpty) {
       pulled += await _backfillEntities(
-          serverUrl: serverUrl, token: token, entityTypes: newEntities);
+          serverUrl: serverUrl,
+          token: token,
+          deviceId: deviceId,
+          entityTypes: newEntities);
     }
+    await _retryDownloads(serverUrl, token);
     return SyncResult(pulled: pulled, pushed: pushed);
   }
 
@@ -197,6 +222,7 @@ class SyncOrchestrator {
     final result = await _pullPages(
       serverUrl: serverUrl,
       token: token,
+      deviceId: deviceId,
       since: await _cursors.getPullCursor(_serverPeerId),
       onProgress: onProgress,
       onApplied: (cursor) async {
@@ -237,11 +263,13 @@ class SyncOrchestrator {
   Future<void> _pullEssentials({
     required String serverUrl,
     required String token,
+    required String deviceId,
     void Function(SyncProgress? progress)? onProgress,
   }) async {
     await _pullPages(
       serverUrl: serverUrl,
       token: token,
+      deviceId: deviceId,
       since: 0,
       entities: _storage.entityTypes.difference(historyEntityTypes),
       onApplied: (_) async {},
@@ -280,12 +308,14 @@ class SyncOrchestrator {
   Future<int> _backfill({
     required String serverUrl,
     required String token,
+    required String deviceId,
     required Set<String> entryTypes,
   }) async {
     const entities = {'entry'};
     final (:applied, :completed, echoed: _, supported: _) = await _pullPages(
       serverUrl: serverUrl,
       token: token,
+      deviceId: deviceId,
       since: await _cursors.getBackfillCursor(_serverPeerId, entryTypes),
       entryTypes: entryTypes,
       entities: entities,
@@ -321,11 +351,13 @@ class SyncOrchestrator {
   Future<int> _backfillEntities({
     required String serverUrl,
     required String token,
+    required String deviceId,
     required Set<String> entityTypes,
   }) async {
     final (:applied, :completed, :echoed, supported: _) = await _pullPages(
       serverUrl: serverUrl,
       token: token,
+      deviceId: deviceId,
       since:
           await _cursors.getEntityBackfillCursor(_serverPeerId, entityTypes),
       entities: entityTypes,
@@ -341,8 +373,8 @@ class SyncOrchestrator {
     return applied;
   }
 
-  /// Pulls pages from [since], applying each change and reporting the rev
-  /// of the last one applied per page to [onApplied]. Not [completed] when
+  /// Pulls pages from [since], applying each as one write and reporting the
+  /// rev of the last change applied per page to [onApplied]. Not [completed] when
   /// cut short by a failed photo download. [echoed] is the entity
   /// restriction as the server echoed it (null without one), [supported]
   /// the entity types it reported storing. With [onProgress], the first
@@ -356,6 +388,7 @@ class SyncOrchestrator {
       })> _pullPages({
     required String serverUrl,
     required String token,
+    required String deviceId,
     required int since,
     required Future<void> Function(int cursor) onApplied,
     Set<String>? entryTypes,
@@ -387,14 +420,10 @@ class SyncOrchestrator {
         );
       }
 
-      var appliedCount = 0;
-      for (final change in page.changes) {
-        final resolved =
-            await _resolveIncomingPhoto(serverUrl, token, change);
-        if (resolved == null) break; // photo download failed; retry next sync
-        await _storage.applyRemoteChange(resolved);
-        appliedCount++;
-      }
+      final ready = await _resolveIncomingPhotos(
+          serverUrl, token, deviceId, page.changes);
+      final appliedCount = ready.length;
+      if (ready.isNotEmpty) await _storage.applyRemoteChanges(ready);
       total += appliedCount;
 
       if (appliedCount > 0) {
@@ -432,20 +461,19 @@ class SyncOrchestrator {
           limit: _pageSize, deviceId: deviceId);
       if (batch.isEmpty) break;
 
-      final (:prepared, :ignored) = await _deliver(
+      final (:handled, :deliveredRev, :ignored) = await _deliver(
           serverUrl: serverUrl, token: token, deviceId: deviceId, batch: batch);
-      if (prepared.isEmpty) break;
+      if (deliveredRev == null) break;
       // Moving past them all the same keeps the other types flowing; they're
       // re-pushed once the server stores them.
       if (ignored != null && ignored.isNotEmpty) {
         await _cursors.unconfirmEntityTypes(_serverPeerId, ignored);
       }
 
-      await _cursors.setPushCursor(_serverPeerId, _maxRev(prepared));
-      total += prepared.length;
+      await _cursors.setPushCursor(_serverPeerId, deliveredRev);
+      total += handled;
 
-      if (prepared.length < batch.length) break; // a photo failed partway
-      if (batch.length < _pageSize) break;
+      if (handled < batch.length) break; // a photo failed partway
     }
 
     return total;
@@ -453,8 +481,11 @@ class SyncOrchestrator {
 
   /// Prepares the photos of [batch] and sends it, cut short before the
   /// first change whose photo failed to upload (retried next sync).
-  /// [ignored] are the entity types the server reported dropping.
-  Future<({List<SyncChange> prepared, Set<String>? ignored})> _deliver({
+  /// [handled] counts the changes dealt with, including entry photos left out
+  /// because their file can't be sent, and [deliveredRev] is the rev the
+  /// cursor may move to, null when there is none. [ignored] are the entity
+  /// types the server reported dropping.
+  Future<({int handled, int? deliveredRev, Set<String>? ignored})> _deliver({
     required String serverUrl,
     required String token,
     required String deviceId,
@@ -462,25 +493,39 @@ class SyncOrchestrator {
     bool skipExistingPhotos = false,
   }) async {
     final prepared = <SyncChange>[];
+    var handled = 0;
     for (final change in batch) {
-      final ready = await _prepareOutgoingPhoto(serverUrl, token, change,
+      final (change: ready, :stop) = await _prepareOutgoingPhoto(
+          serverUrl, token, change,
           skipExisting: skipExistingPhotos);
-      if (ready == null) break;
-      prepared.add(ready);
+      if (stop) break;
+      if (ready != null) prepared.add(ready);
+      handled++;
     }
-    if (prepared.isEmpty) return (prepared: prepared, ignored: null);
+    if (handled == 0) return (handled: 0, deliveredRev: null, ignored: null);
 
-    final result = await _http.receiveChanges(
-      serverUrl: serverUrl,
-      token: token,
-      deviceId: deviceId,
-      changes: prepared,
+    Set<String>? ignored;
+    // A batch outgrows the page when many rows share one rev.
+    for (var i = 0; i < prepared.length; i += _pageSize) {
+      final result = await _http.receiveChanges(
+        serverUrl: serverUrl,
+        token: token,
+        deviceId: deviceId,
+        changes: prepared.skip(i).take(_pageSize).toList(),
+      );
+      final dropped = result.ignoredEntityTypes;
+      if (dropped != null) ignored = {...?ignored, ...dropped};
+    }
+    // The batch is sorted by rev. Rows sharing one only count when all of
+    // them went.
+    final last = batch[handled - 1].rev;
+    final cutInsideRev = handled < batch.length && batch[handled].rev == last;
+    return (
+      handled: handled,
+      deliveredRev: cutInsideRev ? last - 1 : last,
+      ignored: ignored,
     );
-    return (prepared: prepared, ignored: result.ignoredEntityTypes);
   }
-
-  static int _maxRev(List<SyncChange> changes) =>
-      changes.map((c) => c.rev).reduce((a, b) => a > b ? a : b);
 
   // -- re-push: a server predating `ignoredEntityTypes` dropped the rows of
   //    types it didn't store yet in silence, while the push cursor moved
@@ -530,13 +575,13 @@ class SyncOrchestrator {
 
       // Their photos were uploaded the first time, whatever became of the
       // rows, so only the missing ones are sent.
-      final (:prepared, :ignored) = await _deliver(
+      final (:handled, :deliveredRev, :ignored) = await _deliver(
           serverUrl: serverUrl,
           token: token,
           deviceId: deviceId,
           batch: batch,
           skipExistingPhotos: true);
-      if (prepared.isEmpty) return total;
+      if (deliveredRev == null) return total;
       if (ignored != null && ignored.contains(entityType)) {
         // Downgraded since the pull: start over once it's back.
         await _cursors.unconfirmEntityTypes(_serverPeerId, {entityType});
@@ -544,65 +589,240 @@ class SyncOrchestrator {
       }
 
       await _cursors.setRepushCursor(
-          _serverPeerId, entityType, _maxRev(prepared));
-      total += prepared.length;
+          _serverPeerId, entityType, deliveredRev);
+      total += handled;
 
-      if (prepared.length < batch.length) return total;
-      if (batch.length < _pageSize) break;
+      if (handled < batch.length) return total;
     }
 
     await _cursors.confirmEntityTypes(_serverPeerId, {entityType});
     return total;
   }
 
-  // -- photo side channel ------------------------------------------------
+  // -- photo side channel: a transfer that can't work (the file is gone, the
+  //    server refuses it) must not hold back the rows behind it forever. It
+  //    is recorded and tried again once a day; anything else that fails stops
+  //    the sync at that change, to resume there next time. -----------------
 
-  Future<SyncChange?> _resolveIncomingPhoto(
-      String serverUrl, String token, SyncChange change) async {
-    if (!_photoEntityTypes.contains(change.entityType)) return change;
-    final photoKey = change.payload['photoKey'] as String?;
-    if (photoKey == null) return change;
+  static const _parallelDownloads = 4;
+  static const _photoRetryInterval = Duration(hours: 24);
 
-    final localPath = await _photos.download(
-        serverUrl: serverUrl, token: token, photoKey: photoKey);
-    if (localPath == null) return null;
+  /// Failed photos tried again per sync, each way.
+  static const _photoRetryLimit = 20;
 
-    final payload = Map<String, dynamic>.from(change.payload)
-      ..remove('photoKey')
-      ..['photoPath'] = localPath;
-    return SyncChange(
-      entityType: change.entityType,
-      entityId: change.entityId,
-      payload: payload,
-      updatedAt: change.updatedAt,
-      deletedAt: change.deletedAt,
-      deviceId: change.deviceId,
-      rev: change.rev,
-    );
+  IPhotoRecordStore get _records => _storage.photoRecords;
+
+  /// Downloads the photos [changes] bring, a few at a time, and returns the
+  /// changes ready to be applied: all of them, or those before the first
+  /// photo that has to wait for the next sync.
+  Future<List<SyncChange>> _resolveIncomingPhotos(String serverUrl,
+      String token, String deviceId, List<SyncChange> changes) async {
+    final ready = List.of(changes);
+    final wanted = <({int index, String photoKey, String? currentPath})>[];
+    for (final (i, change) in changes.indexed) {
+      final photoKey = change.payload['photoKey'] as String?;
+      if (!_photoEntityTypes.contains(change.entityType) ||
+          change.deletedAt != null ||
+          photoKey == null) {
+        continue;
+      }
+      // Most often this device's own change coming back.
+      final outcome = await _storage.photoChangeOutcome(change);
+      if (outcome.applies) {
+        wanted.add(
+            (index: i, photoKey: photoKey, currentPath: outcome.photoPath));
+      } else if (change.deviceId != deviceId) {
+        // Another device's photo may have taken the key of the one here.
+        await _records.forget(change.entityId);
+      }
+    }
+
+    var cut = changes.length;
+    final downloaded = <({int index, String path})>[];
+    final queue = wanted.iterator;
+    Future<void> worker() async {
+      while (queue.moveNext()) {
+        final (:index, :photoKey, :currentPath) = queue.current;
+        if (index > cut) return;
+        final transfer = await _photos.download(
+            serverUrl: serverUrl,
+            token: token,
+            photoKey: photoKey,
+            currentPath: currentPath);
+        switch (transfer.status) {
+          case PhotoTransferStatus.done:
+            if (!transfer.reused) {
+              downloaded.add((index: index, path: transfer.value!));
+            }
+            ready[index] = _withPayload(changes[index], (payload) {
+              payload['photoPath'] = transfer.value;
+            });
+          case PhotoTransferStatus.permanentFailure:
+            ready[index] = _withPayload(changes[index], (payload) {
+              payload.remove('photoPath');
+            });
+          case PhotoTransferStatus.temporaryFailure:
+            if (index < cut) cut = index;
+        }
+      }
+    }
+
+    await Future.wait([
+      for (var i = 0; i < _parallelDownloads; i++) worker(),
+    ]);
+    for (final (:index, :path) in downloaded) {
+      if (index > cut) await _photos.discard(path);
+    }
+    return ready.sublist(0, cut);
   }
 
-  Future<SyncChange?> _prepareOutgoingPhoto(
+  /// [change] with its photo on the server and its key in the payload, or
+  /// the reason to leave it out.
+  Future<({SyncChange? change, bool stop})> _prepareOutgoingPhoto(
       String serverUrl, String token, SyncChange change,
       {bool skipExisting = false}) async {
     if (!_photoEntityTypes.contains(change.entityType) ||
         change.deletedAt != null) {
-      return change;
+      return (change: change, stop: false);
     }
-    final photoPath = change.payload['photoPath'] as String?;
-    if (photoPath == null) return change;
+    ({SyncChange? change, bool stop}) withKey(String photoKey) => (
+          change: _withPayload(change, (payload) {
+            payload
+              ..remove('photoPath')
+              ..['photoKey'] = photoKey;
+          }),
+          stop: false,
+        );
 
-    final photoKey = await _photos.upload(
+    final photoPath = switch (change.payload['photoPath']) {
+      final String path when path.isNotEmpty => path,
+      _ => null,
+    };
+    final record = await _records.get(change.entityId);
+    if (record != null &&
+        record.status == PhotoRecordStatus.downloadFailed &&
+        (record.photoPath ?? '') == (photoPath ?? '')) {
+      // Another device's photo that never came down: pass its key along, or
+      // this edit would erase it everywhere.
+      return withKey(record.photoKey!);
+    }
+    if (photoPath == null) {
+      // An entry may have none; an entry photo is nothing without it.
+      return change.entityType == 'entry'
+          ? (change: change, stop: false)
+          : (change: null, stop: false);
+    }
+
+    final transfer = await _photos.upload(
       serverUrl: serverUrl,
       token: token,
       entityId: change.entityId,
       localPath: photoPath,
-      skipExisting: skipExisting,
+      // Only the note changed, most often: the same file is already there.
+      skipExisting: skipExisting ||
+          (record?.status == PhotoRecordStatus.stored &&
+              record?.photoPath == photoPath),
     );
-    if (photoKey == null) return null;
+    PhotoRecord outcome(PhotoRecordStatus status, String? photoKey) =>
+        PhotoRecord(
+          entityType: change.entityType,
+          entityId: change.entityId,
+          status: status,
+          photoKey: photoKey,
+          photoPath: photoPath,
+        );
+    switch (transfer.status) {
+      case PhotoTransferStatus.temporaryFailure:
+        return (change: null, stop: true);
+      case PhotoTransferStatus.done:
+        await _records
+            .save(outcome(PhotoRecordStatus.stored, transfer.value));
+        return withKey(transfer.value!);
+      case PhotoTransferStatus.permanentFailure:
+        // An earlier photo of this row may still be on the server; a push
+        // without any key would take it from the other devices.
+        String? stored;
+        for (final photoKey in {
+          PhotoSyncClient.keyFor(change.entityId, photoPath),
+          if (record?.photoKey case final key?) key,
+        }) {
+          final exists = await _photos.exists(
+              serverUrl: serverUrl, token: token, photoKey: photoKey);
+          if (exists == null) return (change: null, stop: true);
+          if (exists) {
+            stored = photoKey;
+            break;
+          }
+        }
+        await _records.save(outcome(PhotoRecordStatus.uploadFailed, stored));
+        if (stored != null) return withKey(stored);
+        // The row waits for its photo; see _retryUploads.
+        if (change.entityType != 'entry') return (change: null, stop: false);
+        return (
+          change: _withPayload(change, (payload) {
+            payload
+              ..remove('photoPath')
+              ..['photoUnavailable'] = true;
+          }),
+          stop: false,
+        );
+    }
+  }
 
-    final payload = Map<String, dynamic>.from(change.payload)
-      ..remove('photoPath')
-      ..['photoKey'] = photoKey;
+  /// Uploads photos that failed before; their rows go out again with the
+  /// push that follows.
+  Future<void> _retryUploads(String serverUrl, String token) async {
+    for (final record in await _records.due(PhotoRecordStatus.uploadFailed,
+        before: DateTime.now().subtract(_photoRetryInterval),
+        limit: _photoRetryLimit)) {
+      final transfer = await _photos.upload(
+          serverUrl: serverUrl,
+          token: token,
+          entityId: record.entityId,
+          localPath: record.photoPath!);
+      switch (transfer.status) {
+        case PhotoTransferStatus.temporaryFailure:
+          return;
+        case PhotoTransferStatus.permanentFailure:
+          await _records.save(record);
+        case PhotoTransferStatus.done:
+          await _records.requeue(record);
+          await _records.save(PhotoRecord(
+            entityType: record.entityType,
+            entityId: record.entityId,
+            status: PhotoRecordStatus.stored,
+            photoKey: transfer.value,
+            photoPath: record.photoPath,
+          ));
+      }
+    }
+  }
+
+  /// Downloads photos the server didn't have before.
+  Future<void> _retryDownloads(String serverUrl, String token) async {
+    for (final record in await _records.due(PhotoRecordStatus.downloadFailed,
+        before: DateTime.now().subtract(_photoRetryInterval),
+        limit: _photoRetryLimit)) {
+      final transfer = await _photos.download(
+          serverUrl: serverUrl,
+          token: token,
+          photoKey: record.photoKey!,
+          currentPath: record.photoPath);
+      switch (transfer.status) {
+        case PhotoTransferStatus.temporaryFailure:
+          return;
+        case PhotoTransferStatus.permanentFailure:
+          await _records.save(record);
+        case PhotoTransferStatus.done:
+          await _records.attach(record, transfer.value!);
+      }
+    }
+  }
+
+  static SyncChange _withPayload(
+      SyncChange change, void Function(Map<String, dynamic> payload) edit) {
+    final payload = Map<String, dynamic>.from(change.payload);
+    edit(payload);
     return SyncChange(
       entityType: change.entityType,
       entityId: change.entityId,

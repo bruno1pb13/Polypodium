@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -32,51 +34,56 @@ const PlantAlertStatus noPlantAlerts = (
   pestSeverity: null,
 );
 
-/// For a given plant, tells whether chlorosis and/or pest are currently active,
-/// and what the severity of the most recent entry is.
-/// A condition is "active" when the most recent entry of that type has
-/// numericValue > 0. numericValue == 0 means the condition was resolved.
+/// Whether chlorosis and/or pest are currently active in each plant that had
+/// any, and the severity of the most recent entry. A condition is "active"
+/// when the most recent entry of that type has numericValue > 0.
+/// numericValue == 0 means the condition was resolved.
+final plantAlertStatusesProvider =
+    StreamProvider.autoDispose<Map<String, PlantAlertStatus>>((ref) => ref
+            .watch(entriesRepositoryProvider)
+            .watchLatestValues(const [EntryType.chlorosis, EntryType.pest])
+            .map((latest) {
+          final statuses = <String, PlantAlertStatus>{};
+          for (final (:plantId, :type, :value) in latest) {
+            if ((value ?? 1) <= 0) continue;
+            final status = statuses[plantId] ?? noPlantAlerts;
+            final isPest = type == EntryType.pest;
+            statuses[plantId] = (
+              hasActiveChlorosis: !isPest || status.hasActiveChlorosis,
+              chlorosisSeverity:
+                  isPest ? status.chlorosisSeverity : value?.toInt(),
+              hasActivePest: isPest || status.hasActivePest,
+              pestSeverity: isPest ? value?.toInt() : status.pestSeverity,
+            );
+          }
+          return statuses;
+        }));
+
+/// [plantAlertStatusesProvider] for one plant.
 final plantAlertStatusProvider =
     StreamProvider.autoDispose.family<PlantAlertStatus, String>(
-  (ref, plantId) {
-    return ref
-        .watch(entriesRepositoryProvider)
-        .watchByPlant(plantId)
-        .map((entries) {
-      EntryModel? lastChlorosis;
-      EntryModel? lastPest;
+        (ref, plantId) => _forPlant(ref, plantAlertStatusesProvider,
+            (statuses) => statuses[plantId] ?? noPlantAlerts));
 
-      for (final e in entries) {
-        if (lastChlorosis == null && e.type == EntryType.chlorosis) {
-          lastChlorosis = e;
-        }
-        if (lastPest == null && e.type == EntryType.pest) {
-          lastPest = e;
-        }
-        if (lastChlorosis != null && lastPest != null) break;
-      }
+/// Every plant's cover: the photo picked for it, or its latest photo.
+final plantCoverPhotosProvider =
+    StreamProvider.autoDispose<Map<String, String?>>((ref) =>
+        ref.watch(appDatabaseProvider).entriesDao.watchCoverPhotoPaths());
 
-      final cNv = lastChlorosis?.numericValue;
-      final pNv = lastPest?.numericValue;
-      final chlorosisActive = lastChlorosis != null && (cNv ?? 1) > 0;
-      final pestActive = lastPest != null && (pNv ?? 1) > 0;
-
-      return (
-        hasActiveChlorosis: chlorosisActive,
-        chlorosisSeverity: chlorosisActive && cNv != null ? cNv.toInt() : null,
-        hasActivePest: pestActive,
-        pestSeverity: pestActive && pNv != null ? pNv.toInt() : null,
-      );
-    });
-  },
-);
-
-/// The plant's cover: the photo picked for it, or its latest photo.
+/// [plantCoverPhotosProvider] for one plant.
 final plantCoverPhotoProvider =
-    StreamProvider.autoDispose.family<String?, String>((ref, plantId) {
-  final db = ref.watch(appDatabaseProvider);
-  return db.entriesDao.watchCoverPhotoPath(plantId);
-});
+    StreamProvider.autoDispose.family<String?, String>((ref, plantId) =>
+        _forPlant(ref, plantCoverPhotosProvider, (covers) => covers[plantId]));
+
+/// One plant's share of a provider that reads the whole garden in a single
+/// query, notifying only when that share changes.
+Stream<T> _forPlant<A, T>(
+    Ref ref, StreamProvider<A> garden, T Function(A all) pick) {
+  final value = ref.watch(garden.select((all) => all.whenData(pick)));
+  if (value.hasValue) return Stream.value(value.requireValue);
+  if (value.hasError) return Stream.error(value.error!, value.stackTrace);
+  return Completer<T>().future.asStream();
+}
 
 @Riverpod(keepAlive: true)
 EntriesRepository entriesRepository(Ref ref) {

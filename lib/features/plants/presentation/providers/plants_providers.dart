@@ -272,7 +272,12 @@ Future<List<PlantWithSpecies>> plantsWithSpecies(Ref ref) async {
 
   // null when there's no server to compare against (local-only workspace).
   final cursor = await ref.watch(pushCursorToServerProvider.future);
-  final db = ref.watch(appDatabaseProvider);
+  final plantsWithPendingEntries = cursor == null
+      ? const <String>{}
+      : await ref
+          .watch(appDatabaseProvider)
+          .entriesDao
+          .plantsChangedSince(cursor);
 
   final results = <PlantWithSpecies>[];
   for (final p in plants) {
@@ -283,11 +288,10 @@ Future<List<PlantWithSpecies>> plantsWithSpecies(Ref ref) async {
 
     var isPendingSync = false;
     if (cursor != null) {
-      final hasPendingEntries = await db.entriesDao.hasChangesSince(p.id, cursor);
       isPendingSync = p.localRev > cursor ||
           species.localRev > cursor ||
           (location != null && location.localRev > cursor) ||
-          hasPendingEntries;
+          plantsWithPendingEntries.contains(p.id);
     }
 
     results.add(PlantWithSpecies(

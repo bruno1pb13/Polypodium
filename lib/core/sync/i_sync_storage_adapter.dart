@@ -1,5 +1,7 @@
 import 'package:polypodium_core/polypodium_core.dart';
 
+import 'i_photo_record_store.dart';
+
 /// Storage-side half of the sync contract -- reading/writing local entity
 /// tables. Kept separate from transport (SyncHttpClient) and orchestration
 /// (SyncOrchestrator) so each can vary independently (SOLID: single
@@ -33,5 +35,19 @@ abstract interface class ISyncStorageAdapter {
   /// local rev to 0 -- data that just arrived from a peer is inherently
   /// already in sync with that peer, so it must not be redelivered to it
   /// on the next push.
+  ///
+  /// A change whose photo was downloaded carries its `photoPath` next to the
+  /// `photoKey`; one still with the key alone keeps whatever photo the local
+  /// row has, and the missing download is recorded in [photoRecords].
   Future<void> applyRemoteChange(SyncChange change);
+
+  /// Applies [changes] in order, as one write.
+  Future<void> applyRemoteChanges(List<SyncChange> changes);
+
+  /// Whether [change], of an entity with a photo, would replace the local
+  /// row, and the photo file that row has now.
+  Future<({bool applies, String? photoPath})> photoChangeOutcome(
+      SyncChange change);
+
+  IPhotoRecordStore get photoRecords;
 }

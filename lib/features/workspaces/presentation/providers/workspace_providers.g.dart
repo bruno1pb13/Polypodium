@@ -86,7 +86,7 @@ final class WorkspacesNotifierProvider
 }
 
 String _$workspacesNotifierHash() =>
-    r'eee84d1742e62be1ad57843645056622f1be67a6';
+    r'0aeaa46b8dd2d1db40f8fe4cc231b8784b79fbed';
 
 abstract class _$WorkspacesNotifier extends $Notifier<List<Workspace>> {
   List<Workspace> build();

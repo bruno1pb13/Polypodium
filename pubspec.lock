@@ -1064,9 +1064,11 @@ packages:
   polypodium_core:
     dependency: "direct main"
     description:
-      path: "../polypodium_core"
-      relative: true
-    source: path
+      path: "."
+      ref: "v0.3.0"
+      resolved-ref: "039424b82a539173a38b9ff74c1b7f3e3b8ccb44"
+      url: "https://github.com/bruno1pb13/polypodium_core.git"
+    source: git
     version: "0.3.0"
   pool:
     dependency: transitive

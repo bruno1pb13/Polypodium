@@ -52,20 +52,28 @@ final class DataExportServiceProvider extends $FunctionalProvider<
 
 String _$dataExportServiceHash() => r'af068191c590322789ec931eeb8868f6b5451e10';
 
+/// Kept alive because an import outlives the screen that started it, and
+/// still has the reminders and the sync to see to at the end.
+
 @ProviderFor(dataImportService)
 final dataImportServiceProvider = DataImportServiceProvider._();
+
+/// Kept alive because an import outlives the screen that started it, and
+/// still has the reminders and the sync to see to at the end.
 
 final class DataImportServiceProvider extends $FunctionalProvider<
     DataImportService,
     DataImportService,
     DataImportService> with $Provider<DataImportService> {
+  /// Kept alive because an import outlives the screen that started it, and
+  /// still has the reminders and the sync to see to at the end.
   DataImportServiceProvider._()
       : super(
           from: null,
           argument: null,
           retry: null,
           name: r'dataImportServiceProvider',
-          isAutoDispose: true,
+          isAutoDispose: false,
           dependencies: null,
           $allTransitiveDependencies: null,
         );
@@ -93,7 +101,63 @@ final class DataImportServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$dataImportServiceHash() => r'4af0d650b51adab2825525dfd37eb6ce2ec679aa';
+String _$dataImportServiceHash() => r'4f206f78f852cf5717d6029cb78e76ea88f44936';
+
+/// When the active workspace was last exported to a backup from this device,
+/// or null if it never was.
+
+@ProviderFor(LastBackupAt)
+final lastBackupAtProvider = LastBackupAtProvider._();
+
+/// When the active workspace was last exported to a backup from this device,
+/// or null if it never was.
+final class LastBackupAtProvider
+    extends $NotifierProvider<LastBackupAt, DateTime?> {
+  /// When the active workspace was last exported to a backup from this device,
+  /// or null if it never was.
+  LastBackupAtProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'lastBackupAtProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastBackupAtHash();
+
+  @$internal
+  @override
+  LastBackupAt create() => LastBackupAt();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime?>(value),
+    );
+  }
+}
+
+String _$lastBackupAtHash() => r'ad95ad4a6e6c400b46b4a4fb217ff42805ca8024';
+
+/// When the active workspace was last exported to a backup from this device,
+/// or null if it never was.
+
+abstract class _$LastBackupAt extends $Notifier<DateTime?> {
+  DateTime? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<DateTime?, DateTime?>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<DateTime?, DateTime?>, DateTime?, Object?, Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Resolves whether the active workspace may export/import right now. The
 /// server is asked fresh on every (re)build so a toggled admin setting takes
