@@ -21,6 +21,7 @@ import '../../domain/workspace_model.dart';
 import '../providers/workspace_providers.dart';
 import '../widgets/garden_picker_dialog.dart';
 import '../widgets/workspace_login_dialog.dart';
+import '../widgets/workspace_reconnect.dart';
 import 'garden_members_screen.dart';
 import 'mcp_access_screen.dart';
 
@@ -64,7 +65,9 @@ class WorkspacesScreen extends ConsumerWidget {
               onTap: () => _activate(context, ref, ws.id),
               onRename: () => _rename(context, ref, ws),
               onReconnect:
-                  !ws.isLoggedIn ? () => _reconnect(context, ref, ws) : null,
+                  !ws.isLoggedIn
+                      ? () => showWorkspaceReconnect(context, ref, ws)
+                      : null,
               onDisconnect:
                   ws.isLoggedIn ? () => _disconnect(context, ref, ws) : null,
               onDelete: () => _delete(context, ref, ws),
@@ -275,23 +278,6 @@ class WorkspacesScreen extends ConsumerWidget {
       return;
     }
     if (context.mounted) _goHome(context, ref);
-  }
-
-  Future<void> _reconnect(
-      BuildContext context, WidgetRef ref, Workspace ws) async {
-    await showDialog<bool>(
-      context: context,
-      builder: (_) => WorkspaceLoginDialog(
-        title: context.l10n.reconnectWorkspace(ws.name),
-        serverUrlEditable: false,
-        initialServerUrl: ws.serverUrl,
-        initialEmail: ws.userEmail,
-        checkServer: const WorkspaceAuthClient().checkServer,
-        onSubmit: (serverUrl, email, password) => ref
-            .read(workspacesNotifierProvider.notifier)
-            .reconnectRemote(ws.id, password),
-      ),
-    );
   }
 
   Future<void> _disconnect(
