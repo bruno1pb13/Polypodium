@@ -551,6 +551,151 @@ void main() {
     });
   });
 
+  group('catalog images', () {
+    late Directory dir;
+    final t2 = DateTime(2026, 3, 1);
+
+    setUp(() async => dir = await Directory.systemTemp.createTemp());
+    tearDown(() => dir.delete(recursive: true));
+
+    Future<String> image(String folder, String content) async {
+      final file = File(p.join(dir.path, folder, 'image.jpg'));
+      await file.create(recursive: true);
+      await file.writeAsString(content);
+      return file.path;
+    }
+
+    Future<void> seedDefensivo(AppDatabase db, String? path, DateTime at) =>
+        db.defensivosDao.insertDefensivo(DefensivosTableCompanion.insert(
+          id: 'd1',
+          name: 'Neem',
+          imagePath: Value(path),
+          createdAt: t0,
+          updatedAt: at,
+        ));
+
+    Future<Map<String, dynamic>> dataOf(Uint8List bytes) async =>
+        jsonDecode(utf8.decode(ZipDecoder()
+            .decodeBytes(bytes)
+            .findFile(DataExportService.dataFileName)!
+            .content as List<int>)) as Map<String, dynamic>;
+
+    test('of defensivos and soils go along, seeded soils aside', () async {
+      await seedDefensivo(source, await image('a', 'neem'), t1);
+      await source.soilsDao.insertSoil(SoilsTableCompanion.insert(
+        id: 'mix',
+        name: 'Mistura',
+        imagePath: Value(await image('b', 'soil')),
+        createdAt: t0,
+        updatedAt: t1,
+      ));
+
+      final bytes = await DataExportService(source).buildArchiveBytes();
+      final archive = ZipDecoder().decodeBytes(bytes, verify: true);
+      // Same file name in two folders: neither hides the other.
+      final images = {
+        for (final f in archive.files)
+          if (f.name.startsWith('photos/'))
+            f.name: utf8.decode(f.content as List<int>),
+      };
+      expect(images.keys,
+          unorderedEquals(['photos/image.jpg', 'photos/image_1.jpg']));
+      expect(images.values, unorderedEquals(['neem', 'soil']));
+
+      await DataImportService(target, FakePhotoStorage())
+          .importFromBytes(bytes);
+      final defensivo = (await target.defensivosDao.getDefensivoById('d1'))!;
+      final soil = (await target.soilsDao.getSoilById('mix'))!;
+      expect({defensivo.imagePath, soil.imagePath},
+          {'/restored/image.jpg', '/restored/image_1.jpg'});
+      expect((await target.soilsDao.getSoilById('loamy'))!.imagePath,
+          startsWith('assets/'));
+    });
+
+    test('missing from an older backup leave the local image', () async {
+      await seedDefensivo(source, '/other/device/neem.jpg', t2);
+      final data = await dataOf(await DataExportService(source)
+          .buildArchiveBytes());
+      // The format number stays, so releases that don't know the field still
+      // import the backup.
+      expect(data['version'], 1);
+      for (final row in (data['entities'] as Map)['defensivos'] as List) {
+        (row as Map).remove('imageFile');
+      }
+      final local = await image('a', 'neem');
+      await seedDefensivo(target, local, t1);
+
+      await DataImportService(target, FakePhotoStorage())
+          .importFromBytes(Uint8List.fromList(utf8.encode(jsonEncode(data))));
+
+      final row = (await target.defensivosDao.getDefensivoById('d1'))!;
+      expect(row.updatedAt, t2);
+      expect(row.imagePath, local);
+    });
+
+    test('a damaged photo makes the backup corrupt, changing nothing',
+        () async {
+      await seedDefensivo(source, await image('a', 'neem-neem-neem'), t1);
+      final bytes = await DataExportService(source).buildArchiveBytes();
+      final at = latin1.decode(bytes).indexOf('neem-neem-neem');
+      bytes[at] = 0;
+
+      await expectLater(
+          DataImportService(target, FakePhotoStorage()).importFromBytes(bytes),
+          throwsA(isA<InvalidBackupException>()
+              .having((e) => e.kind, 'kind', InvalidBackupKind.corrupt)));
+      expect(await target.defensivosDao.getDefensivoById('d1'), isNull);
+    });
+  });
+
+  test('an old backup does not take back the latest watering', () async {
+    Future<void> seed(AppDatabase db, String entryId, DateTime date) async {
+      await db.plantsDao.upsert(PlantsTableCompanion.insert(
+        id: 'plant1',
+        speciesId: 'species1',
+        nickname: 'Minha planta',
+        soilType: 'loamy',
+        acquisitionDate: t0,
+        lastIrrigatedAt: Value(date),
+        createdAt: t0,
+        updatedAt: date,
+      ));
+      await db.entriesDao.insert(EntriesTableCompanion.insert(
+        id: entryId,
+        plantId: 'plant1',
+        date: date,
+        type: EntryType.irrigation,
+        createdAt: date,
+        updatedAt: date,
+      ));
+    }
+
+    await seed(source, 'old', t0);
+    await seed(target, 'new', t1);
+    await DataImportService(target, FakePhotoStorage())
+        .importFromBytes(await DataExportService(source).buildArchiveBytes());
+
+    final plant = (await target.plantsDao.getById('plant1'))!;
+    expect(await target.entriesDao.getByPlant('plant1'), hasLength(2));
+    expect(plant.lastIrrigatedAt, t1);
+    // Nothing about the plant changed, so nothing is pushed over newer edits.
+    expect(plant.updatedAt, t1);
+  });
+
+  test('what follows an import runs only when rows were written', () async {
+    var calls = 0;
+    await seedSpecies(source, 'Ficus lyrata', t0);
+    final bytes = await DataExportService(source).buildArchiveBytes();
+    final service = DataImportService(target, FakePhotoStorage(),
+        onImported: () async => calls++);
+
+    await service.importFromBytes(bytes);
+    expect(calls, 1);
+    final again = await service.importFromBytes(bytes);
+    expect(again.applied, 0);
+    expect(calls, 1);
+  });
+
   test('harvest entries survive the round trip', () async {
     await seedSpecies(source, 'Solanum lycopersicum', t0);
     await source.plantsDao.upsert(PlantsTableCompanion.insert(

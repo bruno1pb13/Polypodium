@@ -1,15 +1,17 @@
-import 'dart:convert';
+import 'dart:io';
 
-import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
 import 'package:polypodium_core/polypodium_core.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/converters.dart';
 import '../../../core/enums.dart';
 import '../../../core/storage/photo_storage.dart';
-import '../../entries/domain/entry_details.dart';
-import 'data_export_service.dart';
+import '../../plants/data/plant_care_dates.dart';
+import 'backup_archive.dart';
+
+export 'backup_archive.dart' show InvalidBackupException, InvalidBackupKind;
 
 class ImportSummary {
   const ImportSummary({required this.applied, required this.skipped});
@@ -21,34 +23,6 @@ class ImportSummary {
   final int skipped;
 }
 
-/// Why the selected file could not be imported. The UI maps each kind to a
-/// localized message.
-enum InvalidBackupKind {
-  /// Structurally broken data (missing sections, bad rows, decode failures).
-  corrupt,
-
-  /// Not a .zip/.json backup file, or a zip without data.json.
-  unrecognized,
-
-  /// A readable file that is not a Polypodium backup.
-  notPolypodiumBackup,
-
-  /// Produced by a newer app version than this one understands.
-  newerVersion,
-}
-
-/// Thrown when the selected file is not a readable Polypodium backup.
-/// [detail] is diagnostic only, never shown to the user.
-class InvalidBackupException implements Exception {
-  const InvalidBackupException(this.kind, [this.detail]);
-  final InvalidBackupKind kind;
-  final String? detail;
-
-  @override
-  String toString() =>
-      'InvalidBackupException($kind${detail == null ? '' : ': $detail'})';
-}
-
 /// Merges a backup produced by DataExportService into the active workspace.
 ///
 /// Rows are merged with the same last-write-wins rule sync uses (a strictly
@@ -56,13 +30,46 @@ class InvalidBackupException implements Exception {
 /// is stamped with a fresh localRev, so on a remote workspace the imported
 /// data is pushed to the server on the next sync.
 class DataImportService {
-  DataImportService(this._db, this._photos);
+  DataImportService(this._db, this._photos, {Future<void> Function()? onImported})
+      : _careDates = PlantCareDates(_db, stampWrites: true),
+        _onImported = onImported;
 
   final AppDatabase _db;
   final PhotoStorage _photos;
+  final PlantCareDates _careDates;
 
+  /// Runs after rows were written, for what follows from them elsewhere
+  /// (reminders, sync).
+  final Future<void> Function()? _onImported;
+
+  /// [importFromFile] for a backup already in memory.
   Future<ImportSummary> importFromBytes(Uint8List bytes) async {
-    final parsed = _parseArchive(bytes);
+    final dir = await Directory.systemTemp.createTemp('polypodium-import');
+    try {
+      final file = File(p.join(dir.path, 'backup'));
+      await file.writeAsBytes(bytes);
+      return await importFromFile(file.path);
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  }
+
+  /// Imports the backup at [path], a zip or its bare data.json. It is read in
+  /// a separate isolate that unpacks the photos one by one to a temporary
+  /// folder.
+  Future<ImportSummary> importFromFile(String path) async {
+    final staging = await Directory.systemTemp.createTemp('polypodium-photos');
+    try {
+      final summary =
+          await _import(await readBackupArchive(path, staging.path));
+      if (summary.applied > 0) await _onImported?.call();
+      return summary;
+    } finally {
+      await staging.delete(recursive: true);
+    }
+  }
+
+  Future<ImportSummary> _import(BackupArchive parsed) async {
     final entities = parsed.data['entities'];
     if (entities is! Map<String, dynamic>) {
       throw const InvalidBackupException(
@@ -82,18 +89,23 @@ class DataImportService {
     // Backups made before schema v20 have no such section.
     final entryPhotoRows = rowsOf('entryPhotos');
     final photoPaths = <String, String>{};
-    for (final row in [...entryRows, ...entryPhotoRows]) {
-      final photoFile = row['photoFile'] as String?;
-      if (photoFile == null) continue;
-      final fileBytes = parsed.photos[photoFile];
-      if (fileBytes == null) continue;
-      photoPaths[photoFile] = await _photos.restorePhoto(fileBytes, photoFile);
+    for (final photoFile in {
+      for (final row in [...entryRows, ...entryPhotoRows]) row['photoFile'],
+      // Backups made before they carried these images have no such field.
+      for (final row in [...rowsOf('soils'), ...rowsOf('defensivos')])
+        row['imageFile'],
+    }.whereType<String>()) {
+      final unpacked = parsed.photos[photoFile];
+      if (unpacked == null) continue;
+      photoPaths[photoFile] = await _photos.restorePhoto(
+          await File(unpacked).readAsBytes(), photoFile);
     }
 
     var applied = 0;
     var skipped = 0;
-    final irrigatedPlantIds = <String>{};
-    final pesticidePlantIds = <String>{};
+    // Plants whose care dates may need another look, with the row each had
+    // before the import when it was replaced.
+    final plantsBefore = <String, PlantsTableData?>{};
 
     try {
       await _db.transaction(() async {
@@ -106,7 +118,7 @@ class DataImportService {
           }
         }
         for (final row in rowsOf('soils')) {
-          if (await _applySoil(row)) {
+          if (await _applySoil(row, photoPaths)) {
             applied++;
           } else {
             skipped++;
@@ -128,29 +140,30 @@ class DataImportService {
           }
         }
         for (final row in rowsOf('defensivos')) {
-          if (await _applyDefensivo(row)) {
+          if (await _applyDefensivo(row, photoPaths)) {
             applied++;
           } else {
             skipped++;
           }
         }
         for (final row in rowsOf('plants')) {
+          final before = await _db.plantsDao.getById(row['id'] as String);
           if (await _applyPlant(row)) {
             applied++;
+            plantsBefore[row['id'] as String] = before;
           } else {
             skipped++;
           }
         }
         for (final row in entryRows) {
+          final before = await _db.entriesDao.getById(row['id'] as String);
           if (await _applyEntry(row, photoPaths)) {
             applied++;
-            if (row['deletedAt'] == null &&
-                row['type'] == EntryType.irrigation.name) {
-              irrigatedPlantIds.add(row['plantId'] as String);
-            }
-            if (row['deletedAt'] == null &&
-                row['type'] == EntryType.pesticide.name) {
-              pesticidePlantIds.add(row['plantId'] as String);
+            final plantId = row['plantId'] as String;
+            plantsBefore.putIfAbsent(plantId, () => null);
+            if (before != null) {
+              await _careDates.entryWritten(
+                  plantId, EntryType.fromName(row['type'] as String)!, before);
             }
           } else {
             skipped++;
@@ -172,27 +185,11 @@ class DataImportService {
           }
         }
 
-        // Imported irrigation entries may change a plant's irrigation
-        // history; recompute the derived lastIrrigatedAt as a fresh local
-        // write, mirroring DriftSyncStorageAdapter._applyEntry.
-        for (final plantId in irrigatedPlantIds) {
-          if (await _db.plantsDao.getById(plantId) == null) continue;
-          final lastDate = await _db.entriesDao.getLastIrrigationDate(plantId);
-          final rev = await _db.syncMetaDao.nextRev();
-          await _db.plantsDao.updateLastIrrigated(plantId, lastDate,
-              updatedAt: DateTime.now(), rev: rev);
-        }
-        for (final plantId in pesticidePlantIds) {
-          if (await _db.plantsDao.getById(plantId) == null) continue;
-          final last = await _db.entriesDao
-              .getLastEntryOfType(plantId, EntryType.pesticide);
-          final recurrenceDays = last == null
-              ? null
-              : PesticideDetails.recurrenceDaysOf(last.extraData);
-          final rev = await _db.syncMetaDao.nextRev();
-          await _db.plantsDao.updateLastPesticideApplication(
-              plantId, last?.date, recurrenceDays,
-              updatedAt: DateTime.now(), rev: rev);
+        // Imported entries may be newer than what the plants say. A change
+        // here is a local write like the rest of the import.
+        for (final MapEntry(key: plantId, value: before)
+            in plantsBefore.entries) {
+          await _careDates.plantWritten(plantId, before);
         }
       });
     } on InvalidBackupException {
@@ -204,59 +201,20 @@ class DataImportService {
     return ImportSummary(applied: applied, skipped: skipped);
   }
 
-  ({Map<String, dynamic> data, Map<String, Uint8List> photos}) _parseArchive(
-      Uint8List bytes) {
-    String? jsonText;
-    final photos = <String, Uint8List>{};
-
-    Archive? archive;
-    try {
-      archive = ZipDecoder().decodeBytes(bytes, verify: true);
-    } catch (_) {
-      archive = null;
+  /// Where the photo of a row ends up: the file restored from the archive,
+  /// else the exported path, which still resolves when restoring on the same
+  /// device, else the photo the local row already has.
+  String? _photoPath(Object? file, String? exported, String? current,
+      Map<String, String> photoPaths) {
+    final restored = photoPaths[file];
+    if (restored != null) return restored;
+    if (exported != null &&
+        current != null &&
+        !File(exported).existsSync() &&
+        File(current).existsSync()) {
+      return current;
     }
-
-    if (archive != null) {
-      for (final file in archive.files) {
-        if (!file.isFile) continue;
-        if (file.name == DataExportService.dataFileName) {
-          jsonText = utf8.decode(file.content as List<int>);
-        } else if (file.name
-            .startsWith('${DataExportService.photosDirName}/')) {
-          final name = file.name
-              .substring(DataExportService.photosDirName.length + 1);
-          photos[name] = Uint8List.fromList(file.content as List<int>);
-        }
-      }
-      if (jsonText == null) {
-        throw const InvalidBackupException(
-            InvalidBackupKind.unrecognized, 'zip without data.json');
-      }
-    } else {
-      // Also accept the bare data.json for hand-carried/edited backups.
-      try {
-        jsonText = utf8.decode(bytes);
-      } catch (_) {
-        throw const InvalidBackupException(InvalidBackupKind.unrecognized);
-      }
-    }
-
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(jsonText);
-    } on FormatException {
-      throw const InvalidBackupException(InvalidBackupKind.unrecognized);
-    }
-    if (decoded is! Map<String, dynamic> ||
-        decoded['format'] != DataExportService.formatName) {
-      throw const InvalidBackupException(
-          InvalidBackupKind.notPolypodiumBackup);
-    }
-    final version = decoded['version'];
-    if (version is! int || version > DataExportService.formatVersion) {
-      throw const InvalidBackupException(InvalidBackupKind.newerVersion);
-    }
-    return (data: decoded, photos: photos);
+    return exported;
   }
 
   // -- per-entity appliers ---------------------------------------------------
@@ -313,7 +271,8 @@ class DataImportService {
     return true;
   }
 
-  Future<bool> _applySoil(Map<String, dynamic> row) async {
+  Future<bool> _applySoil(
+      Map<String, dynamic> row, Map<String, String> photoPaths) async {
     final existing = await _db.soilsDao.getSoilById(row['id'] as String);
     final updatedAt = _updatedAt(row);
     if (!_incomingWins(
@@ -325,7 +284,8 @@ class DataImportService {
       id: row['id'] as String,
       name: row['name'] as String,
       composition: Value(row['composition'] as String?),
-      imagePath: Value(row['imagePath'] as String?),
+      imagePath: Value(_photoPath(row['imageFile'],
+          row['imagePath'] as String?, existing?.imagePath, photoPaths)),
       imageSource: Value(row['imageSource'] as String?),
       isSeeded: Value(row['isSeeded'] as bool? ?? false),
       createdAt: DateTime.parse(row['createdAt'] as String),
@@ -447,12 +407,8 @@ class DataImportService {
         row, updatedAt, existing?.updatedAt, existing?.deviceId)) {
       return false;
     }
-    // Prefer the photo restored from the archive; fall back to the exported
-    // path, which still resolves when restoring on the same device.
-    final photoFile = row['photoFile'] as String?;
-    final photoPath =
-        (photoFile != null ? photoPaths[photoFile] : null) ??
-            row['photoPath'] as String?;
+    final photoPath = _photoPath(row['photoFile'], row['photoPath'] as String?,
+        existing?.photoPath, photoPaths);
     final rev = await _db.syncMetaDao.nextRev();
     await _db.entriesDao.upsert(EntriesTableCompanion.insert(
       id: row['id'] as String,
@@ -480,11 +436,8 @@ class DataImportService {
         row, updatedAt, existing?.updatedAt, existing?.deviceId)) {
       return false;
     }
-    // Same photo fallback as entries.
-    final photoFile = row['photoFile'] as String?;
-    final photoPath =
-        (photoFile != null ? photoPaths[photoFile] : null) ??
-            row['photoPath'] as String;
+    final photoPath = _photoPath(row['photoFile'], row['photoPath'] as String,
+        existing?.photoPath, photoPaths)!;
     final rev = await _db.syncMetaDao.nextRev();
     await _db.entryPhotosDao.upsert(EntryPhotosTableCompanion.insert(
       id: row['id'] as String,
@@ -500,7 +453,8 @@ class DataImportService {
     return true;
   }
 
-  Future<bool> _applyDefensivo(Map<String, dynamic> row) async {
+  Future<bool> _applyDefensivo(
+      Map<String, dynamic> row, Map<String, String> photoPaths) async {
     final existing = await _db.defensivosDao.getDefensivoById(row['id'] as String);
     final updatedAt = _updatedAt(row);
     if (!_incomingWins(
@@ -515,7 +469,8 @@ class DataImportService {
       customCategoryLabel: Value(row['customCategoryLabel'] as String?),
       composition: Value(row['composition'] as String?),
       carenciaDays: Value(row['carenciaDays'] as int?),
-      imagePath: Value(row['imagePath'] as String?),
+      imagePath: Value(_photoPath(row['imageFile'],
+          row['imagePath'] as String?, existing?.imagePath, photoPaths)),
       imageSource: Value(row['imageSource'] as String?),
       createdAt: DateTime.parse(row['createdAt'] as String),
       updatedAt: updatedAt,

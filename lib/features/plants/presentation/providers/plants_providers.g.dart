@@ -175,7 +175,7 @@ final class PlantsWithSpeciesProvider extends $FunctionalProvider<
   }
 }
 
-String _$plantsWithSpeciesHash() => r'e6e605328f7a418ce6c0567d0670ce3ad9eb0ea2';
+String _$plantsWithSpeciesHash() => r'b5b87289d45880f2a18b415a90c3bf45bd1946fb';
 
 /// Survival of the species' plants: every non-deleted plant counts towards
 /// [total], and all but the dead ones towards [alive] (donated and archived

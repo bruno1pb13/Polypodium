@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
-import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
@@ -10,7 +11,8 @@ import '../../../core/database/converters.dart';
 
 /// Serializes the active workspace's database (including soft-delete
 /// tombstones, so a restored backup can't resurrect deleted rows on a live
-/// database) plus the entry photo files into a single zip archive.
+/// database) plus the photo files (of entries, soils and defensivos) into a
+/// single zip archive.
 ///
 /// Row JSON mirrors the sync wire payloads in DriftSyncStorageAdapter, with
 /// `updatedAt`/`deletedAt`/`deviceId` flattened in, so DataImportService can
@@ -32,57 +34,74 @@ class DataExportService {
         '${two(now.hour)}${two(now.minute)}${two(now.second)}.zip';
   }
 
+  /// Writes the backup to a new file at [path]. Photos are copied into it one
+  /// at a time in a separate isolate, so neither their number nor their size
+  /// weighs on memory or on the screen.
+  Future<void> writeArchive(String path) async {
+    final rows = await _db.transaction(() async => _Rows(
+          species: await _db.select(_db.speciesTable).get(),
+          soils: await _db.select(_db.soilsTable).get(),
+          locations: await _db.select(_db.locationsTable).get(),
+          pots: await _db.select(_db.potsTable).get(),
+          plants: await _db.select(_db.plantsTable).get(),
+          entries: await _db.select(_db.entriesTable).get(),
+          entryPhotos: await _db.select(_db.entryPhotosTable).get(),
+          defensivos: await _db.select(_db.defensivosTable).get(),
+          reminders: await _db.select(_db.remindersTable).get(),
+        ));
+    await _writeInIsolate(rows, path);
+  }
+
+  /// [writeArchive] in memory, for small gardens and tests.
   Future<Uint8List> buildArchiveBytes() async {
-    final species = await _db.select(_db.speciesTable).get();
-    final soils = await _db.select(_db.soilsTable).get();
-    final locations = await _db.select(_db.locationsTable).get();
-    final pots = await _db.select(_db.potsTable).get();
-    final plants = await _db.select(_db.plantsTable).get();
-    final entries = await _db.select(_db.entriesTable).get();
-    final entryPhotos = await _db.select(_db.entryPhotosTable).get();
-    final defensivos = await _db.select(_db.defensivosTable).get();
-    final reminders = await _db.select(_db.remindersTable).get();
-
-    final archive = Archive();
-    final photoNames = <String>{};
-
-    /// Adds the photo at [path] to the archive's photos/ folder and returns
-    /// its name there, or null when the file is missing on disk.
-    Future<String?> addPhoto(String path) async {
-      final file = File(path);
-      if (!file.existsSync()) return null;
-      final photoFile = p.basename(path);
-      if (photoNames.add(photoFile)) {
-        final bytes = await file.readAsBytes();
-        archive.addFile(
-            ArchiveFile('$photosDirName/$photoFile', bytes.length, bytes));
-      }
-      return photoFile;
+    final dir = await Directory.systemTemp.createTemp('polypodium-export');
+    try {
+      final file = File(p.join(dir.path, 'backup.zip'));
+      await writeArchive(file.path);
+      return await file.readAsBytes();
+    } finally {
+      await dir.delete(recursive: true);
     }
+  }
 
-    final entryMaps = <Map<String, dynamic>>[];
-    for (final r in entries) {
-      final path = r.photoPath;
-      final photoFile =
-          path != null && r.deletedAt == null ? await addPhoto(path) : null;
-      entryMaps.add({
-        'id': r.id,
-        'plantId': r.plantId,
-        'date': r.date.toIso8601String(),
-        'photoPath': r.photoPath,
-        // Name of this entry's photo inside the archive's photos/ folder,
-        // null when the file was missing on disk at export time.
-        'photoFile': photoFile,
-        'note': r.note,
-        'type': r.type.name,
-        'numericValue': r.numericValue,
-        'extraData': r.extraData,
-        'createdAt': r.createdAt.toIso8601String(),
-        'updatedAt': r.updatedAt.toIso8601String(),
-        'deletedAt': r.deletedAt?.toIso8601String(),
-        'deviceId': r.deviceId,
-      });
-    }
+  // Static, so the closure sent to the isolate can't capture the database.
+  static Future<void> _writeInIsolate(_Rows rows, String path) =>
+      Isolate.run(() => _write(rows, path));
+
+  static Future<void> _write(_Rows rows, String path) async {
+    final _Rows(
+      :species,
+      :soils,
+      :locations,
+      :pots,
+      :plants,
+      :entries,
+      :entryPhotos,
+      :defensivos,
+      :reminders,
+    ) = rows;
+    final photos = _PhotoNames();
+
+    // Name of each row's photo inside the archive's photos/ folder, null when
+    // the file was missing on disk at export time.
+    final entryMaps = [
+      for (final r in entries)
+        {
+          'id': r.id,
+          'plantId': r.plantId,
+          'date': r.date.toIso8601String(),
+          'photoPath': r.photoPath,
+          'photoFile': r.deletedAt == null ? photos.add(r.photoPath) : null,
+          'note': r.note,
+          'type': r.type.name,
+          'numericValue': r.numericValue,
+          'extraData': r.extraData,
+          'createdAt': r.createdAt.toIso8601String(),
+          'updatedAt': r.updatedAt.toIso8601String(),
+          'deletedAt': r.deletedAt?.toIso8601String(),
+          'deviceId': r.deviceId,
+        },
+    ];
 
     final data = {
       'format': formatName,
@@ -116,6 +135,8 @@ class DataExportService {
               'name': r.name,
               'composition': r.composition,
               'imagePath': r.imagePath,
+              // Releases that don't know it keep the path alone, as before.
+              'imageFile': r.deletedAt == null ? photos.add(r.imagePath) : null,
               'imageSource': r.imageSource,
               'isSeeded': r.isSeeded,
               'createdAt': r.createdAt.toIso8601String(),
@@ -190,8 +211,7 @@ class DataExportService {
               'id': r.id,
               'entryId': r.entryId,
               'photoPath': r.photoPath,
-              'photoFile':
-                  r.deletedAt == null ? await addPhoto(r.photoPath) : null,
+              'photoFile': r.deletedAt == null ? photos.add(r.photoPath) : null,
               'position': r.position,
               'createdAt': r.createdAt.toIso8601String(),
               'updatedAt': r.updatedAt.toIso8601String(),
@@ -209,6 +229,7 @@ class DataExportService {
               'composition': r.composition,
               'carenciaDays': r.carenciaDays,
               'imagePath': r.imagePath,
+              'imageFile': r.deletedAt == null ? photos.add(r.imagePath) : null,
               'imageSource': r.imageSource,
               'createdAt': r.createdAt.toIso8601String(),
               'updatedAt': r.updatedAt.toIso8601String(),
@@ -233,9 +254,65 @@ class DataExportService {
       },
     };
 
-    final jsonBytes = utf8.encode(jsonEncode(data));
-    archive.addFile(ArchiveFile(dataFileName, jsonBytes.length, jsonBytes));
+    final zip = ZipFileEncoder()..create(path, modified: DateTime.now());
+    try {
+      final jsonBytes = utf8.encode(jsonEncode(data));
+      zip.addArchiveFile(
+          ArchiveFile(dataFileName, jsonBytes.length, jsonBytes));
+      for (final MapEntry(key: file, value: name) in photos.names.entries) {
+        // Already compressed as images: stored as they are, straight from
+        // disk.
+        await zip.addFile(
+            File(file), '$photosDirName/$name', ZipFileEncoder.STORE);
+      }
+    } finally {
+      await zip.close();
+    }
+  }
+}
 
-    return Uint8List.fromList(ZipEncoder().encode(archive)!);
+/// Every row of the database, as sent to the isolate that writes the backup.
+class _Rows {
+  const _Rows({
+    required this.species,
+    required this.soils,
+    required this.locations,
+    required this.pots,
+    required this.plants,
+    required this.entries,
+    required this.entryPhotos,
+    required this.defensivos,
+    required this.reminders,
+  });
+
+  final List<SpeciesTableData> species;
+  final List<SoilsTableData> soils;
+  final List<LocationsTableData> locations;
+  final List<PotsTableData> pots;
+  final List<PlantsTableData> plants;
+  final List<EntriesTableData> entries;
+  final List<EntryPhotosTableData> entryPhotos;
+  final List<DefensivosTableData> defensivos;
+  final List<RemindersTableData> reminders;
+}
+
+/// The photo files going into the archive and their names there.
+class _PhotoNames {
+  final names = <String, String>{};
+  final _taken = <String>{};
+
+  /// The archive name of the photo at [path], or null when there is no such
+  /// file. Files of the same name in different folders get names of their own.
+  String? add(String? path) {
+    // Seeded soils point at images bundled with the app.
+    if (path == null || path.isEmpty || path.startsWith('assets/')) return null;
+    final known = names[path];
+    if (known != null) return known;
+    if (!File(path).existsSync()) return null;
+    var name = p.basename(path);
+    for (var i = 1; !_taken.add(name); i++) {
+      name = '${p.basenameWithoutExtension(path)}_$i${p.extension(path)}';
+    }
+    return names[path] = name;
   }
 }
