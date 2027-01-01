@@ -109,12 +109,14 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
     required String name,
     required String email,
     required String password,
+    String? registrationToken,
   }) async {
     const authClient = WorkspaceAuthClient();
     final result = await authClient.register(
       serverUrl: serverUrl,
       email: email,
       password: password,
+      registrationToken: registrationToken,
     );
     final workspace = Workspace(
       id: const Uuid().v4(),

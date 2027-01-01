@@ -1837,9 +1837,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get serverUrlLabel => 'URL do servidor';
 
   @override
-  String get mustStartWithHttp => 'Deve começar com http:// ou https://';
-
-  @override
   String get firstAccountInfo =>
       'Este servidor ainda não tem nenhuma conta. A conta criada agora vira a administradora do servidor: é com ela que você entra aqui e cria as contas das outras pessoas.';
 
@@ -1859,7 +1856,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmPasswordLabel => 'Confirmar senha';
 
   @override
-  String get passwordMinChars => 'Mínimo de 6 caracteres';
+  String get passwordMinChars => 'Mínimo de 8 caracteres';
 
   @override
   String get passwordsDontMatch => 'As senhas não coincidem';
@@ -3359,7 +3356,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serverUrlHelper =>
-      'Inclua http:// ou https:// e a porta, se houver';
+      'Por exemplo, meu-servidor.com ou http://192.168.0.10:8080';
 
   @override
   String get noServerYet => 'Ainda não tem servidor? Veja como criar o seu';
@@ -3639,4 +3636,55 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diagnosticsFailed => 'Não foi possível exportar o diagnóstico.';
+
+  @override
+  String get errorNoConnection =>
+      'Não foi possível falar com o servidor. Confira a internet e o endereço.';
+
+  @override
+  String get errorTimeout =>
+      'O servidor demorou demais para responder. Tente de novo.';
+
+  @override
+  String get errorInsecureConnection =>
+      'A conexão segura com o servidor falhou. O certificado dele pode estar vencido ou ser inválido.';
+
+  @override
+  String get errorUnexpectedResponse =>
+      'A resposta não é a de um servidor Polypodium. Confira o endereço, ou o proxy que fica na frente do servidor.';
+
+  @override
+  String get errorConnectionInterrupted =>
+      'A conexão com o servidor foi interrompida. Tente de novo.';
+
+  @override
+  String get errorRegistrationTokenRequired =>
+      'Este servidor pede um token de registro para criar a primeira conta. É o valor de REGISTRATION_TOKEN na configuração dele.';
+
+  @override
+  String get errorRegistrationTokenWrong => 'Token de registro incorreto.';
+
+  @override
+  String get registrationTokenLabel => 'Token de registro';
+
+  @override
+  String get serverUrlInvalid => 'Endereço inválido';
+
+  @override
+  String get insecurePasswordTitle => 'Enviar a senha sem criptografia?';
+
+  @override
+  String insecurePasswordBody(String host) {
+    return 'O endereço $host usa http://, sem criptografia. Quem estiver na mesma rede, ou no caminho até o servidor, pode ler sua senha. Se puder, use https://.';
+  }
+
+  @override
+  String get insecurePasswordConfirm => 'Enviar assim mesmo';
+
+  @override
+  String get copyLocalToExistingBody =>
+      'Este aparelho tem dados salvos só no workspace local. Quer copiá-los para o jardim em que você entrou? Quem compartilha esse jardim também vai vê-los. O que já está lá não muda, e o workspace local continua no aparelho como está.';
+
+  @override
+  String get copyLocalAction => 'Copiar';
 }

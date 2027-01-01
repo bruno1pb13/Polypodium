@@ -3242,12 +3242,6 @@ abstract class AppLocalizations {
   /// **'Server URL'**
   String get serverUrlLabel;
 
-  /// No description provided for @mustStartWithHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'Must start with http:// or https://'**
-  String get mustStartWithHttp;
-
   /// No description provided for @firstAccountInfo.
   ///
   /// In en, this message translates to:
@@ -3287,7 +3281,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordMinChars.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get passwordMinChars;
 
   /// No description provided for @passwordsDontMatch.
@@ -5525,7 +5519,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverUrlHelper.
   ///
   /// In en, this message translates to:
-  /// **'Include http:// or https:// and the port, if any'**
+  /// **'For example, my-server.com or http://192.168.0.10:8080'**
   String get serverUrlHelper;
 
   /// No description provided for @noServerYet.
@@ -5995,6 +5989,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t export the diagnostics.'**
   String get diagnosticsFailed;
+
+  /// No description provided for @errorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your internet connection and the address.'**
+  String get errorNoConnection;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to answer. Try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorInsecureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure connection to the server failed. Its certificate may be expired or invalid.'**
+  String get errorInsecureConnection;
+
+  /// No description provided for @errorUnexpectedResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The response isn\'t from a Polypodium server. Check the address, or the proxy in front of the server.'**
+  String get errorUnexpectedResponse;
+
+  /// No description provided for @errorConnectionInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the server was interrupted. Try again.'**
+  String get errorConnectionInterrupted;
+
+  /// No description provided for @errorRegistrationTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This server asks for a registration token to create the first account. It\'s the value of REGISTRATION_TOKEN in its configuration.'**
+  String get errorRegistrationTokenRequired;
+
+  /// No description provided for @errorRegistrationTokenWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong registration token.'**
+  String get errorRegistrationTokenWrong;
+
+  /// No description provided for @registrationTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration token'**
+  String get registrationTokenLabel;
+
+  /// No description provided for @serverUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid address'**
+  String get serverUrlInvalid;
+
+  /// No description provided for @insecurePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the password unencrypted?'**
+  String get insecurePasswordTitle;
+
+  /// No description provided for @insecurePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The address {host} uses http://, without encryption. Anyone on the same network, or on the way to the server, can read your password. If you can, use https://.'**
+  String insecurePasswordBody(String host);
+
+  /// No description provided for @insecurePasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get insecurePasswordConfirm;
+
+  /// No description provided for @copyLocalToExistingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has data saved only in the local workspace. Do you want to copy it to the garden you signed in to? People sharing that garden will see it too. What is already there doesn\'t change, and the local workspace stays on the device as it is.'**
+  String get copyLocalToExistingBody;
+
+  /// No description provided for @copyLocalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLocalAction;
 }
 
 class _AppLocalizationsDelegate

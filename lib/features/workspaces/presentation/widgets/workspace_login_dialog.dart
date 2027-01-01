@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/diagnostics/app_log.dart';
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/links/external_links.dart';
+import '../../../../core/sync/sync_exceptions.dart';
+import '../../domain/server_address.dart';
 
 /// "Server URL, then credentials" dialog shared by the flows that need to
 /// talk to a Polypodium server: adding a new remote workspace, reconnecting
@@ -12,11 +15,12 @@ import '../../../../core/links/external_links.dart';
 /// [onSubmit] performs a normal login and should rethrow on failure so the
 /// dialog can show it. When [checkHasUsers] is provided and reports the
 /// server has no accounts yet, the credentials step switches to a
-/// registration form and calls [onRegister] instead; on success, if
+/// registration form and calls [onRegister] instead. After either, if
 /// [hasLocalDataToMigrate] resolves true, a final step offers to send the
 /// local workspace's data to the server via [onMigrate]. Before that, when
-/// [supportsWeather] reports the server can fetch weather forecasts, a step
-/// asks the new admin whether to turn that on ([onEnableWeather]).
+/// [supportsWeather] reports the server just registered on can fetch weather
+/// forecasts, a step asks the new admin whether to turn that on
+/// ([onEnableWeather]).
 class WorkspaceLoginDialog extends StatefulWidget {
   const WorkspaceLoginDialog({
     super.key,
@@ -51,15 +55,17 @@ class WorkspaceLoginDialog extends StatefulWidget {
 
   /// Creates the server's first account. Required when [checkHasUsers] is
   /// provided.
+  /// Throws [RegistrationTokenRequiredException] when the server wants a
+  /// registration token, which the form then asks for.
   final Future<void> Function(
-      String serverUrl, String workspaceName, String email, String password)?
-      onRegister;
+      String serverUrl, String workspaceName, String email, String password,
+      {String? registrationToken})? onRegister;
 
   /// Whether the local workspace has data worth offering to migrate. Checked
-  /// right after [onRegister] succeeds.
+  /// right after [onSubmit] or [onRegister] succeeds.
   final Future<bool> Function()? hasLocalDataToMigrate;
 
-  /// Sends the local workspace's data to the server just registered on.
+  /// Copies the local workspace's data to the server just signed in to.
   final Future<void> Function()? onMigrate;
 
   /// Whether the server just registered on offers weather forecasts.
@@ -83,6 +89,7 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _workspaceNameController = TextEditingController();
+  final _registrationTokenController = TextEditingController();
 
   static const _stepServer = 0;
   static const _stepCredentials = 1;
@@ -93,7 +100,13 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
   bool _loading = false;
   bool _obscurePassword = true;
   bool _isRegisterMode = false;
+  bool _needsRegistrationToken = false;
+  bool _insecureAccepted = false;
   String? _error;
+
+  /// Reconnecting a workspace: its data belongs to this account.
+  bool get _emailFixed =>
+      !widget.serverUrlEditable && widget.initialEmail != null;
 
   @override
   void dispose() {
@@ -102,6 +115,7 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _workspaceNameController.dispose();
+    _registrationTokenController.dispose();
     super.dispose();
   }
 
@@ -114,8 +128,8 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
       _error = null;
     });
     try {
-      final url = _urlController.text.trim();
-      await widget.checkServer(url);
+      final url = await _findServer(_urlController.text);
+      _urlController.text = url;
       final hasUsers =
           widget.checkHasUsers != null ? await widget.checkHasUsers!(url) : true;
       if (mounted) {
@@ -142,8 +156,52 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
     }
   }
 
+  /// The first address [typed] can stand for that answers; the last failure
+  /// when none does.
+  Future<String> _findServer(String typed) async {
+    final candidates = serverUrlCandidates(typed);
+    for (final url in candidates.take(candidates.length - 1)) {
+      try {
+        await widget.checkServer(url);
+        return url;
+      } on Exception catch (_) {
+        // The next one may answer.
+      }
+    }
+    await widget.checkServer(candidates.last);
+    return candidates.last;
+  }
+
+  /// Warns once before a password goes out where others can read it.
+  Future<bool> _confirmInsecure(String url) async {
+    if (_insecureAccepted || !exposesPassword(url)) return true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.no_encryption_outlined),
+        title: Text(ctx.l10n.insecurePasswordTitle),
+        content: SingleChildScrollView(
+            child: Text(ctx.l10n.insecurePasswordBody(Uri.parse(url).host))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.l10n.insecurePasswordConfirm),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.l10n.cancel),
+          ),
+        ],
+      ),
+    );
+    return _insecureAccepted = confirmed ?? false;
+  }
+
   Future<void> _submit() async {
     if (!_credFormKey.currentState!.validate()) {
+      return;
+    }
+    if (!await _confirmInsecure(_urlController.text.trim()) || !mounted) {
       return;
     }
     setState(() {
@@ -158,6 +216,9 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
           _workspaceNameController.text.trim(),
           _emailController.text.trim(),
           _passwordController.text,
+          registrationToken: _needsRegistrationToken
+              ? _registrationTokenController.text.trim()
+              : null,
         );
         if (await _offersWeather()) {
           if (mounted) {
@@ -169,18 +230,20 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
           return;
         }
         await _continueToMigrateOrClose();
-        return;
       } else {
         await widget.onSubmit(
           url,
           _emailController.text.trim(),
           _passwordController.text,
         );
+        await _continueToMigrateOrClose();
       }
-      if (mounted) Navigator.pop(context, true);
     } on Exception catch (e) {
       if (mounted) {
         setState(() {
+          if (e is RegistrationTokenRequiredException) {
+            _needsRegistrationToken = true;
+          }
           _error = localizedErrorMessage(e, context.l10n);
           _loading = false;
         });
@@ -210,11 +273,16 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
     }
   }
 
-  /// After the first account exists: offers migrating local data when there
-  /// is any, otherwise closes the dialog.
+  /// Once signed in: offers copying the local data when there is any,
+  /// otherwise closes the dialog.
   Future<void> _continueToMigrateOrClose() async {
-    final hasLocalData = widget.hasLocalDataToMigrate != null &&
-        await widget.hasLocalDataToMigrate!();
+    var hasLocalData = false;
+    try {
+      hasLocalData = await widget.hasLocalDataToMigrate?.call() ?? false;
+    } catch (e) {
+      // The account is in place already: not a reason to say it isn't.
+      AppLog.instance.write('Workspaces', 'local data not checked', error: e);
+    }
     if (!mounted) return;
     if (hasLocalData) {
       setState(() {
@@ -338,8 +406,8 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
                 if (v == null || v.trim().isEmpty) {
                   return context.l10n.requiredShort;
                 }
-                if (!v.trim().startsWith('http')) {
-                  return context.l10n.mustStartWithHttp;
+                if (serverUrlCandidates(v).isEmpty) {
+                  return context.l10n.serverUrlInvalid;
                 }
                 return null;
               },
@@ -461,7 +529,7 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
         obscureText: _obscurePassword,
         validator: (v) {
           if (v == null || v.isEmpty) return context.l10n.requiredShort;
-          if (v.length < 6) return context.l10n.passwordMinChars;
+          if (v.length < 8) return context.l10n.passwordMinChars;
           return null;
         },
       ),
@@ -478,6 +546,23 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
             ? context.l10n.passwordsDontMatch
             : null,
       ),
+      if (_needsRegistrationToken) ...[
+        const SizedBox(height: 16),
+        TextFormField(
+          controller: _registrationTokenController,
+          decoration: InputDecoration(
+            labelText: context.l10n.registrationTokenLabel,
+            prefixIcon: const Icon(Icons.key_outlined),
+          ),
+          autocorrect: false,
+          enableSuggestions: false,
+          autofocus: true,
+          onFieldSubmitted: (_) => _submit(),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.l10n.requiredShort
+              : null,
+        ),
+      ],
     ];
   }
 
@@ -487,13 +572,14 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
       const SizedBox(height: 16),
       TextFormField(
         controller: _emailController,
+        readOnly: _emailFixed,
         decoration: InputDecoration(
           labelText: context.l10n.emailLabel,
           prefixIcon: const Icon(Icons.email_outlined),
         ),
         keyboardType: TextInputType.emailAddress,
         autocorrect: false,
-        autofocus: true,
+        autofocus: !_emailFixed,
         validator: (v) => (v == null || v.trim().isEmpty)
             ? context.l10n.requiredShort
             : null,
@@ -501,6 +587,7 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
       const SizedBox(height: 16),
       TextFormField(
         controller: _passwordController,
+        autofocus: _emailFixed,
         decoration: InputDecoration(
           labelText: context.l10n.passwordLabel,
           prefixIcon: const Icon(Icons.lock_outlined),
@@ -544,7 +631,9 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.l10n.migrateLocalDataBody),
+        Text(_isRegisterMode
+            ? context.l10n.migrateLocalDataBody
+            : context.l10n.copyLocalToExistingBody),
         if (_error != null) _buildErrorRow(),
       ],
     );
@@ -643,7 +732,9 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(context.l10n.migrate),
+              : Text(_isRegisterMode
+                  ? context.l10n.migrate
+                  : context.l10n.copyLocalAction),
         ),
       ];
 }

@@ -141,8 +141,9 @@ class WorkspacesScreen extends ConsumerWidget {
     const adminClient = AdminClient();
     // The account onRegister just created, for the weather step after it.
     Workspace? registered;
+    final previousId = ref.read(activeWorkspaceIdNotifierProvider);
 
-    final created = await showDialog<bool>(
+    await showDialog<bool>(
       context: context,
       builder: (_) => WorkspaceLoginDialog(
         title: context.l10n.addRemoteWorkspace,
@@ -161,7 +162,8 @@ class WorkspacesScreen extends ConsumerWidget {
               .read(activeWorkspaceIdNotifierProvider.notifier)
               .setActive(ws.id);
         },
-        onRegister: (serverUrl, workspaceName, email, password) async {
+        onRegister: (serverUrl, workspaceName, email, password,
+            {registrationToken}) async {
           final ws = await ref
               .read(workspacesNotifierProvider.notifier)
               .createAndRegisterRemote(
@@ -169,6 +171,7 @@ class WorkspacesScreen extends ConsumerWidget {
                 name: workspaceName,
                 email: email,
                 password: password,
+                registrationToken: registrationToken,
               );
           registered = ws;
           await ref
@@ -196,16 +199,24 @@ class WorkspacesScreen extends ConsumerWidget {
           final local = ref
               .read(workspacesNotifierProvider.notifier)
               .getById(Workspace.localId);
+          final sync = ref.read(syncServiceProvider);
+          // What the garden already has comes first, so that a plant copied
+          // there before is recognized and left as it is.
+          await sync.sync();
           await migrationService.migrateLocalInto(
             local: local,
             targetDb: ref.read(appDatabaseProvider),
             targetPhotos: ref.read(photoStorageProvider),
           );
-          await ref.read(syncServiceProvider).sync();
+          await sync.sync();
         },
       ),
     );
-    if (created == true && context.mounted) _goHome(context, ref);
+    // Even when the last, optional step was dismissed.
+    if (context.mounted &&
+        ref.read(activeWorkspaceIdNotifierProvider) != previousId) {
+      _goHome(context, ref);
+    }
   }
 
   Future<GardenChoice?> _pickGarden(
