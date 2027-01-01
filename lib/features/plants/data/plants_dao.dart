@@ -24,6 +24,10 @@ class PlantsDao extends DatabaseAccessor<AppDatabase> with _$PlantsDaoMixin {
   Future<void> upsert(PlantsTableCompanion companion) =>
       into(plantsTable).insertOnConflictUpdate(companion);
 
+  /// Writes just the columns in [companion], stamps included only if given.
+  Future<void> patch(String id, PlantsTableCompanion companion) =>
+      (update(plantsTable)..where((t) => t.id.equals(id))).write(companion);
+
   Future<void> updateLastIrrigated(String id, DateTime? when,
           {required DateTime updatedAt, required int rev}) =>
       (update(plantsTable)..where((t) => t.id.equals(id))).write(

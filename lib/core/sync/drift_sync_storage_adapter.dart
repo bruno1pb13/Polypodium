@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:polypodium_core/polypodium_core.dart';
 
-import '../../features/entries/domain/entry_details.dart';
+import '../../features/plants/data/plant_care_dates.dart';
 import '../database/app_database.dart';
 import '../database/converters.dart';
 import '../enums.dart';
@@ -14,9 +14,10 @@ import 'i_sync_storage_adapter.dart';
 /// complete row plus a `deletedAt` flag rather than a create/update/delete
 /// operation tag.
 class DriftSyncStorageAdapter implements ISyncStorageAdapter {
-  DriftSyncStorageAdapter(this._db);
+  DriftSyncStorageAdapter(this._db) : _careDates = PlantCareDates(_db);
 
   final AppDatabase _db;
+  final PlantCareDates _careDates;
 
   /// In FK-dependency order. `bed` is the wire name of pots (PotsTable):
   /// the app calls them pots, but every server has stored `bed` rows since
@@ -352,6 +353,7 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
                   .resolveLegacyName(p['location'] as String?)
               : null);
       await _upsertPlant(change, locationId);
+      await _careDates.plantWritten(change.entityId, existing);
     });
   }
 
@@ -418,35 +420,7 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
       deviceId: Value(change.deviceId),
     ));
 
-    if (change.deletedAt == null && entryType == EntryType.irrigation) {
-      // Recomputing lastIrrigatedAt from entries is a locally-derived fact,
-      // not itself remote data -- stamp it as a fresh local write (own
-      // rev/updatedAt) so it propagates on the next push, rather than
-      // reusing the incoming entry's rev/timestamp.
-      final plantId = p['plantId'] as String;
-      final lastDate = await _db.entriesDao.getLastIrrigationDate(plantId);
-      await _db.transaction(() async {
-        final rev = await _db.syncMetaDao.nextRev();
-        await _db.plantsDao.updateLastIrrigated(plantId, lastDate,
-            updatedAt: DateTime.now(), rev: rev);
-      });
-    } else if (change.deletedAt == null &&
-        entryType == EntryType.pesticide) {
-      // Same idea as the irrigation branch above, mirroring
-      // PlantsRepository.refreshPesticideStatus.
-      final plantId = p['plantId'] as String;
-      final last = await _db.entriesDao
-          .getLastEntryOfType(plantId, EntryType.pesticide);
-      final recurrenceDays = last == null
-          ? null
-          : PesticideDetails.recurrenceDaysOf(last.extraData);
-      await _db.transaction(() async {
-        final rev = await _db.syncMetaDao.nextRev();
-        await _db.plantsDao.updateLastPesticideApplication(
-            plantId, last?.date, recurrenceDays,
-            updatedAt: DateTime.now(), rev: rev);
-      });
-    }
+    await _careDates.entryWritten(p['plantId'] as String, entryType, existing);
   }
 
   Future<void> _applyEntryPhoto(SyncChange change) async {

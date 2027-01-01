@@ -126,6 +126,20 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
     return query.getSingleOrNull();
   }
 
+  /// Whether an entry of [type] for [plantId] dated [date] was deleted.
+  Future<bool> hasDeletedAt(
+      String plantId, EntryType type, DateTime date) async {
+    final row = await (select(entriesTable)
+          ..where((t) =>
+              t.plantId.equals(plantId) &
+              t.type.equalsValue(type) &
+              t.date.equals(date) &
+              t.deletedAt.isNotNull())
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   Future<void> insert(EntriesTableCompanion companion) =>
       into(entriesTable).insert(companion);
 
