@@ -9,7 +9,9 @@ import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../../plants/presentation/screens/plant_group_screen.dart';
+import '../../../plants/presentation/widgets/linked_plants_dialog.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../data/external_species_repository.dart';
@@ -186,7 +188,7 @@ class _SpeciesListScreenState extends ConsumerState<SpeciesListScreen> {
                               ),
                             ),
                             onDelete: () =>
-                                _confirmDelete(context, ref, species[i].id),
+                                _confirmDelete(context, ref, species[i]),
                           ),
                         );
                       },
@@ -212,13 +214,28 @@ class _SpeciesListScreenState extends ConsumerState<SpeciesListScreen> {
   Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
-    String id,
+    SpeciesModel species,
   ) async {
+    // Deleting it is refused while any plant uses it, archived ones included.
+    final linked = (await ref.read(plantsRepositoryProvider).getAll())
+        .where((p) => p.speciesId == species.id)
+        .toList();
+    if (!context.mounted) return;
+    if (linked.isNotEmpty) {
+      await showLinkedPlantsDialog(
+        context,
+        name: species.popularName,
+        body: context.l10n.speciesInUseBody(linked.length),
+        plants: linked,
+      );
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.deleteSpeciesTitle),
-        content: Text(ctx.l10n.deleteSpeciesBody),
+        content: Text(ctx.l10n.deleteUnusedSpeciesBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -233,7 +250,7 @@ class _SpeciesListScreenState extends ConsumerState<SpeciesListScreen> {
     );
     if (confirmed == true) {
       try {
-        await ref.read(speciesNotifierProvider.notifier).delete(id);
+        await ref.read(speciesNotifierProvider.notifier).delete(species.id);
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

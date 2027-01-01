@@ -13,6 +13,9 @@ import 'package:polypodium/features/species/presentation/providers/species_provi
 import 'package:polypodium/features/species/presentation/screens/add_species_screen.dart';
 import 'package:polypodium/features/species/presentation/screens/species_list_screen.dart';
 import 'package:polypodium/features/species/presentation/widgets/species_autocomplete.dart';
+import 'package:polypodium/features/plants/data/plants_repository.dart';
+import 'package:polypodium/features/plants/domain/plant_model.dart';
+import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
 
 import '../../../helpers/accessibility.dart';
@@ -67,6 +70,17 @@ class _FakeExternalSpeciesRepository extends ExternalSpeciesRepository {
       ];
 }
 
+class _FakePlantsRepository implements PlantsRepository {
+  _FakePlantsRepository(this.plants);
+  final List<PlantModel> plants;
+
+  @override
+  Future<List<PlantModel>> getAll() async => plants;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   final species = [
     SpeciesModel(
@@ -96,7 +110,8 @@ void main() {
   late List<String> deleted;
 
   Future<void> pump(WidgetTester tester, List<SpeciesModel> species,
-      {ThemeData? theme}) async {
+      {List<PlantModel> plants = const [],
+      ThemeData? theme}) async {
     // Phone width: one column, so the order reads top to bottom.
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
@@ -106,6 +121,8 @@ void main() {
     deleted = [];
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        plantsRepositoryProvider
+            .overrideWithValue(_FakePlantsRepository(plants)),
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
         speciesNotifierProvider
@@ -425,5 +442,36 @@ void main() {
     await tester.tap(find.text('Deletar'));
     await tester.pumpAndSettle();
     expect(deleted, ['s2']);
+  });
+
+  testWidgets('a species in use lists its plants instead of asking',
+      (tester) async {
+    PlantModel plant(String id, String nickname,
+            {PlantStatus status = PlantStatus.active, bool linked = true}) =>
+        PlantModel(
+          id: id,
+          speciesId: linked ? 's2' : 's1',
+          nickname: nickname,
+          soilId: 'x',
+          status: status,
+          acquisitionDate: DateTime(2024, 1, 10),
+          createdAt: DateTime(2024, 1, 10),
+        );
+    await pump(tester, species, plants: [
+      plant('p1', 'Da sala'),
+      plant('p2', 'Antiga', status: PlantStatus.archived),
+      plant('p3', 'Alheia', linked: false),
+    ]);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(find.text('"Jiboia" está em uso'), findsOneWidget);
+    expect(find.textContaining('2 plantas'), findsOneWidget);
+    expect(find.text('• Da sala'), findsOneWidget);
+    expect(find.text('• Antiga · Arquivada'), findsOneWidget);
+    expect(find.textContaining('Alheia'), findsNothing);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(deleted, isEmpty);
   });
 }

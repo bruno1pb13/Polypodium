@@ -393,7 +393,6 @@
   "noSpeciesRegistered": "Nenhuma espécie cadastrada",
   "tapToAddSpecies": "Toque em + para adicionar uma nova espécie.",
   "deleteSpeciesTitle": "Deletar espécie?",
-  "deleteSpeciesBody": "Plantas vinculadas a esta espécie não serão afetadas.",
   "floraBrasilBanner": "Usando dados oficiais da Flora e Funga do Brasil (JBRJ).",
   "totalSpeciesAvailable": "Total de espécies disponíveis: {count}",
   "lastUpdate": "Última atualização: {date}",
@@ -474,7 +473,6 @@
   "noSoilsRegistered": "Nenhum tipo de solo cadastrado",
   "tapToAddSoil": "Toque em + para adicionar um tipo de solo.",
   "deleteSoilTitle": "Deletar solo?",
-  "deleteSoilBody": "Plantas e espécies vinculadas a este solo não serão deletadas, mas a referência ao solo pode ser perdida.",
 
   "editDefensivo": "Editar defensivo",
   "newDefensivo": "Novo Defensivo",
@@ -1020,5 +1018,10 @@
   "daysAgoCount": "{days, plural, one{Há {days} dia} other{Há {days} dias}}",
   "plantPhotoOptional": "Foto (opcional)",
   "plantPhotoHint": "Vira a primeira foto do diário.",
-  "photoPickFailed": "Não foi possível abrir a foto. Verifique a permissão do app."
+  "photoPickFailed": "Não foi possível abrir a foto. Verifique a permissão do app.",
+  "linkedPlantsTitle": "\"{name}\" está em uso",
+  "speciesInUseBody": "{count, plural, one{Uma planta é desta espécie, então ela não pode ser deletada. Mude a espécie da planta ou delete-a antes:} other{{count} plantas são desta espécie, então ela não pode ser deletada. Mude a espécie das plantas ou delete-as antes:}}",
+  "soilInUseBody": "{count, plural, one{Uma planta usa este solo, então ele não pode ser deletado. Mude o solo da planta ou delete-a antes:} other{{count} plantas usam este solo, então ele não pode ser deletado. Mude o solo das plantas ou delete-as antes:}}",
+  "deleteUnusedSpeciesBody": "Nenhuma planta é desta espécie. A ficha de cuidados dela será deletada.",
+  "deleteUnusedSoilBody": "Nenhuma planta usa este solo. As espécies que o recomendam ficam sem essa recomendação."
 }

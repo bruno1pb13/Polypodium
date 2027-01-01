@@ -1330,10 +1330,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteSpeciesTitle => 'Deletar espécie?';
 
   @override
-  String get deleteSpeciesBody =>
-      'Plantas vinculadas a esta espécie não serão afetadas.';
-
-  @override
   String get floraBrasilBanner =>
       'Usando dados oficiais da Flora e Funga do Brasil (JBRJ).';
 
@@ -1586,10 +1582,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteSoilTitle => 'Deletar solo?';
-
-  @override
-  String get deleteSoilBody =>
-      'Plantas e espécies vinculadas a este solo não serão deletadas, mas a referência ao solo pode ser perdida.';
 
   @override
   String get editDefensivo => 'Editar defensivo';
@@ -3660,4 +3652,43 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get photoPickFailed =>
       'Não foi possível abrir a foto. Verifique a permissão do app.';
+
+  @override
+  String linkedPlantsTitle(String name) {
+    return '\"$name\" está em uso';
+  }
+
+  @override
+  String speciesInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas são desta espécie, então ela não pode ser deletada. Mude a espécie das plantas ou delete-as antes:',
+      one:
+          'Uma planta é desta espécie, então ela não pode ser deletada. Mude a espécie da planta ou delete-a antes:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soilInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas usam este solo, então ele não pode ser deletado. Mude o solo das plantas ou delete-as antes:',
+      one:
+          'Uma planta usa este solo, então ele não pode ser deletado. Mude o solo da planta ou delete-a antes:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteUnusedSpeciesBody =>
+      'Nenhuma planta é desta espécie. A ficha de cuidados dela será deletada.';
+
+  @override
+  String get deleteUnusedSoilBody =>
+      'Nenhuma planta usa este solo. As espécies que o recomendam ficam sem essa recomendação.';
 }

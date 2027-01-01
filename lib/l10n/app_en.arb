@@ -626,7 +626,6 @@
   "noSpeciesRegistered": "No species registered",
   "tapToAddSpecies": "Tap + to add a new species.",
   "deleteSpeciesTitle": "Delete species?",
-  "deleteSpeciesBody": "Plants linked to this species will not be affected.",
   "floraBrasilBanner": "Using official data from Flora e Funga do Brasil (JBRJ).",
   "totalSpeciesAvailable": "Total species available: {count}",
   "@totalSpeciesAvailable": {
@@ -732,7 +731,6 @@
   "noSoilsRegistered": "No soil types registered",
   "tapToAddSoil": "Tap + to add a soil type.",
   "deleteSoilTitle": "Delete soil?",
-  "deleteSoilBody": "Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.",
 
   "editDefensivo": "Edit pesticide",
   "newDefensivo": "New Pesticide",
@@ -1642,5 +1640,13 @@
   "@daysAgoCount": {"placeholders": {"days": {"type": "int"}}},
   "plantPhotoOptional": "Photo (optional)",
   "plantPhotoHint": "It becomes the first photo in the diary.",
-  "photoPickFailed": "Couldn't open the photo. Check the app's permission."
+  "photoPickFailed": "Couldn't open the photo. Check the app's permission.",
+  "linkedPlantsTitle": "\"{name}\" is in use",
+  "@linkedPlantsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "speciesInUseBody": "{count, plural, one{One plant is of this species, so it can't be deleted. Change the plant's species or delete the plant first:} other{{count} plants are of this species, so it can't be deleted. Change their species or delete them first:}}",
+  "@speciesInUseBody": {"placeholders": {"count": {"type": "int"}}},
+  "soilInUseBody": "{count, plural, one{One plant uses this soil, so it can't be deleted. Change the plant's soil or delete the plant first:} other{{count} plants use this soil, so it can't be deleted. Change their soil or delete them first:}}",
+  "@soilInUseBody": {"placeholders": {"count": {"type": "int"}}},
+  "deleteUnusedSpeciesBody": "No plant is of this species. Its care sheet will be deleted.",
+  "deleteUnusedSoilBody": "No plant uses this soil. Species that recommend it lose that recommendation."
 }

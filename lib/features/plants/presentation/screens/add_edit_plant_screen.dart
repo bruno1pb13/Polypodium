@@ -711,7 +711,11 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
         _isFrequencyAutoFilled = days != null;
       }
       if (!_isSoilPicked) {
-        final soilId = saved?.recommendedSoilIds.firstOrNull;
+        final soils = ref.read(soilsNotifierProvider).value ?? const [];
+        // A recommended soil may have been deleted since.
+        final soilId = saved?.recommendedSoilIds
+            .where((id) => soils.any((s) => s.id == id))
+            .firstOrNull;
         if (soilId != null) _selectedSoilId = soilId;
         _isSoilAutoFilled = soilId != null;
       }

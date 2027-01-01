@@ -2324,12 +2324,6 @@ abstract class AppLocalizations {
   /// **'Delete species?'**
   String get deleteSpeciesTitle;
 
-  /// No description provided for @deleteSpeciesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants linked to this species will not be affected.'**
-  String get deleteSpeciesBody;
-
   /// No description provided for @floraBrasilBanner.
   ///
   /// In en, this message translates to:
@@ -2791,12 +2785,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete soil?'**
   String get deleteSoilTitle;
-
-  /// No description provided for @deleteSoilBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.'**
-  String get deleteSoilBody;
 
   /// No description provided for @editDefensivo.
   ///
@@ -6025,6 +6013,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the photo. Check the app\'s permission.'**
   String get photoPickFailed;
+
+  /// No description provided for @linkedPlantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is in use'**
+  String linkedPlantsTitle(String name);
+
+  /// No description provided for @speciesInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant is of this species, so it can\'t be deleted. Change the plant\'s species or delete the plant first:} other{{count} plants are of this species, so it can\'t be deleted. Change their species or delete them first:}}'**
+  String speciesInUseBody(int count);
+
+  /// No description provided for @soilInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant uses this soil, so it can\'t be deleted. Change the plant\'s soil or delete the plant first:} other{{count} plants use this soil, so it can\'t be deleted. Change their soil or delete them first:}}'**
+  String soilInUseBody(int count);
+
+  /// No description provided for @deleteUnusedSpeciesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant is of this species. Its care sheet will be deleted.'**
+  String get deleteUnusedSpeciesBody;
+
+  /// No description provided for @deleteUnusedSoilBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant uses this soil. Species that recommend it lose that recommendation.'**
+  String get deleteUnusedSoilBody;
 }
 
 class _AppLocalizationsDelegate

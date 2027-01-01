@@ -1325,10 +1325,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteSpeciesTitle => 'Delete species?';
 
   @override
-  String get deleteSpeciesBody =>
-      'Plants linked to this species will not be affected.';
-
-  @override
   String get floraBrasilBanner =>
       'Using official data from Flora e Funga do Brasil (JBRJ).';
 
@@ -1582,10 +1578,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteSoilTitle => 'Delete soil?';
-
-  @override
-  String get deleteSoilBody =>
-      'Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.';
 
   @override
   String get editDefensivo => 'Edit pesticide';
@@ -3655,4 +3647,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoPickFailed =>
       'Couldn\'t open the photo. Check the app\'s permission.';
+
+  @override
+  String linkedPlantsTitle(String name) {
+    return '\"$name\" is in use';
+  }
+
+  @override
+  String speciesInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plants are of this species, so it can\'t be deleted. Change their species or delete them first:',
+      one:
+          'One plant is of this species, so it can\'t be deleted. Change the plant\'s species or delete the plant first:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soilInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plants use this soil, so it can\'t be deleted. Change their soil or delete them first:',
+      one:
+          'One plant uses this soil, so it can\'t be deleted. Change the plant\'s soil or delete the plant first:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteUnusedSpeciesBody =>
+      'No plant is of this species. Its care sheet will be deleted.';
+
+  @override
+  String get deleteUnusedSoilBody =>
+      'No plant uses this soil. Species that recommend it lose that recommendation.';
 }

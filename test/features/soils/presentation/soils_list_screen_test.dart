@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:polypodium/core/enums.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/soils/domain/soil_model.dart';
 import 'package:polypodium/features/soils/presentation/providers/soils_providers.dart';
 import 'package:polypodium/features/soils/presentation/screens/add_edit_soil_screen.dart';
 import 'package:polypodium/features/soils/presentation/screens/soils_list_screen.dart';
+import 'package:polypodium/features/plants/data/plants_repository.dart';
+import 'package:polypodium/features/plants/domain/plant_model.dart';
+import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
 
 class _FakeTransparencyNotifier extends TransparencyEnabledNotifier {
@@ -35,6 +39,17 @@ class _FakeSoilsNotifier extends SoilsNotifier {
   Future<void> delete(String soilId) async => deleted.add(soilId);
 }
 
+class _FakePlantsRepository implements PlantsRepository {
+  _FakePlantsRepository(this.plants);
+  final List<PlantModel> plants;
+
+  @override
+  Future<List<PlantModel>> getAll() async => plants;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   final soils = [
     SoilModel(
@@ -51,7 +66,8 @@ void main() {
   late List<String> deleted;
   late _FakeSoilsNotifier notifier;
 
-  Future<void> pump(WidgetTester tester, List<SoilModel> soils) async {
+  Future<void> pump(WidgetTester tester, List<SoilModel> soils,
+      {List<PlantModel> plants = const []}) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -60,6 +76,8 @@ void main() {
     deleted = [];
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        plantsRepositoryProvider
+            .overrideWithValue(_FakePlantsRepository(plants)),
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
         soilsNotifierProvider
@@ -206,5 +224,36 @@ void main() {
     await tester.tap(find.text('Deletar'));
     await tester.pumpAndSettle();
     expect(deleted, ['sandy']);
+  });
+
+  testWidgets('a soil in use lists its plants instead of asking',
+      (tester) async {
+    PlantModel plant(String id, String nickname,
+            {PlantStatus status = PlantStatus.active, bool linked = true}) =>
+        PlantModel(
+          id: id,
+          speciesId: 'x',
+          nickname: nickname,
+          soilId: linked ? 'sandy' : 'clay',
+          status: status,
+          acquisitionDate: DateTime(2024, 1, 10),
+          createdAt: DateTime(2024, 1, 10),
+        );
+    await pump(tester, soils, plants: [
+      plant('p1', 'Da sala'),
+      plant('p2', 'Antiga', status: PlantStatus.archived),
+      plant('p3', 'Alheia', linked: false),
+    ]);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(find.text('"Arenoso" está em uso'), findsOneWidget);
+    expect(find.textContaining('2 plantas'), findsOneWidget);
+    expect(find.text('• Da sala'), findsOneWidget);
+    expect(find.text('• Antiga · Arquivada'), findsOneWidget);
+    expect(find.textContaining('Alheia'), findsNothing);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(deleted, isEmpty);
   });
 }
