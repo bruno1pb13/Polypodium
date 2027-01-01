@@ -347,6 +347,29 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// How many synced rows (tombstones included) were written here past the
+  /// local rev [cursor].
+  Future<int> countLocalChangesSince(int cursor) async {
+    final tables = <TableInfo>[
+      speciesTable,
+      soilsTable,
+      locationsTable,
+      potsTable,
+      defensivosTable,
+      plantsTable,
+      entriesTable,
+      entryPhotosTable,
+      remindersTable,
+    ];
+    final counts = [
+      for (final table in tables)
+        '(SELECT COUNT(*) FROM ${table.actualTableName} WHERE local_rev > ?1)',
+    ];
+    final row = await customSelect('SELECT ${counts.join(' + ')} AS pending',
+        variables: [Variable.withInt(cursor)]).getSingle();
+    return row.read<int>('pending');
+  }
+
   Future<List<String>> _columnNames(TableInfo table) =>
       customSelect('SELECT name FROM pragma_table_info(?)',
               variables: [Variable(table.actualTableName)])
