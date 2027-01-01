@@ -189,7 +189,7 @@ void main() {
 
     await tester.tap(find.text('Adicionar espécie'));
     await tester.pumpAndSettle();
-    expect(find.text('Campo obrigatório'), findsNWidgets(2));
+    expect(find.text('Campo obrigatório'), findsOneWidget);
     expect(saved, isEmpty);
 
     await tester.enterText(
@@ -203,7 +203,7 @@ void main() {
     await tester.tap(find.text('Monstera deliciosa'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextFormField>(field('Nome científico *')).controller!.text,
+      tester.widget<TextFormField>(field('Nome científico')).controller!.text,
       'Monstera deliciosa',
     );
 
@@ -219,6 +219,50 @@ void main() {
     expect(created.defaultIrrigationFrequencyDays, 5);
     expect(created.recommendedSoilIds, ['loamy']);
     expect(find.byType(AddSpeciesScreen), findsNothing);
+  });
+
+  testWidgets('suggests the care of a common plant, keeping what was typed',
+      (tester) async {
+    await pump(tester, species);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Frequência de irrigação padrão (dias)'), '9');
+
+    // Found by its English name, offered under the Portuguese one.
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(SpeciesAutocomplete),
+            matching: find.byType(TextFormField)),
+        'peace lily');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lírio-da-paz'));
+    await tester.pumpAndSettle();
+    expect(
+        find.textContaining('sugestões gerais para Lírio-da-paz'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Adicionar espécie'));
+    await tester.pumpAndSettle();
+    final created = saved.single;
+    expect(created.popularName, 'Lírio-da-paz');
+    expect(created.scientificName, 'Spathiphyllum wallisii');
+    expect(created.defaultIrrigationFrequencyDays, 9);
+    expect(created.light, LightRequirement.indirectBright);
+    expect(created.petToxicity, PetToxicity.toxic);
+  });
+
+  testWidgets('creates a species without a scientific name', (tester) async {
+    await pump(tester, species);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(SpeciesAutocomplete),
+            matching: find.byType(TextFormField)),
+        'Planta da vovó');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Adicionar espécie'));
+    await tester.pumpAndSettle();
+    expect(saved.single.scientificName, isEmpty);
   });
 
   testWidgets('edits a species from its edit button', (tester) async {
@@ -272,7 +316,7 @@ void main() {
             of: find.byType(SpeciesAutocomplete),
             matching: find.byType(TextFormField)),
         'Espada-de-são-jorge');
-    await tester.enterText(field('Nome científico *'), 'Dracaena trifasciata');
+    await tester.enterText(field('Nome científico'), 'Dracaena trifasciata');
     await tapVisible(tester, careChip('Sol pleno'));
     await tapVisible(tester, careChip('Baixa'));
     await tapVisible(tester, careChip('Tóxica'));

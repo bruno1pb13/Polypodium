@@ -623,7 +623,6 @@
   "recommendedSoils": "Recommended soils",
   "speciesFieldLabel": "Species",
   "speciesSearchFieldHint": "Search the official or local database...",
-  "speciesCustomHelper": "Can't find it? Tap + to add your own species.",
   "noSpeciesFound": "No species found",
   "noSpeciesRegistered": "No species registered",
   "tapToAddSpecies": "Tap + to add a new species.",
@@ -1613,5 +1612,17 @@
   "discardChangesConfirm": "Discard",
   "discardChangesKeep": "Keep editing",
   "saveFailed": "Couldn't save. {reason}",
-  "@saveFailed": {"placeholders": {"reason": {"type": "String"}}}
+  "@saveFailed": {"placeholders": {"reason": {"type": "String"}}},
+  "speciesUseTyped": "Use \"{name}\"",
+  "@speciesUseTyped": {"placeholders": {"name": {"type": "String"}}},
+  "speciesUseTypedHint": "Creates a species with this name",
+  "speciesFromGarden": "Already registered",
+  "speciesFromCommonPlants": "Common plant, with care suggestions",
+  "speciesFromFlora": "Flora do Brasil",
+  "speciesSuggestionsFilled": "We filled in general suggestions for {name}. Check them and adjust to your home.",
+  "@speciesSuggestionsFilled": {"placeholders": {"name": {"type": "String"}}},
+  "speciesFieldHelper": "Not listed? Type the name and tap Use.",
+  "scientificNameHelper": "Optional",
+  "speciesSuggestionsOnPlant": "The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.",
+  "@speciesSuggestionsOnPlant": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -479,18 +479,20 @@ class _SpeciesListItem extends ConsumerWidget {
                                   : null,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            species.scientificName,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontStyle: FontStyle.italic,
-                              color: transparencyEnabled
-                                  ? context.glass.fgMuted
-                                  : colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.7),
+                          if (species.scientificName.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              species.scientificName,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontStyle: FontStyle.italic,
+                                color: transparencyEnabled
+                                    ? context.glass.fgMuted
+                                    : colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.7),
+                              ),
                             ),
-                          ),
+                          ],
                           if (light != null || isToxic) ...[
                             const SizedBox(height: 6),
                             Wrap(

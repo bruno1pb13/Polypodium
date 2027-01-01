@@ -11,6 +11,7 @@ import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
 
 import '../../../core/sync/sync_exceptions.dart';
+import '../../../core/utils/string_utils.dart';
 
 part 'external_species_repository.g.dart';
 
@@ -96,16 +97,25 @@ class ExternalSpeciesRepository extends _$ExternalSpeciesRepository {
     return File(join(docsDir.path, 'external_flora.db'));
   }
 
+  /// Up to [_searchLimit] species whose popular or scientific name contains
+  /// [query], ignoring case, accents and hyphens; names starting with it
+  /// come first.
   Future<List<ExternalSpecies>> search(String query) async {
     await future;
-    if (_db == null || query.isEmpty) return [];
+    final key = query.searchKey();
+    if (_db == null || key.isEmpty) return [];
 
     try {
+      _ensureSearchIndex();
       final results = _db!.select(
-        'SELECT popular_name, scientific_name FROM external_species '
-        'WHERE popular_name LIKE ? OR scientific_name LIKE ? '
-        'LIMIT 20',
-        ['%$query%', '%$query%'],
+        'SELECT s.popular_name, s.scientific_name '
+        'FROM temp.species_search k '
+        'JOIN external_species s ON s.rowid = k.id '
+        'WHERE instr(k.popular, ?1) > 0 OR instr(k.scientific, ?1) > 0 '
+        'ORDER BY instr(k.popular, ?1) <> 1 AND instr(k.scientific, ?1) <> 1, '
+        'length(k.popular), k.id '
+        'LIMIT $_searchLimit',
+        [key],
       );
 
       return results.map((row) {
@@ -117,6 +127,30 @@ class ExternalSpeciesRepository extends _$ExternalSpeciesRepository {
     } catch (e) {
       return [];
     }
+  }
+
+  static const _searchLimit = 20;
+
+  /// The open database the search keys were built for.
+  Database? _indexedDb;
+
+  /// Search keys of every name in a temporary table, built on the first
+  /// search: SQLite can't ignore accents by itself, and computing the keys
+  /// again on each search would be slow.
+  void _ensureSearchIndex() {
+    final db = _db!;
+    if (identical(_indexedDb, db)) return;
+    db.createFunction(
+      functionName: 'search_key',
+      argumentCount: const AllowedArgumentCount(1),
+      deterministic: true,
+      function: (args) => (args.first as String? ?? '').searchKey(),
+    );
+    db.execute('DROP TABLE IF EXISTS temp.species_search');
+    db.execute('CREATE TEMP TABLE species_search AS '
+        'SELECT rowid AS id, search_key(popular_name) AS popular, '
+        'search_key(scientific_name) AS scientific FROM external_species');
+    _indexedDb = db;
   }
 
   Future<void> downloadAndUpdate() async {

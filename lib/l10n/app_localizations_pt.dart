@@ -1321,10 +1321,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesSearchFieldHint => 'Busque na base oficial ou local...';
 
   @override
-  String get speciesCustomHelper =>
-      'Não encontrou? Toque em + para cadastrar sua própria espécie.';
-
-  @override
   String get noSpeciesFound => 'Nenhuma espécie encontrada';
 
   @override
@@ -3570,5 +3566,39 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String saveFailed(String reason) {
     return 'Não foi possível salvar. $reason';
+  }
+
+  @override
+  String speciesUseTyped(String name) {
+    return 'Usar \"$name\"';
+  }
+
+  @override
+  String get speciesUseTypedHint => 'Cria uma espécie com esse nome';
+
+  @override
+  String get speciesFromGarden => 'Já cadastrada';
+
+  @override
+  String get speciesFromCommonPlants =>
+      'Planta comum, com sugestões de cuidado';
+
+  @override
+  String get speciesFromFlora => 'Flora do Brasil';
+
+  @override
+  String speciesSuggestionsFilled(String name) {
+    return 'Preenchemos sugestões gerais para $name. Confira e ajuste ao seu ambiente.';
+  }
+
+  @override
+  String get speciesFieldHelper => 'Não achou? Digite o nome e toque em Usar.';
+
+  @override
+  String get scientificNameHelper => 'Opcional';
+
+  @override
+  String speciesSuggestionsOnPlant(String name) {
+    return 'A espécie $name será criada com sugestões gerais de rega, luz e umidade. Você pode ajustar tudo depois.';
   }
 }

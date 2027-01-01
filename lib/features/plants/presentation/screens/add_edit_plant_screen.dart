@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../species/domain/species_model.dart';
+import '../../../species/domain/species_option.dart';
 import '../../../species/presentation/providers/species_providers.dart';
 import '../../../species/presentation/screens/add_species_screen.dart';
 import '../../../species/presentation/widgets/species_autocomplete.dart';
@@ -49,8 +50,10 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   late final TextEditingController _frequencyCtrl;
 
   String? _selectedSpeciesId;
-  String? _tempExternalPopularName;
-  String? _tempExternalScientificName;
+
+  /// The chosen species when it isn't in the garden yet; saving the plant
+  /// creates it.
+  SpeciesOption? _newSpecies;
 
   /// Field text of the chosen species. Once the field says something else
   /// the choice no longer stands.
@@ -64,6 +67,9 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
 
   bool _isFrequencyAutoFilled = false;
   bool _isSoilAutoFilled = false;
+
+  /// The soil was picked by hand (or came with the plant).
+  late bool _isSoilPicked;
   bool _saving = false;
   bool _nicknameSuggested = false;
 
@@ -86,6 +92,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     // A cutting doesn't start in its parent's pot.
     _selectedPotId = widget.plant?.potId;
     _selectedSoilId = p?.soilId;
+    _isSoilPicked = p != null;
     _parentPlantId = widget.plant?.parentPlantId ?? parent?.id;
     _acquisitionDate = widget.plant?.acquisitionDate ?? DateTime.now();
 
@@ -97,8 +104,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
               orElse: () => null,
             );
         if (match != null && mounted) {
-          setState(() => _showSpecies(
-              '${match.popularName} (${match.scientificName})'));
+          setState(() => _showSpecies(match.label));
         }
       });
     }
@@ -115,14 +121,11 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   void _dropOutdatedSpecies() {
     final text = _speciesSearchCtrl.text.trim();
     if (text == (_selectedSpeciesText ?? '')) return;
-    if (_selectedSpeciesId == null && _tempExternalScientificName == null) {
-      return;
-    }
+    if (_selectedSpeciesId == null && _newSpecies == null) return;
     setState(() {
       _selectedSpeciesText = null;
       _selectedSpeciesId = null;
-      _tempExternalPopularName = null;
-      _tempExternalScientificName = null;
+      _newSpecies = null;
       if (_isFrequencyAutoFilled) {
         _frequencyCtrl.text = '';
         _isFrequencyAutoFilled = false;
@@ -272,10 +275,10 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                       child: SpeciesAutocomplete(
                                         localSpecies: species,
                                         controller: _speciesSearchCtrl,
+                                        allowCustom: true,
                                         helperText: context
-                                            .l10n.speciesCustomHelper,
-                                        onSelected:
-                                            _onSpeciesSelected(species),
+                                            .l10n.speciesFieldHelper,
+                                        onSelected: _onSpeciesSelected,
                                         validator: (v) =>
                                             (v == null || v.trim().isEmpty)
                                                 ? context.l10n.speciesRequired
@@ -303,6 +306,16 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                     ),
                                   ],
                                 ),
+                                if (_newSpecies is StarterSpeciesOption) ...[
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    context.l10n.speciesSuggestionsOnPlant(
+                                        _newSpecies!.popularName),
+                                    style: TextStyle(
+                                        color: context.glass.fgMuted,
+                                        fontSize: 13),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -327,6 +340,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
                                           setState(() {
                                             _selectedSoilId = soil?.id;
                                             _isSoilAutoFilled = false;
+                                            _isSoilPicked = true;
                                           });
                                         },
                                         errorText: _selectedSoilId == null ? null : null, // Handled in submit
@@ -572,57 +586,44 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     ];
   }
 
-  void Function(String?, String?, String?) _onSpeciesSelected(
-    List<SpeciesModel> species,
-  ) {
-    return (id, popular, scientific) {
-      setState(() {
-        _selectedSpeciesText = _speciesSearchCtrl.text.trim();
-        _selectedSpeciesId = id;
-        _tempExternalPopularName = popular;
-        _tempExternalScientificName = scientific;
+  void _onSpeciesSelected(SpeciesOption option) {
+    final saved = option is SavedSpeciesOption ? option.species : null;
+    setState(() {
+      _selectedSpeciesText = option.label.trim();
+      _selectedSpeciesId = saved?.id;
+      _newSpecies = saved == null ? option : null;
 
-        if (id != null) {
-          final selectedSpecies = species.firstWhere((s) => s.id == id);
-
-          if (selectedSpecies.defaultIrrigationFrequencyDays != null) {
-            _frequencyCtrl.text =
-                selectedSpecies.defaultIrrigationFrequencyDays.toString();
-            _isFrequencyAutoFilled = true;
-          } else {
-            _frequencyCtrl.text = '';
-            _isFrequencyAutoFilled = false;
-          }
-
-          if (selectedSpecies.recommendedSoilIds.isNotEmpty) {
-            _selectedSoilId = selectedSpecies.recommendedSoilIds.first;
-            _isSoilAutoFilled = true;
-          }
-        } else {
-          _frequencyCtrl.text = '';
-          _isFrequencyAutoFilled = false;
-          _isSoilAutoFilled = false;
-        }
-      });
-    };
+      // A frequency or soil the user filled in themselves stays.
+      if (_frequencyCtrl.text.trim().isEmpty || _isFrequencyAutoFilled) {
+        final days = saved?.defaultIrrigationFrequencyDays ??
+            (option is StarterSpeciesOption
+                ? option.starter.wateringDays
+                : null);
+        _frequencyCtrl.text = days?.toString() ?? '';
+        _isFrequencyAutoFilled = days != null;
+      }
+      if (!_isSoilPicked) {
+        final soilId = saved?.recommendedSoilIds.firstOrNull;
+        if (soilId != null) _selectedSoilId = soilId;
+        _isSoilAutoFilled = soilId != null;
+      }
+    });
   }
 
   Future<void> _createCustomSpecies() async {
+    // What was typed while looking for the species names the new one.
+    final typed = _selectedSpeciesText == null ? _speciesSearchCtrl.text : '';
     final created = await Navigator.push<SpeciesModel>(
       context,
-      MaterialPageRoute(builder: (_) => const AddSpeciesScreen()),
+      MaterialPageRoute(
+        builder: (_) => AddSpeciesScreen(
+            initialName: toBeginningOfSentenceCase(typed.trim())),
+      ),
     );
     if (created == null || !mounted) return;
 
-    final speciesList = await ref.read(speciesNotifierProvider.future);
-    if (!mounted) return;
-    _speciesSearchCtrl.text =
-        '${created.popularName} (${created.scientificName})';
-    _onSpeciesSelected(speciesList)(
-      created.id,
-      created.popularName,
-      created.scientificName,
-    );
+    _speciesSearchCtrl.text = created.label;
+    _onSpeciesSelected(SavedSpeciesOption(created));
   }
 
   Future<void> _pickDate() async {
@@ -638,7 +639,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedSpeciesId == null && _tempExternalScientificName == null) {
+    if (_selectedSpeciesId == null && _newSpecies == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.selectSpeciesFromList)),
       );
@@ -661,8 +662,12 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
         finalSpeciesId = await ref
             .read(speciesNotifierProvider.notifier)
             .getOrCreateFromExternal(
-              popularName: _tempExternalPopularName!,
-              scientificName: _tempExternalScientificName!,
+              popularName: _newSpecies!.popularName,
+              scientificName: _newSpecies!.scientificName,
+              starter: switch (_newSpecies) {
+                StarterSpeciesOption(:final starter) => starter,
+                _ => null,
+              },
             );
       }
 

@@ -2306,12 +2306,6 @@ abstract class AppLocalizations {
   /// **'Search the official or local database...'**
   String get speciesSearchFieldHint;
 
-  /// No description provided for @speciesCustomHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t find it? Tap + to add your own species.'**
-  String get speciesCustomHelper;
-
   /// No description provided for @noSpeciesFound.
   ///
   /// In en, this message translates to:
@@ -5887,6 +5881,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save. {reason}'**
   String saveFailed(String reason);
+
+  /// No description provided for @speciesUseTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"{name}\"'**
+  String speciesUseTyped(String name);
+
+  /// No description provided for @speciesUseTypedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a species with this name'**
+  String get speciesUseTypedHint;
+
+  /// No description provided for @speciesFromGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered'**
+  String get speciesFromGarden;
+
+  /// No description provided for @speciesFromCommonPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Common plant, with care suggestions'**
+  String get speciesFromCommonPlants;
+
+  /// No description provided for @speciesFromFlora.
+  ///
+  /// In en, this message translates to:
+  /// **'Flora do Brasil'**
+  String get speciesFromFlora;
+
+  /// No description provided for @speciesSuggestionsFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'We filled in general suggestions for {name}. Check them and adjust to your home.'**
+  String speciesSuggestionsFilled(String name);
+
+  /// No description provided for @speciesFieldHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed? Type the name and tap Use.'**
+  String get speciesFieldHelper;
+
+  /// No description provided for @scientificNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get scientificNameHelper;
+
+  /// No description provided for @speciesSuggestionsOnPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.'**
+  String speciesSuggestionsOnPlant(String name);
 }
 
 class _AppLocalizationsDelegate

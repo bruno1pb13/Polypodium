@@ -20,6 +20,7 @@ import 'package:polypodium/features/species/data/external_species_repository.dar
 import 'package:polypodium/features/species/data/species_repository.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/features/species/presentation/providers/species_providers.dart';
+import 'package:polypodium/features/species/presentation/screens/add_species_screen.dart';
 import 'package:polypodium/features/species/presentation/widgets/species_autocomplete.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,7 +56,12 @@ final _soils = [
 class _FakeSpeciesNotifier extends SpeciesNotifier {
   @override
   Stream<List<SpeciesModel>> build() => Stream.value(_species);
+
+  @override
+  Future<void> save(SpeciesModel species) async => _createdSpecies.add(species);
 }
+
+final _createdSpecies = <SpeciesModel>[];
 
 class _FakeLocationsNotifier extends LocationsNotifier {
   @override
@@ -149,6 +155,7 @@ void main() {
     repository =
         _FakePlantsRepository([if (plant != null) plant, ...others]);
     mutations = _FakeEntryMutations();
+    _createdSpecies.clear();
     await tester.pumpWidget(ProviderScope(
       overrides: [
         plantsRepositoryProvider.overrideWithValue(repository),
@@ -289,6 +296,74 @@ void main() {
     expect(frequency.text, isEmpty);
     // The soil picked for the previous species is kept.
     expect(find.text('Franco'), findsOneWidget);
+  });
+
+  testWidgets('changing the species keeps a frequency and soil set by hand',
+      (tester) async {
+    await pump(tester);
+    await tester.enterText(field('Frequência de irrigação (dias)'), '11');
+    await tester.tap(find.byType(SoilSelectionField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arenoso'));
+    await tester.pumpAndSettle();
+
+    await pickSpecies(tester, 'samam', 'Samambaia');
+    expect(find.text('11'), findsOneWidget);
+    expect(find.text('Arenoso'), findsOneWidget);
+    expect(find.text('Franco'), findsNothing);
+  });
+
+  testWidgets('the typed text can be used as a new species', (tester) async {
+    await pump(tester);
+    await tester.enterText(field('Apelido *'), 'Da vovó');
+    await pickSpecies(tester, 'planta da vovó', 'Usar "planta da vovó"');
+    expect(find.text('Planta da vovó'), findsOneWidget);
+    await tester.tap(find.byType(SoilSelectionField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arenoso'));
+    await tester.pumpAndSettle();
+    await save(tester, 'Adicionar planta');
+
+    final species = _createdSpecies.single;
+    expect(species.popularName, 'Planta da vovó');
+    expect(species.scientificName, isEmpty);
+    expect(repository.saved.single.speciesId, species.id);
+  });
+
+  testWidgets('a common plant suggests its frequency and care',
+      (tester) async {
+    await pump(tester);
+    await tester.enterText(field('Apelido *'), 'Zami');
+    // Right away, without waiting for the dataset, and without the accents
+    // or hyphens of the name.
+    await tester.enterText(speciesField(), 'espada de sao jorge');
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('Espada-de-são-jorge'));
+    await tester.pumpAndSettle();
+    expect(find.text('14'), findsOneWidget);
+    expect(find.text('Frequência de irrigação (dias) (recomendado)'),
+        findsOneWidget);
+    expect(find.textContaining('sugestões gerais'), findsOneWidget);
+
+    await tester.tap(find.byType(SoilSelectionField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arenoso'));
+    await tester.pumpAndSettle();
+    await save(tester, 'Adicionar planta');
+    expect(_createdSpecies.single.scientificName, 'Dracaena trifasciata');
+    expect(_createdSpecies.single.petToxicity, PetToxicity.toxic);
+    expect(repository.saved.single.irrigationFrequencyDays, 14);
+  });
+
+  testWidgets('the new species button carries the typed text', (tester) async {
+    await pump(tester);
+    await tester.enterText(speciesField(), 'bromélia rara');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Nova espécie'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddSpeciesScreen), findsOneWidget);
+    expect(find.text('Bromélia rara'), findsOneWidget);
   });
 
   testWidgets('editing the species text drops the chosen species',

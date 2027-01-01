@@ -146,7 +146,7 @@ class PlantMutations {
       sb.writeln('• ${l10n.historyFieldNickname}: ${next.nickname}');
       if (species != null) {
         sb.writeln(
-            '• ${l10n.historyFieldSpecies}: ${species.popularName} (${species.scientificName})');
+            '• ${l10n.historyFieldSpecies}: ${species.label}');
       }
       final soil = await _ref.read(soilsRepositoryProvider).getAll().then(
           (list) => list.where((s) => s.id == next.soilId).firstOrNull);
