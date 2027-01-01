@@ -6001,6 +6001,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all'**
   String get selectAllPlants;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearSearchAndFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get clearSearchAndFilters;
+
+  /// No description provided for @noPlantsMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No plants match these filters'**
+  String get noPlantsMatchFilters;
+
+  /// No description provided for @plantFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get plantFilters;
+
+  /// No description provided for @plantFiltersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters ({count})'**
+  String plantFiltersCount(int count);
+
+  /// No description provided for @plantFilterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String plantFilterRemove(String name);
+
+  /// No description provided for @plantFilterGone.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer exists'**
+  String get plantFilterGone;
+
+  /// No description provided for @plantFilterCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get plantFilterCondition;
+
+  /// No description provided for @plantFilterNeedsWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs water'**
+  String get plantFilterNeedsWater;
+
+  /// No description provided for @plantFilterPest.
+  ///
+  /// In en, this message translates to:
+  /// **'With pests'**
+  String get plantFilterPest;
+
+  /// No description provided for @plantFilterChlorosis.
+  ///
+  /// In en, this message translates to:
+  /// **'With chlorosis'**
+  String get plantFilterChlorosis;
+
+  /// No description provided for @plantFilterLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get plantFilterLocation;
+
+  /// No description provided for @plantFilterNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get plantFilterNoLocation;
+
+  /// No description provided for @plantFilterPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot'**
+  String get plantFilterPot;
+
+  /// No description provided for @plantFilterNoPot.
+  ///
+  /// In en, this message translates to:
+  /// **'No pot'**
+  String get plantFilterNoPot;
+
+  /// No description provided for @plantFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get plantFilterClear;
+
+  /// No description provided for @plantFilterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get plantFilterDone;
+
+  /// No description provided for @plantFilterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No plants} one{Show {count} plant} other{Show {count} plants}}'**
+  String plantFilterShow(int count);
 }
 
 class _AppLocalizationsDelegate

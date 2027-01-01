@@ -68,6 +68,14 @@ class _FakeEntryMutations implements EntryMutations {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+extension on PlantWithSpecies {
+  PlantWithSpecies at(LocationModel location) => PlantWithSpecies(
+        plant: plant.copyWith(locationId: location.id),
+        species: species,
+        location: location,
+      );
+}
+
 class _FakeScanner implements LabelScanner {
   _FakeScanner(this.code);
   final String? code;
@@ -287,6 +295,122 @@ void main() {
     expect(find.text('Samambaia'), findsNothing);
   });
 
+  testWidgets('search matches the location', (tester) async {
+    await pump(tester, [
+      anturio,
+      samambaia.at(LocationModel(
+          id: 'l1', name: 'Varanda', createdAt: DateTime(2024, 1, 1))),
+    ]);
+    await tester.enterText(find.byType(TextField), 'varan');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Samambaia'), findsOneWidget);
+    expect(find.text('Antúrio'), findsNothing);
+
+    await tester.tap(find.byTooltip('Limpar busca'));
+    await tester.pumpAndSettle();
+    expect(find.text('Antúrio'), findsOneWidget);
+    expect(find.byTooltip('Limpar busca'), findsNothing);
+  });
+
+  testWidgets('the sort is remembered and shown in the menu', (tester) async {
+    await pump(tester, [anturio, samambaia]);
+    await tester.tap(find.byTooltip('Ordenar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nome (A-Z)'));
+    await tester.pumpAndSettle();
+
+    // A fresh app run.
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, [samambaia, anturio]);
+    expect(
+        tester.getTopLeft(find.text('Antúrio')).dy,
+        lessThan(tester.getTopLeft(find.text('Samambaia')).dy));
+    await tester.tap(find.byTooltip('Ordenar'));
+    await tester.pumpAndSettle();
+    final checked = tester
+        .widgetList<CheckedPopupMenuItem<PlantSortOption>>(
+            find.byType(CheckedPopupMenuItem<PlantSortOption>))
+        .where((i) => i.checked)
+        .map((i) => i.value);
+    expect(checked, [PlantSortOption.nameAZ]);
+  });
+
+  group('filters', () {
+    final varanda = LocationModel(
+        id: 'l1', name: 'Varanda', createdAt: DateTime(2024, 1, 1));
+
+    Future<void> openFilters(WidgetTester tester) async {
+      await tester.tap(find.text('Filtros'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('narrow the list and can be removed one by one',
+        (tester) async {
+      await pump(tester, [samambaia, anturio.at(varanda)]);
+      await openFilters(tester);
+      await tester.tap(find.text('Precisa de água'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ver 1 planta'), findsOneWidget);
+      await tester.tap(find.text('Ver 1 planta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Samambaia'), findsOneWidget);
+      expect(find.text('Antúrio'), findsNothing);
+      expect(find.text('Filtros (1)'), findsOneWidget);
+
+      final remove = find.byTooltip('Remover filtro: Precisa de água').last;
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(find.text('Antúrio'), findsOneWidget);
+      expect(find.text('Filtros'), findsOneWidget);
+    });
+
+    testWidgets('that match nothing say so and can be cleared',
+        (tester) async {
+      await pump(tester, [samambaia, anturio.at(varanda)]);
+      await openFilters(tester);
+      await tester.tap(find.text('Precisa de água'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Varanda'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nenhuma planta'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nenhuma planta com esses filtros'), findsOneWidget);
+      await tester.tap(find.text('Limpar busca e filtros'));
+      await tester.pumpAndSettle();
+      expect(find.text('Samambaia'), findsOneWidget);
+      expect(find.text('Antúrio'), findsOneWidget);
+    });
+
+    for (final (name, theme) in appThemes) {
+      testWidgets('are readable and tappable in the $name theme',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester, [samambaia, anturio.at(varanda)], theme: theme);
+        await openFilters(tester);
+        await tester.tap(find.text('Precisa de água'));
+        await tester.pumpAndSettle();
+        await expectReadableText(tester);
+        await expectTapTargetGuidelines(tester);
+        await tester.tap(find.text('Ver 1 planta'));
+        await tester.pumpAndSettle();
+        await expectReadableText(tester);
+        await expectTapTargetGuidelines(tester);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('fit a small screen with large text', (tester) async {
+      setTextScale(tester, 2);
+      await pump(tester, [samambaia, anturio.at(varanda)],
+          size: const Size(340, 560));
+      await openFilters(tester);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('each plant shows its short code next to the name',
       (tester) async {
     final long = PlantWithSpecies(
@@ -336,7 +460,8 @@ void main() {
     expect(
       tester
           .widget<CheckedPopupMenuItem<PlantSortOption>>(
-              find.byType(CheckedPopupMenuItem<PlantSortOption>))
+              find.widgetWithText(CheckedPopupMenuItem<PlantSortOption>,
+                  'Mostrar arquivadas'))
           .checked,
       isTrue,
     );

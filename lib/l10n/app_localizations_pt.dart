@@ -3645,4 +3645,71 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get selectAllPlants => 'Selecionar todas';
+
+  @override
+  String get clearSearch => 'Limpar busca';
+
+  @override
+  String get clearSearchAndFilters => 'Limpar busca e filtros';
+
+  @override
+  String get noPlantsMatchFilters => 'Nenhuma planta com esses filtros';
+
+  @override
+  String get plantFilters => 'Filtros';
+
+  @override
+  String plantFiltersCount(int count) {
+    return 'Filtros ($count)';
+  }
+
+  @override
+  String plantFilterRemove(String name) {
+    return 'Remover filtro: $name';
+  }
+
+  @override
+  String get plantFilterGone => 'Não existe mais';
+
+  @override
+  String get plantFilterCondition => 'Situação';
+
+  @override
+  String get plantFilterNeedsWater => 'Precisa de água';
+
+  @override
+  String get plantFilterPest => 'Com parasitas';
+
+  @override
+  String get plantFilterChlorosis => 'Com clorose';
+
+  @override
+  String get plantFilterLocation => 'Localização';
+
+  @override
+  String get plantFilterNoLocation => 'Sem localização';
+
+  @override
+  String get plantFilterPot => 'Vaso';
+
+  @override
+  String get plantFilterNoPot => 'Sem vaso';
+
+  @override
+  String get plantFilterClear => 'Limpar filtros';
+
+  @override
+  String get plantFilterDone => 'Pronto';
+
+  @override
+  String plantFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count plantas',
+      one: 'Ver $count planta',
+      zero: 'Nenhuma planta',
+    );
+    return '$_temp0';
+  }
 }
