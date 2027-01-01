@@ -100,23 +100,20 @@ class PlantsDao extends DatabaseAccessor<AppDatabase> with _$PlantsDaoMixin {
 
   /// Nulls out `locationId` on every active plant referencing [locationId]
   /// (replicating the `KeyAction.setNull` FK behavior that only fires on a
-  /// real SQLite DELETE, which a soft-delete never triggers). Returns the
-  /// affected plant ids so the caller can reschedule anything derived from
-  /// them.
+  /// real SQLite DELETE, which a soft-delete never triggers), each as its own
+  /// local write. Returns the affected plant ids so the caller can reschedule
+  /// anything derived from them.
   Future<List<String>> clearLocationForPlants(String locationId,
-      {required DateTime updatedAt, required int rev}) async {
+      {required DateTime updatedAt}) async {
     final rows = await (select(plantsTable)
           ..where(
               (t) => t.locationId.equals(locationId) & t.deletedAt.isNull()))
         .get();
-    if (rows.isEmpty) return const [];
-    await (update(plantsTable)..where((t) => t.locationId.equals(locationId)))
-        .write(PlantsTableCompanion(
-      locationId: const Value(null),
-      updatedAt: Value(updatedAt),
-      localRev: Value(rev),
-      deviceId: Value(attachedDatabase.deviceId),
-    ));
+    for (final row in rows) {
+      await updateLocation(row.id, null,
+          updatedAt: updatedAt,
+          rev: await attachedDatabase.syncMetaDao.nextRev());
+    }
     return rows.map((r) => r.id).toList();
   }
 

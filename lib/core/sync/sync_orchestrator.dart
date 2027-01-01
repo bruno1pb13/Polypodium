@@ -441,11 +441,11 @@ class SyncOrchestrator {
         await _cursors.unconfirmEntityTypes(_serverPeerId, ignored);
       }
 
-      await _cursors.setPushCursor(_serverPeerId, _maxRev(prepared));
+      await _cursors.setPushCursor(
+          _serverPeerId, _deliveredRev(prepared, batch));
       total += prepared.length;
 
       if (prepared.length < batch.length) break; // a photo failed partway
-      if (batch.length < _pageSize) break;
     }
 
     return total;
@@ -470,17 +470,29 @@ class SyncOrchestrator {
     }
     if (prepared.isEmpty) return (prepared: prepared, ignored: null);
 
-    final result = await _http.receiveChanges(
-      serverUrl: serverUrl,
-      token: token,
-      deviceId: deviceId,
-      changes: prepared,
-    );
-    return (prepared: prepared, ignored: result.ignoredEntityTypes);
+    Set<String>? ignored;
+    // A batch outgrows the page when many rows share one rev.
+    for (var i = 0; i < prepared.length; i += _pageSize) {
+      final result = await _http.receiveChanges(
+        serverUrl: serverUrl,
+        token: token,
+        deviceId: deviceId,
+        changes: prepared.skip(i).take(_pageSize).toList(),
+      );
+      final dropped = result.ignoredEntityTypes;
+      if (dropped != null) ignored = {...?ignored, ...dropped};
+    }
+    return (prepared: prepared, ignored: ignored);
   }
 
-  static int _maxRev(List<SyncChange> changes) =>
-      changes.map((c) => c.rev).reduce((a, b) => a > b ? a : b);
+  /// The rev everything up to which was delivered, after sending [prepared],
+  /// the head of [batch] (sorted by rev).
+  static int _deliveredRev(List<SyncChange> prepared, List<SyncChange> batch) {
+    final last = prepared.last.rev;
+    if (prepared.length == batch.length) return last;
+    final next = batch[prepared.length].rev;
+    return next > last ? last : last - 1;
+  }
 
   // -- re-push: a server predating `ignoredEntityTypes` dropped the rows of
   //    types it didn't store yet in silence, while the push cursor moved
@@ -544,11 +556,10 @@ class SyncOrchestrator {
       }
 
       await _cursors.setRepushCursor(
-          _serverPeerId, entityType, _maxRev(prepared));
+          _serverPeerId, entityType, _deliveredRev(prepared, batch));
       total += prepared.length;
 
       if (prepared.length < batch.length) return total;
-      if (batch.length < _pageSize) break;
     }
 
     await _cursors.confirmEntityTypes(_serverPeerId, {entityType});

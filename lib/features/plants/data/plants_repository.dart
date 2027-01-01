@@ -112,18 +112,15 @@ class PlantsRepository {
     await _db.transaction(() async {
       // Replicates the `KeyAction.cascade` FK behavior that only fires on a
       // real SQLite DELETE, which a soft-delete never triggers.
-      final entryRev = await _db.syncMetaDao.nextRev();
-      final entries = await _db.entriesDao
-          .softDeleteByPlant(id, deletedAt: now, rev: entryRev);
+      final entries =
+          await _db.entriesDao.softDeleteByPlant(id, deletedAt: now);
       for (final entry in entries) {
         if (entry.photoPath != null) photoPaths.add(entry.photoPath!);
         final extra = await _db.entryPhotosDao
             .softDeleteByEntry(entry.id, deletedAt: now);
         photoPaths.addAll(extra.map((p) => p.photoPath));
       }
-      final reminderRev = await _db.syncMetaDao.nextRev();
-      await _db.remindersDao
-          .softDeleteByPlant(id, deletedAt: now, rev: reminderRev);
+      await _db.remindersDao.softDeleteByPlant(id, deletedAt: now);
       final plantRev = await _db.syncMetaDao.nextRev();
       await _dao.softDelete(id, deletedAt: now, rev: plantRev);
     });

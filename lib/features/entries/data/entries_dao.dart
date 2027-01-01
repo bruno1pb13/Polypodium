@@ -159,21 +159,18 @@ class EntriesDao extends DatabaseAccessor<AppDatabase> with _$EntriesDaoMixin {
 
   /// Soft-deletes every active entry for [plantId] (replicating the
   /// `KeyAction.cascade` FK behavior that only fires on a real SQLite
-  /// DELETE). Returns the deleted rows so the caller can clean up their
-  /// photo files.
+  /// DELETE), each as its own local write. Returns the deleted rows so the
+  /// caller can clean up their photo files.
   Future<List<EntriesTableData>> softDeleteByPlant(String plantId,
-      {required DateTime deletedAt, required int rev}) async {
+      {required DateTime deletedAt}) async {
     final rows = await (select(entriesTable)
           ..where((t) => t.plantId.equals(plantId) & t.deletedAt.isNull()))
         .get();
-    if (rows.isEmpty) return const [];
-    await (update(entriesTable)..where((t) => t.plantId.equals(plantId)))
-        .write(EntriesTableCompanion(
-      deletedAt: Value(deletedAt),
-      updatedAt: Value(deletedAt),
-      localRev: Value(rev),
-      deviceId: Value(attachedDatabase.deviceId),
-    ));
+    for (final row in rows) {
+      await softDelete(row.id,
+          deletedAt: deletedAt,
+          rev: await attachedDatabase.syncMetaDao.nextRev());
+    }
     return rows;
   }
 

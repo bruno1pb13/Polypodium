@@ -54,9 +54,7 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
     }
 
     candidates.sort((a, b) => a.rev.compareTo(b.rev));
-    return candidates.length > limit
-        ? candidates.sublist(0, limit)
-        : candidates;
+    return _cutAtRev(candidates, limit, _entityTypes, deviceId);
   }
 
   @override
@@ -66,9 +64,40 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
     required int limit,
     required String deviceId,
   }) async {
-    final rows = await _changesSinceFor(entityType, since, limit);
-    return [for (final row in rows) _toChange(entityType, row, deviceId)];
+    final rows = await _changesSinceFor(entityType, since, limit + 1);
+    return _cutAtRev(
+        [for (final row in rows) _toChange(entityType, row, deviceId)],
+        limit,
+        [entityType],
+        deviceId);
   }
+
+  /// The first [limit] of [sorted], without splitting rows that share a rev:
+  /// the cursor moves past a rev as a whole, so the ones left out would never
+  /// be sent. Every write takes its own rev now, but older releases stamped
+  /// whole groups with one, and those may still be waiting to be pushed.
+  Future<List<SyncChange>> _cutAtRev(List<SyncChange> sorted, int limit,
+      List<String> entityTypes, String deviceId) async {
+    if (sorted.length <= limit) return sorted;
+    final lastRev = sorted[limit - 1].rev;
+    if (sorted[limit].rev != lastRev) return sorted.sublist(0, limit);
+    final whole = [
+      for (final change in sorted)
+        if (change.rev < lastRev) change,
+    ];
+    // What fits goes now; the group starts the next page.
+    if (whole.isNotEmpty) return whole;
+    return [
+      for (final entityType in entityTypes)
+        for (final row
+            in await _changesSinceFor(entityType, lastRev - 1, _unlimited))
+          if (_toChange(entityType, row, deviceId) case final change
+              when change.rev == lastRev)
+            change,
+    ];
+  }
+
+  static const _unlimited = 0x7fffffff;
 
   @override
   Future<void> applyRemoteChange(SyncChange change) async {
