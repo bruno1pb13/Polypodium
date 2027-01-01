@@ -5857,6 +5857,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
   String get introWeatherLaterNote;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you filled in hasn\'t been saved yet.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardChangesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChangesConfirm;
+
+  /// No description provided for @discardChangesKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeep;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. {reason}'**
+  String saveFailed(String reason);
 }
 
 class _AppLocalizationsDelegate

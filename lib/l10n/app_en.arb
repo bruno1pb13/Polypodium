@@ -1607,5 +1607,11 @@
   "introWeatherBody": "If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.",
   "introWeatherEnable": "Turn on the weather analysis",
   "introWeatherEnabled": "Weather analysis on!",
-  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast."
+  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "What you filled in hasn't been saved yet.",
+  "discardChangesConfirm": "Discard",
+  "discardChangesKeep": "Keep editing",
+  "saveFailed": "Couldn't save. {reason}",
+  "@saveFailed": {"placeholders": {"reason": {"type": "String"}}}
 }

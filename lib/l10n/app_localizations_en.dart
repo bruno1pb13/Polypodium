@@ -3550,4 +3550,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesBody => 'What you filled in hasn\'t been saved yet.';
+
+  @override
+  String get discardChangesConfirm => 'Discard';
+
+  @override
+  String get discardChangesKeep => 'Keep editing';
+
+  @override
+  String saveFailed(String reason) {
+    return 'Couldn\'t save. $reason';
+  }
 }

@@ -3554,4 +3554,21 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesBody => 'O que você preencheu ainda não foi salvo.';
+
+  @override
+  String get discardChangesConfirm => 'Descartar';
+
+  @override
+  String get discardChangesKeep => 'Continuar editando';
+
+  @override
+  String saveFailed(String reason) {
+    return 'Não foi possível salvar. $reason';
+  }
 }

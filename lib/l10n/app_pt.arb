@@ -992,5 +992,10 @@
   "introWeatherBody": "Se quiser, o app analisa a previsão do tempo: adia a rega quando chove e adianta em dias quentes. Fica desligado até você ativar.",
   "introWeatherEnable": "Ativar a análise do clima",
   "introWeatherEnabled": "Análise do clima ativada!",
-  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo."
+  "introWeatherLaterNote": "Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.",
+  "discardChangesTitle": "Descartar alterações?",
+  "discardChangesBody": "O que você preencheu ainda não foi salvo.",
+  "discardChangesConfirm": "Descartar",
+  "discardChangesKeep": "Continuar editando",
+  "saveFailed": "Não foi possível salvar. {reason}"
 }
