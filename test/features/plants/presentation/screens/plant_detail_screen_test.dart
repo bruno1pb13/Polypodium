@@ -650,6 +650,9 @@ void main() {
           isSelected: true,
           hasSelectedState: true,
           hasTapAction: true,
+          // Reachable from the keyboard.
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       semantics.dispose();

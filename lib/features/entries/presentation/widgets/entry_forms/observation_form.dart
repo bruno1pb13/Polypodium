@@ -57,15 +57,15 @@ class ObservationForm extends StatelessWidget {
               selected: selected,
               label: '${context.l10n.healthSummary(score)} — '
                   '${scoreLabels[score]}',
-              child: GestureDetector(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
                 onTap: () => onHealthScoreChanged(selected ? 0 : score),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
+                child: Ink(
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
                     color: selected
-                        ? scoreColors[score].withValues(alpha: 0.8)
+                        ? scoreColors[score]
                         : context.glass.tint(0.08),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
@@ -80,8 +80,9 @@ class ObservationForm extends StatelessWidget {
                       child: Text(
                         '$score',
                         style: TextStyle(
+                          // The score colors are all light ones.
                           color: selected
-                              ? Colors.white
+                              ? Colors.black87
                               : context.glass.fgMuted,
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
@@ -100,7 +101,7 @@ class ObservationForm extends StatelessWidget {
             child: Text(
               scoreLabels[healthScore],
               style: TextStyle(
-                color: scoreColors[healthScore],
+                color: context.glass.fg,
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),

@@ -16,6 +16,7 @@ import '../../../../core/widgets/glass_form_theme.dart';
 import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../entries/presentation/widgets/entry_forms/entry_choice_chip.dart';
 import '../../domain/defensivo_model.dart';
 import '../providers/defensivos_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
@@ -260,33 +261,10 @@ class _AddEditDefensivoScreenState
                       runSpacing: 8,
                       children: DefensivoCategory.values.map((c) {
                         final selected = _category == c;
-                        return ChoiceChip(
+                        return EntryChoiceChip(
                           label: Text(c.label(context.l10n)),
                           selected: selected,
-                          onSelected: (_) => setState(
-                              () => _category = selected ? null : c),
-                          backgroundColor:
-                              context.glass.scrim(0.2),
-                          selectedColor:
-                              Theme.of(context).colorScheme.primary,
-                          showCheckmark: false,
-                          labelStyle: TextStyle(
-                            color: selected
-                                ? Colors.white
-                                : context.glass.fgMuted,
-                            fontSize: 13,
-                            fontWeight: selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                            side: BorderSide(
-                              color: selected
-                                  ? context.glass.tint(0.3)
-                                  : context.glass.tint(0.12),
-                            ),
-                          ),
+                          onSelected: () => setState(() => _category = selected ? null : c),
                         );
                       }).toList(),
                     ),
