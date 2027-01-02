@@ -61,7 +61,7 @@ class AppDrawer extends StatelessWidget {
                     child: Row(
                       children: [
                         Image.asset(
-                          'assets/images/logo.png',
+                          'assets/images/logo_small.png',
                           cacheWidth: (52 * MediaQuery.devicePixelRatioOf(context)).round(),
                           width: 52,
                           height: 52,

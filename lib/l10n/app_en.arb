@@ -421,12 +421,6 @@
   },
   "wateredNow": "Watered now",
   "irrigationRecorded": "Watering recorded!",
-  "irrigationRecordError": "Error recording watering: {error}",
-  "@irrigationRecordError": {
-    "placeholders": {
-      "error": {"type": "String"}
-    }
-  },
   "entriesTitle": "Entries",
   "entryTypesTitle": "Entry types",
   "filterTypes": "Filter types",
@@ -1479,7 +1473,6 @@
   "wateringRulesTitle": "Weather-adjusted watering",
   "wateringRulesEnable": "Adjust watering to the weather",
   "wateringRulesEnableSubtitle": "Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.",
-  "wateringRulesNeedsWeather": "Only works with weather forecasts on.",
   "wateringRuleMinRain": "Minimum rain",
   "wateringRuleMinRainHint": "Daily rain below this is ignored",
   "wateringRuleRainEfficiency": "Rain that counts",

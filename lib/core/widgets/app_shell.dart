@@ -169,7 +169,7 @@ class _SideNav extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Image.asset('assets/images/logo.png',
+                Image.asset('assets/images/logo_small.png',
                     cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
                     width: 40, height: 40, excludeFromSemantics: true),
                 const SizedBox(width: 12),

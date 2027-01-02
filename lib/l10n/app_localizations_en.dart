@@ -863,11 +863,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get irrigationRecorded => 'Watering recorded!';
 
   @override
-  String irrigationRecordError(String error) {
-    return 'Error recording watering: $error';
-  }
-
-  @override
   String get entriesTitle => 'Entries';
 
   @override
@@ -3237,10 +3232,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wateringRulesEnableSubtitle =>
       'Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.';
-
-  @override
-  String get wateringRulesNeedsWeather =>
-      'Only works with weather forecasts on.';
 
   @override
   String get wateringRuleMinRain => 'Minimum rain';

@@ -1502,12 +1502,6 @@ abstract class AppLocalizations {
   /// **'Watering recorded!'**
   String get irrigationRecorded;
 
-  /// No description provided for @irrigationRecordError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error recording watering: {error}'**
-  String irrigationRecordError(String error);
-
   /// No description provided for @entriesTitle.
   ///
   /// In en, this message translates to:
@@ -5335,12 +5329,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.'**
   String get wateringRulesEnableSubtitle;
-
-  /// No description provided for @wateringRulesNeedsWeather.
-  ///
-  /// In en, this message translates to:
-  /// **'Only works with weather forecasts on.'**
-  String get wateringRulesNeedsWeather;
 
   /// No description provided for @wateringRuleMinRain.
   ///
