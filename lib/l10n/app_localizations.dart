@@ -6667,6 +6667,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Pick the plants} =1{Continue with 1 plant} other{Continue with {count} plants}}'**
   String dashboardContinueWith(int count);
+
+  /// No description provided for @errorAccountUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server can\'t do that from the app yet. Update the server and try again.'**
+  String get errorAccountUnsupported;
+
+  /// No description provided for @errorWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is wrong.'**
+  String get errorWrongPassword;
+
+  /// No description provided for @errorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get errorTooManyAttempts;
+
+  /// No description provided for @passwordTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Password too long: the limit is 72 characters, and accented letters and emoji count for more.'**
+  String get passwordTooLong;
+
+  /// No description provided for @myGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'My garden'**
+  String get myGarden;
+
+  /// No description provided for @gardenOpenThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this garden'**
+  String get gardenOpenThis;
+
+  /// No description provided for @gardenOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the garden open now'**
+  String get gardenOpenNow;
+
+  /// No description provided for @gardenDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get gardenDetails;
+
+  /// No description provided for @gardenLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get gardenLastSync;
+
+  /// No description provided for @gardenNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced on this device yet'**
+  String get gardenNeverSynced;
+
+  /// No description provided for @gardenStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get gardenStatus;
+
+  /// No description provided for @gardenStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the server'**
+  String get gardenStatusConnected;
+
+  /// No description provided for @gardenStatusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected: nothing syncs until you sign in again'**
+  String get gardenStatusDisconnected;
+
+  /// No description provided for @gardenServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get gardenServerAddress;
+
+  /// No description provided for @gardenSpaceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Space on this device'**
+  String get gardenSpaceUsed;
+
+  /// No description provided for @gardenSectionGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden'**
+  String get gardenSectionGarden;
+
+  /// No description provided for @gardenSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get gardenSectionAccount;
+
+  /// No description provided for @gardenSectionServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get gardenSectionServer;
+
+  /// No description provided for @gardenRenameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The name changes only on this device'**
+  String get gardenRenameSubtitle;
+
+  /// No description provided for @gardenMembersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees and cares for this garden'**
+  String get gardenMembersSubtitle;
+
+  /// No description provided for @gardenMcpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect AI assistants to this garden'**
+  String get gardenMcpSubtitle;
+
+  /// No description provided for @gardenOpenOtherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s gardens on the same server'**
+  String get gardenOpenOtherSubtitle;
+
+  /// No description provided for @gardenNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates an empty garden to share'**
+  String get gardenNewSubtitle;
+
+  /// No description provided for @gardenAdminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts, permissions, weather and AI access'**
+  String get gardenAdminSubtitle;
+
+  /// No description provided for @gardenDisconnectSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs out on this device only; the data stays here'**
+  String get gardenDisconnectSubtitle;
+
+  /// No description provided for @gardenRemoveFromDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this device'**
+  String get gardenRemoveFromDevice;
+
+  /// No description provided for @gardenRemoveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes plants, entries and photos from here; the server doesn\'t change'**
+  String get gardenRemoveSubtitle;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices will have to sign in again'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get confirmNewPasswordLabel;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new one on your other devices.'**
+  String get passwordChanged;
+
+  /// No description provided for @logoutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get logoutEverywhere;
+
+  /// No description provided for @logoutEverywhereSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends every session of your account'**
+  String get logoutEverywhereSubtitle;
+
+  /// No description provided for @logoutEverywhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere?'**
+  String get logoutEverywhereTitle;
+
+  /// No description provided for @logoutEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every device using the account {email} stops syncing, this one included, until you sign in again with the password. Nothing is deleted. AI (MCP) access keeps working and is revoked separately.'**
+  String logoutEverywhereBody(String email);
+
+  /// No description provided for @logoutEverywhereDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every session has ended.'**
+  String get logoutEverywhereDone;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New password for {email}'**
+  String resetPasswordTitle(String email);
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s sessions end on every device. Give the person the new password; they can change it later.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password of {email} reset.'**
+  String resetPasswordDone(String email);
 }
 
 class _AppLocalizationsDelegate

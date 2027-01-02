@@ -4107,4 +4107,146 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorAccountUnsupported =>
+      'Este servidor ainda não permite isso pelo app. Atualize o servidor e tente de novo.';
+
+  @override
+  String get errorWrongPassword => 'A senha atual não confere.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Muitas tentativas. Espere alguns minutos e tente de novo.';
+
+  @override
+  String get passwordTooLong =>
+      'Senha longa demais: o limite são 72 caracteres, e letras com acento e emojis contam mais.';
+
+  @override
+  String get myGarden => 'Meu jardim';
+
+  @override
+  String get gardenOpenThis => 'Abrir este jardim';
+
+  @override
+  String get gardenOpenNow => 'É o jardim aberto agora';
+
+  @override
+  String get gardenDetails => 'Ver detalhes';
+
+  @override
+  String get gardenLastSync => 'Última sincronização';
+
+  @override
+  String get gardenNeverSynced => 'Ainda não sincronizado neste aparelho';
+
+  @override
+  String get gardenStatus => 'Situação';
+
+  @override
+  String get gardenStatusConnected => 'Conectado ao servidor';
+
+  @override
+  String get gardenStatusDisconnected =>
+      'Desconectado: nada é sincronizado até você entrar de novo';
+
+  @override
+  String get gardenServerAddress => 'Servidor';
+
+  @override
+  String get gardenSpaceUsed => 'Espaço neste aparelho';
+
+  @override
+  String get gardenSectionGarden => 'Jardim';
+
+  @override
+  String get gardenSectionAccount => 'Conta';
+
+  @override
+  String get gardenSectionServer => 'Servidor';
+
+  @override
+  String get gardenRenameSubtitle => 'O nome muda só neste aparelho';
+
+  @override
+  String get gardenMembersSubtitle => 'Quem vê e cuida deste jardim';
+
+  @override
+  String get gardenMcpSubtitle => 'Conecte assistentes de IA a este jardim';
+
+  @override
+  String get gardenOpenOtherSubtitle => 'Jardins desta conta no mesmo servidor';
+
+  @override
+  String get gardenNewSubtitle => 'Cria um jardim vazio para compartilhar';
+
+  @override
+  String get gardenAdminSubtitle => 'Contas, permissões, clima e acesso por IA';
+
+  @override
+  String get gardenDisconnectSubtitle =>
+      'Sai da conta só neste aparelho; os dados ficam aqui';
+
+  @override
+  String get gardenRemoveFromDevice => 'Remover deste aparelho';
+
+  @override
+  String get gardenRemoveSubtitle =>
+      'Apaga daqui plantas, registros e fotos; o servidor não muda';
+
+  @override
+  String get changePassword => 'Trocar senha';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Os outros aparelhos vão precisar entrar de novo';
+
+  @override
+  String get currentPasswordLabel => 'Senha atual';
+
+  @override
+  String get newPasswordLabel => 'Nova senha';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repita a nova senha';
+
+  @override
+  String get passwordChanged =>
+      'Senha trocada. Entre com a nova nos outros aparelhos.';
+
+  @override
+  String get logoutEverywhere => 'Sair de todos os aparelhos';
+
+  @override
+  String get logoutEverywhereSubtitle =>
+      'Encerra todas as sessões da sua conta';
+
+  @override
+  String get logoutEverywhereTitle => 'Sair de todos os aparelhos?';
+
+  @override
+  String logoutEverywhereBody(String email) {
+    return 'Todos os aparelhos com a conta $email deixam de sincronizar, inclusive este, até você entrar de novo com a senha. Nada é apagado. Os acessos por IA (MCP) continuam valendo e são revogados à parte.';
+  }
+
+  @override
+  String get logoutEverywhereDone => 'Todas as sessões foram encerradas.';
+
+  @override
+  String get resetPassword => 'Redefinir senha';
+
+  @override
+  String resetPasswordTitle(String email) {
+    return 'Nova senha para $email';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'As sessões dessa conta são encerradas em todos os aparelhos. Informe a nova senha à pessoa, que pode trocá-la depois.';
+
+  @override
+  String resetPasswordDone(String email) {
+    return 'Senha de $email redefinida.';
+  }
 }

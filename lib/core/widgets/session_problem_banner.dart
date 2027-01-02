@@ -19,11 +19,7 @@ class SessionProblemBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final problem = ref.watch(sessionProblemNotifierProvider);
-    final activeId = ref.watch(activeWorkspaceIdNotifierProvider);
-    // Not activeWorkspaceProvider, which doesn't follow a rename.
-    ref.watch(workspacesNotifierProvider);
-    final workspace =
-        ref.read(workspacesNotifierProvider.notifier).getById(activeId);
+    final workspace = ref.watch(activeWorkspaceProvider);
     final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;
 

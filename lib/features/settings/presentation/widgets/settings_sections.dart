@@ -13,6 +13,7 @@ import '../../../../core/updates/update_controller.dart';
 import '../../../data_transfer/presentation/widgets/data_transfer_section.dart';
 import '../../../workspaces/domain/workspace_model.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
+import '../../../workspaces/presentation/screens/workspace_detail_screen.dart';
 import '../../../workspaces/presentation/screens/workspaces_screen.dart';
 import '../providers/settings_providers.dart';
 
@@ -229,7 +230,12 @@ class SyncSettings extends ConsumerWidget {
                   onPressed: () => _showError(context,
                       localizedErrorMessage(syncState.error!, context.l10n)),
                 )
-              : null,
+              : IconButton(
+                  icon: const Icon(Icons.chevron_right),
+                  tooltip: context.l10n.gardenDetails,
+                  onPressed: () => _openDetails(context, workspace.id),
+                ),
+          onTap: () => _openDetails(context, workspace.id),
         ),
         if (workspace.isLoggedIn)
           Padding(
@@ -284,6 +290,10 @@ class SyncSettings extends ConsumerWidget {
       ],
     );
   }
+
+  void _openDetails(BuildContext context, String workspaceId) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => WorkspaceDetailScreen(workspaceId: workspaceId)));
 
   void _showError(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(

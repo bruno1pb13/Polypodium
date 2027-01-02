@@ -101,7 +101,7 @@ void main() {
     ]) {
       final ws = await login(mock, (_) async => fail('must not ask'));
       expect(ws.gardenId, isNull);
-      expect(ws.name, 'https://plantas.example');
+      expect(ws.name, 'plantas.example');
     }
   });
 

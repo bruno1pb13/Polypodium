@@ -155,6 +155,14 @@ class ServerUsersNotifier extends _$ServerUsersNotifier {
     ref.invalidateSelf();
   }
 
+  Future<void> resetPassword(String userId, String password) =>
+      ref.read(adminClientProvider).resetPassword(
+            serverUrl: workspace.serverUrl!,
+            token: workspace.token!,
+            userId: userId,
+            password: password,
+          );
+
   Future<void> setDisabled(String userId, bool disabled) async {
     await ref.read(adminClientProvider).setDisabled(
           serverUrl: workspace.serverUrl!,

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/widgets/app_shell.dart';
-import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/workspace_model.dart';
 import '../providers/workspace_providers.dart';
 import '../screens/workspaces_screen.dart';
+import '../workspace_actions.dart';
 import '../../../../core/theme/glass_colors.dart';
 
 const String _manageAction = '__manage__';
@@ -94,14 +93,7 @@ class WorkspaceSelector extends ConsumerWidget {
       return;
     }
 
-    if (ref.read(activeWorkspaceIdNotifierProvider) == value) return;
-    if (!await UnsavedChangesGuard.confirmLeaveAll(context)) return;
-    await ref.read(activeWorkspaceIdNotifierProvider.notifier).setActive(value);
-    if (!context.mounted) return;
-    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AppShell()),
-      (route) => false,
-    );
+    await activateWorkspace(context, ref, value);
   }
 }
 

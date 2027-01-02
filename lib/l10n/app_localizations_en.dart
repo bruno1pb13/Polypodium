@@ -4097,4 +4097,147 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errorAccountUnsupported =>
+      'This server can\'t do that from the app yet. Update the server and try again.';
+
+  @override
+  String get errorWrongPassword => 'The current password is wrong.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get passwordTooLong =>
+      'Password too long: the limit is 72 characters, and accented letters and emoji count for more.';
+
+  @override
+  String get myGarden => 'My garden';
+
+  @override
+  String get gardenOpenThis => 'Open this garden';
+
+  @override
+  String get gardenOpenNow => 'This is the garden open now';
+
+  @override
+  String get gardenDetails => 'See details';
+
+  @override
+  String get gardenLastSync => 'Last sync';
+
+  @override
+  String get gardenNeverSynced => 'Not synced on this device yet';
+
+  @override
+  String get gardenStatus => 'Status';
+
+  @override
+  String get gardenStatusConnected => 'Connected to the server';
+
+  @override
+  String get gardenStatusDisconnected =>
+      'Disconnected: nothing syncs until you sign in again';
+
+  @override
+  String get gardenServerAddress => 'Server';
+
+  @override
+  String get gardenSpaceUsed => 'Space on this device';
+
+  @override
+  String get gardenSectionGarden => 'Garden';
+
+  @override
+  String get gardenSectionAccount => 'Account';
+
+  @override
+  String get gardenSectionServer => 'Server';
+
+  @override
+  String get gardenRenameSubtitle => 'The name changes only on this device';
+
+  @override
+  String get gardenMembersSubtitle => 'Who sees and cares for this garden';
+
+  @override
+  String get gardenMcpSubtitle => 'Connect AI assistants to this garden';
+
+  @override
+  String get gardenOpenOtherSubtitle =>
+      'This account\'s gardens on the same server';
+
+  @override
+  String get gardenNewSubtitle => 'Creates an empty garden to share';
+
+  @override
+  String get gardenAdminSubtitle =>
+      'Accounts, permissions, weather and AI access';
+
+  @override
+  String get gardenDisconnectSubtitle =>
+      'Signs out on this device only; the data stays here';
+
+  @override
+  String get gardenRemoveFromDevice => 'Remove from this device';
+
+  @override
+  String get gardenRemoveSubtitle =>
+      'Deletes plants, entries and photos from here; the server doesn\'t change';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Your other devices will have to sign in again';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repeat the new password';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Sign in with the new one on your other devices.';
+
+  @override
+  String get logoutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get logoutEverywhereSubtitle => 'Ends every session of your account';
+
+  @override
+  String get logoutEverywhereTitle => 'Sign out everywhere?';
+
+  @override
+  String logoutEverywhereBody(String email) {
+    return 'Every device using the account $email stops syncing, this one included, until you sign in again with the password. Nothing is deleted. AI (MCP) access keeps working and is revoked separately.';
+  }
+
+  @override
+  String get logoutEverywhereDone => 'Every session has ended.';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String resetPasswordTitle(String email) {
+    return 'New password for $email';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'This account\'s sessions end on every device. Give the person the new password; they can change it later.';
+
+  @override
+  String resetPasswordDone(String email) {
+    return 'Password of $email reset.';
+  }
 }

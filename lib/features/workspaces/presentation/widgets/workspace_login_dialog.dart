@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/links/external_links.dart';
 import '../../../../core/sync/sync_exceptions.dart';
 import '../../domain/server_address.dart';
+import 'account_password_dialogs.dart';
 
 /// "Server URL, then credentials" dialog shared by the flows that need to
 /// talk to a Polypodium server: adding a new remote workspace, reconnecting
@@ -529,8 +530,7 @@ class _WorkspaceLoginDialogState extends State<WorkspaceLoginDialog> {
         obscureText: _obscurePassword,
         validator: (v) {
           if (v == null || v.isEmpty) return context.l10n.requiredShort;
-          if (v.length < 8) return context.l10n.passwordMinChars;
-          return null;
+          return passwordProblemText(v, context.l10n);
         },
       ),
       const SizedBox(height: 16),
