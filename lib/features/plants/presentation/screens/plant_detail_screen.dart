@@ -149,7 +149,7 @@ class PlantDetailScreen extends ConsumerWidget {
           ),
           if (activeView == PlantDetailView.diary) ...[
             SliverToBoxAdapter(
-              child: PlantEntriesHeader(plantId: plantId),
+              child: PlantEntriesHeader(plantId: plantId, plant: plant),
             ),
             // Timeline Entries
             PlantDiarySliver(plantId: plantId),

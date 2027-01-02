@@ -1751,5 +1751,16 @@
   "backupReminderTitle": "Back up your plants",
   "backupReminderBody": "Your data is only on this device. Keep a backup file somewhere else so nothing is lost if it breaks or goes missing.",
   "backupReminderAction": "Back up",
-  "backupReminderLater": "Remind me later"
+  "backupReminderLater": "Remind me later",
+  "diaryExport": "Export diary",
+  "diaryExportPdf": "Diary as PDF",
+  "diaryExportCsv": "Spreadsheet (CSV)",
+  "diarySavedTo": "Diary saved to {path}",
+  "@diarySavedTo": {"placeholders": {"path": {"type": "String"}}},
+  "diaryFilePrefix": "diary",
+  "diaryColumnDate": "Date",
+  "diaryColumnType": "Type",
+  "diaryColumnDetails": "Details",
+  "diaryColumnNote": "Note",
+  "diaryColumnPhotos": "Photos"
 }

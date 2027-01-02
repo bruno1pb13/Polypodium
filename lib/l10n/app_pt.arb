@@ -1105,5 +1105,15 @@
   "backupReminderTitle": "Faça um backup das suas plantas",
   "backupReminderBody": "Seus dados estão só neste aparelho. Guarde um arquivo de backup em outro lugar para não perder nada se ele quebrar ou sumir.",
   "backupReminderAction": "Fazer backup",
-  "backupReminderLater": "Lembrar depois"
+  "backupReminderLater": "Lembrar depois",
+  "diaryExport": "Exportar diário",
+  "diaryExportPdf": "Diário em PDF",
+  "diaryExportCsv": "Planilha (CSV)",
+  "diarySavedTo": "Diário salvo em {path}",
+  "diaryFilePrefix": "diario",
+  "diaryColumnDate": "Data",
+  "diaryColumnType": "Tipo",
+  "diaryColumnDetails": "Detalhes",
+  "diaryColumnNote": "Nota",
+  "diaryColumnPhotos": "Fotos"
 }

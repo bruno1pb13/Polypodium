@@ -4156,4 +4156,36 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupReminderLater => 'Lembrar depois';
+
+  @override
+  String get diaryExport => 'Exportar diário';
+
+  @override
+  String get diaryExportPdf => 'Diário em PDF';
+
+  @override
+  String get diaryExportCsv => 'Planilha (CSV)';
+
+  @override
+  String diarySavedTo(String path) {
+    return 'Diário salvo em $path';
+  }
+
+  @override
+  String get diaryFilePrefix => 'diario';
+
+  @override
+  String get diaryColumnDate => 'Data';
+
+  @override
+  String get diaryColumnType => 'Tipo';
+
+  @override
+  String get diaryColumnDetails => 'Detalhes';
+
+  @override
+  String get diaryColumnNote => 'Nota';
+
+  @override
+  String get diaryColumnPhotos => 'Fotos';
 }

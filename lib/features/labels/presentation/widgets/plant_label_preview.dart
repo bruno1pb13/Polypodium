@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr/qr.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../data/label_pdf_builder.dart';
+import '../../../../core/utils/pdf_text.dart';
 import '../../domain/plant_label.dart';
 
 /// One label as it prints: laid out in PDF points (like [buildLabelsPdf])

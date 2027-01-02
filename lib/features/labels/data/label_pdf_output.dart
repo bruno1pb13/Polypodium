@@ -1,13 +1,10 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../../../core/storage/file_output.dart';
 
 /// Where a labels PDF goes: the system print dialog, or out as a file.
 abstract interface class LabelPdfOutput {
@@ -25,8 +22,10 @@ abstract interface class LabelPdfOutput {
 class PlatformLabelPdfOutput implements LabelPdfOutput {
   const PlatformLabelPdfOutput();
 
+  static const _files = PlatformFileOutput();
+
   @override
-  bool get savesToFile => !(Platform.isAndroid || Platform.isIOS);
+  bool get savesToFile => _files.savesToFile;
 
   @override
   Future<void> printPdf(Uint8List bytes, {required String name}) =>
@@ -34,27 +33,9 @@ class PlatformLabelPdfOutput implements LabelPdfOutput {
 
   @override
   Future<String?> export(Uint8List bytes,
-      {required String fileName, Rect? origin}) async {
-    if (!savesToFile) {
-      final dir = await getTemporaryDirectory();
-      final file = File(p.join(dir.path, fileName));
-      await file.writeAsBytes(bytes);
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/pdf')],
-        sharePositionOrigin: origin,
-      ));
-      return null;
-    }
-    final location = await getSaveLocation(
-      suggestedName: fileName,
-      acceptedTypeGroups: const [
-        XTypeGroup(label: 'PDF', extensions: ['pdf']),
-      ],
-    );
-    if (location == null) return null;
-    await File(location.path).writeAsBytes(bytes);
-    return location.path;
-  }
+          {required String fileName, Rect? origin}) =>
+      _files.export(bytes,
+          fileName: fileName, type: OutputFileType.pdf, origin: origin);
 }
 
 final labelPdfOutputProvider =

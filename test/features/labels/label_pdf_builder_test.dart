@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:polypodium/core/utils/pdf_text.dart';
 import 'package:polypodium/features/labels/data/label_pdf_builder.dart';
 import 'package:polypodium/features/labels/domain/plant_label.dart';
 

@@ -7,14 +7,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/enums.dart';
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/storage/file_output.dart';
 import '../../../../../core/widgets/emoji_text.dart';
+import '../../../../entries/presentation/diary_export_action.dart';
+import '../../../domain/plant_model.dart';
 import '../../../../entries/presentation/providers/entry_filters_provider.dart';
 import '../../../../../core/theme/glass_colors.dart';
 
 /// Title of the diary with its entry type filter and sort menu.
 class PlantEntriesHeader extends ConsumerWidget {
   final String plantId;
-  const PlantEntriesHeader({super.key, required this.plantId});
+
+  /// Whose diary can be exported from here; no export without it.
+  final PlantModel? plant;
+
+  const PlantEntriesHeader({super.key, required this.plantId, this.plant});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +29,7 @@ class PlantEntriesHeader extends ConsumerWidget {
     final activeSort = ref.watch(entrySortNotifierProvider(plantId));
     final allSelected = activeFilters.length == EntryType.values.length;
     final colorScheme = Theme.of(context).colorScheme;
+    final plant = this.plant;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 4, 4),
@@ -112,6 +120,22 @@ class PlantEntriesHeader extends ConsumerWidget {
                     ))
                 .toList(),
           ),
+          if (plant != null)
+            PopupMenuButton<OutputFileType>(
+              icon: Icon(Icons.ios_share, color: context.glass.fgMuted),
+              tooltip: context.l10n.diaryExport,
+              onSelected: (type) => exportDiary(context, ref, plant, type),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: OutputFileType.pdf,
+                  child: Text(context.l10n.diaryExportPdf),
+                ),
+                PopupMenuItem(
+                  value: OutputFileType.csv,
+                  child: Text(context.l10n.diaryExportCsv),
+                ),
+              ],
+            ),
         ],
       ),
     );

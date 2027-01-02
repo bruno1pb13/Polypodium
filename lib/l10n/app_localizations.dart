@@ -6733,6 +6733,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remind me later'**
   String get backupReminderLater;
+
+  /// No description provided for @diaryExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diary'**
+  String get diaryExport;
+
+  /// No description provided for @diaryExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary as PDF'**
+  String get diaryExportPdf;
+
+  /// No description provided for @diaryExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet (CSV)'**
+  String get diaryExportCsv;
+
+  /// No description provided for @diarySavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary saved to {path}'**
+  String diarySavedTo(String path);
+
+  /// No description provided for @diaryFilePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'diary'**
+  String get diaryFilePrefix;
+
+  /// No description provided for @diaryColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get diaryColumnDate;
+
+  /// No description provided for @diaryColumnType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get diaryColumnType;
+
+  /// No description provided for @diaryColumnDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get diaryColumnDetails;
+
+  /// No description provided for @diaryColumnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get diaryColumnNote;
+
+  /// No description provided for @diaryColumnPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diaryColumnPhotos;
 }
 
 class _AppLocalizationsDelegate
