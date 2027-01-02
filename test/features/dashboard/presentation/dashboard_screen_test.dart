@@ -120,6 +120,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWith((ref) => prefs),
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),

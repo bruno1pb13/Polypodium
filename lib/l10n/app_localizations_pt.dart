@@ -4128,4 +4128,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get labelPotNotFound => 'Vaso não encontrado neste espaço';
+
+  @override
+  String backupLastDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Último backup há $days dias',
+      one: 'Último backup há $days dia',
+      zero: 'Último backup: hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupNever => 'Nenhum backup feito neste aparelho';
+
+  @override
+  String get backupReminderTitle => 'Faça um backup das suas plantas';
+
+  @override
+  String get backupReminderBody =>
+      'Seus dados estão só neste aparelho. Guarde um arquivo de backup em outro lugar para não perder nada se ele quebrar ou sumir.';
+
+  @override
+  String get backupReminderAction => 'Fazer backup';
+
+  @override
+  String get backupReminderLater => 'Lembrar depois';
 }

@@ -1744,5 +1744,12 @@
   "plantFilterNoSchedule": "No watering reminder",
   "floraBrasilMenu": "Species database (Flora do Brasil)",
   "moreOptions": "More options",
-  "labelPotNotFound": "Pot not found in this space"
+  "labelPotNotFound": "Pot not found in this space",
+  "backupLastDaysAgo": "{days, plural, =0{Last backup: today} one{Last backup {days} day ago} other{Last backup {days} days ago}}",
+  "@backupLastDaysAgo": {"placeholders": {"days": {"type": "int"}}},
+  "backupNever": "No backup made on this device",
+  "backupReminderTitle": "Back up your plants",
+  "backupReminderBody": "Your data is only on this device. Keep a backup file somewhere else so nothing is lost if it breaks or goes missing.",
+  "backupReminderAction": "Back up",
+  "backupReminderLater": "Remind me later"
 }

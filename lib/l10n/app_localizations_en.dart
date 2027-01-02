@@ -4118,4 +4118,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelPotNotFound => 'Pot not found in this space';
+
+  @override
+  String backupLastDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Last backup $days days ago',
+      one: 'Last backup $days day ago',
+      zero: 'Last backup: today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupNever => 'No backup made on this device';
+
+  @override
+  String get backupReminderTitle => 'Back up your plants';
+
+  @override
+  String get backupReminderBody =>
+      'Your data is only on this device. Keep a backup file somewhere else so nothing is lost if it breaks or goes missing.';
+
+  @override
+  String get backupReminderAction => 'Back up';
+
+  @override
+  String get backupReminderLater => 'Remind me later';
 }

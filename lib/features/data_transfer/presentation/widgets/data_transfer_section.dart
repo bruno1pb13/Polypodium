@@ -4,15 +4,15 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../data/data_export_service.dart';
+import '../../../../core/utils/date_utils.dart';
 import '../../data/data_import_service.dart';
 import '../../domain/data_transfer_permission.dart';
+import '../../../workspaces/domain/workspace_model.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
+import '../backup_export.dart';
 import '../providers/data_transfer_providers.dart';
 
 /// The "Dados" block of the settings screen: export the active workspace to
@@ -56,16 +56,26 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
       return normal;
     }
 
+    final lastBackup = ref.watch(lastBackupAtProvider);
+    final local =
+        ref.watch(activeWorkspaceProvider).type == WorkspaceType.local;
+    // The server keeps a copy of the other workspaces.
+    final lastBackupText = lastBackup != null
+        ? context.l10n.backupLastDaysAgo(calendarDaysBetween(lastBackup))
+        : (local ? context.l10n.backupNever : null);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
           leading: const Icon(Icons.upload_file_outlined),
           title: Text(context.l10n.exportData),
-          subtitle:
-              Text(subtitleFor(canExport, context.l10n.exportDataSubtitle)),
+          subtitle: Text([
+            subtitleFor(canExport, context.l10n.exportDataSubtitle),
+            if (lastBackupText != null) lastBackupText,
+          ].join('\n')),
           enabled: canExport && !_busy,
-          onTap: () => _run(_export),
+          onTap: () => _run(() => exportBackup(context, ref)),
         ),
         ListTile(
           leading: const Icon(Icons.file_download_outlined),
@@ -85,67 +95,6 @@ class _DataTransferSectionState extends ConsumerState<DataTransferSection> {
       await action();
     } finally {
       if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _export() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final workspaceId = ref.read(activeWorkspaceIdNotifierProvider);
-    final lastBackup = ref.read(lastBackupAtProvider.notifier);
-    final exporter = ref.read(dataExportServiceProvider);
-    try {
-      final fileName = DataExportService.suggestedFileName();
-      final startedAt = DateTime.now();
-
-      if (Platform.isAndroid || Platform.isIOS) {
-        // Whatever app receives the file may still be reading it when the
-        // share sheet closes, so it is the next export that clears it.
-        final dir = Directory(
-            p.join((await getTemporaryDirectory()).path, 'backup_export'));
-        if (dir.existsSync()) await dir.delete(recursive: true);
-        await dir.create(recursive: true);
-        final file = File(p.join(dir.path, fileName));
-        await exporter.writeArchive(file.path);
-        final result = await SharePlus.instance.share(
-          ShareParams(
-            files: [XFile(file.path, mimeType: 'application/zip')],
-            sharePositionOrigin: box != null
-                ? (box.localToGlobal(Offset.zero) & box.size)
-                : null,
-          ),
-        );
-        if (result.status != ShareResultStatus.dismissed) {
-          await lastBackup.record(workspaceId, startedAt);
-        }
-      } else {
-        final location = await getSaveLocation(
-          suggestedName: fileName,
-          acceptedTypeGroups: const [
-            XTypeGroup(label: 'Backup Polypodium', extensions: ['zip']),
-          ],
-        );
-        if (location == null) return;
-        // Written aside first: a failure halfway must not ruin an older
-        // backup chosen to be replaced.
-        final dir = await Directory.systemTemp.createTemp('polypodium-export');
-        try {
-          final file = File(p.join(dir.path, fileName));
-          await exporter.writeArchive(file.path);
-          await file.copy(location.path);
-        } finally {
-          await dir.delete(recursive: true);
-        }
-        await lastBackup.record(workspaceId, startedAt);
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.dataExportedTo(location.path))),
-        );
-      }
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.exportError('$e'))),
-      );
     }
   }
 

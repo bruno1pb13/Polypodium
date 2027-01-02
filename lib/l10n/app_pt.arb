@@ -1099,5 +1099,11 @@
   "plantFilterNoSchedule": "Sem lembrete de rega",
   "floraBrasilMenu": "Base de espécies (Flora do Brasil)",
   "moreOptions": "Mais opções",
-  "labelPotNotFound": "Vaso não encontrado neste espaço"
+  "labelPotNotFound": "Vaso não encontrado neste espaço",
+  "backupLastDaysAgo": "{days, plural, =0{Último backup: hoje} one{Último backup há {days} dia} other{Último backup há {days} dias}}",
+  "backupNever": "Nenhum backup feito neste aparelho",
+  "backupReminderTitle": "Faça um backup das suas plantas",
+  "backupReminderBody": "Seus dados estão só neste aparelho. Guarde um arquivo de backup em outro lugar para não perder nada se ele quebrar ou sumir.",
+  "backupReminderAction": "Fazer backup",
+  "backupReminderLater": "Lembrar depois"
 }

@@ -9,6 +9,7 @@ import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../data_transfer/presentation/widgets/backup_reminder_card.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../../pots/presentation/providers/pots_providers.dart';
@@ -245,6 +246,7 @@ class _DashboardBody extends StatelessWidget {
           ],
         ],
         gap,
+        const BackupReminderCard(),
         const DashboardOtherPlatformCard(),
       ];
 

@@ -6697,6 +6697,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pot not found in this space'**
   String get labelPotNotFound;
+
+  /// No description provided for @backupLastDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Last backup: today} one{Last backup {days} day ago} other{Last backup {days} days ago}}'**
+  String backupLastDaysAgo(int days);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup made on this device'**
+  String get backupNever;
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your plants'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is only on this device. Keep a backup file somewhere else so nothing is lost if it breaks or goes missing.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up'**
+  String get backupReminderAction;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me later'**
+  String get backupReminderLater;
 }
 
 class _AppLocalizationsDelegate
