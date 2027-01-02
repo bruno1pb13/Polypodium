@@ -669,7 +669,7 @@
   "labelsError": "Não foi possível gerar as etiquetas: {error}",
   "labelsPreview": "Prévia da etiqueta",
   "labelScan": "Escanear etiqueta",
-  "labelScanHint": "Aponte a câmera para a etiqueta de uma planta",
+  "labelScanHint": "Aponte a câmera para a etiqueta de uma planta ou de um vaso",
   "labelScanCameraError": "Não foi possível abrir a câmera",
   "labelScanInvalid": "Este código não é uma etiqueta do Polypodium",
   "labelPlantNotFound": "Planta não encontrada neste espaço",
@@ -1098,5 +1098,6 @@
   "agendaNoScheduleAction": "Ver plantas sem lembrete",
   "plantFilterNoSchedule": "Sem lembrete de rega",
   "floraBrasilMenu": "Base de espécies (Flora do Brasil)",
-  "moreOptions": "Mais opções"
+  "moreOptions": "Mais opções",
+  "labelPotNotFound": "Vaso não encontrado neste espaço"
 }

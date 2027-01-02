@@ -115,8 +115,8 @@ class PlantLabelPreview extends StatelessWidget {
                         if (options.showLocation)
                           line(label.location, size: body, muted: true),
                         if (options.showAcquisitionDate)
-                          line(acquiredText(label.acquisitionDate),
-                              size: body, muted: true),
+                          if (label.acquisitionDate case final date?)
+                            line(acquiredText(date), size: body, muted: true),
                       ],
                     ),
                   ),

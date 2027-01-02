@@ -2413,7 +2413,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelScan => 'Scan label';
 
   @override
-  String get labelScanHint => 'Point the camera at a plant label';
+  String get labelScanHint => 'Point the camera at a plant or pot label';
 
   @override
   String get labelScanCameraError => 'Couldn\'t open the camera';
@@ -4115,4 +4115,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOptions => 'More options';
+
+  @override
+  String get labelPotNotFound => 'Pot not found in this space';
 }

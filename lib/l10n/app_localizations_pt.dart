@@ -2417,7 +2417,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get labelScan => 'Escanear etiqueta';
 
   @override
-  String get labelScanHint => 'Aponte a câmera para a etiqueta de uma planta';
+  String get labelScanHint =>
+      'Aponte a câmera para a etiqueta de uma planta ou de um vaso';
 
   @override
   String get labelScanCameraError => 'Não foi possível abrir a câmera';
@@ -4124,4 +4125,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moreOptions => 'Mais opções';
+
+  @override
+  String get labelPotNotFound => 'Vaso não encontrado neste espaço';
 }

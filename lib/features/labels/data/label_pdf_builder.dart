@@ -139,7 +139,8 @@ pw.Widget _label(
                   size: body, style: pw.FontStyle.italic),
               if (options.showLocation) line(label.location, muted: true),
               if (options.showAcquisitionDate)
-                line(acquiredText(label.acquisitionDate), muted: true),
+                if (label.acquisitionDate case final date?)
+                  line(acquiredText(date), muted: true),
             ],
           ),
         ),

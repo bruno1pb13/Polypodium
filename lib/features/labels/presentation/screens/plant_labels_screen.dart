@@ -3,23 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../pots/domain/pot_model.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
+import '../../../pots/presentation/widgets/pot_ui.dart';
 import '../../../species/presentation/providers/species_providers.dart';
 import '../../data/label_pdf_builder.dart';
 import '../../data/label_pdf_output.dart';
 import '../../domain/plant_label.dart';
 import '../widgets/plant_label_preview.dart';
 
-/// Prints or exports QR code labels for [plantIds], in that order.
+/// Prints or exports QR code labels for [plantIds] and then [potIds], in
+/// that order.
 class PlantLabelsScreen extends ConsumerStatefulWidget {
-  const PlantLabelsScreen({super.key, required this.plantIds});
+  const PlantLabelsScreen(
+      {super.key, this.plantIds = const [], this.potIds = const []});
 
   final List<String> plantIds;
+  final List<String> potIds;
 
   @override
   ConsumerState<PlantLabelsScreen> createState() => _PlantLabelsScreenState();
@@ -35,7 +42,16 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
     final plants = ref.watch(plantsNotifierProvider).value;
     final species = ref.watch(speciesNotifierProvider).value;
     final locations = ref.watch(locationsNotifierProvider).value;
-    if (plants == null || species == null || locations == null) return null;
+    final pots = widget.potIds.isEmpty
+        ? const <PotModel>[]
+        : ref.watch(potsNotifierProvider).value;
+    if (plants == null ||
+        species == null ||
+        locations == null ||
+        pots == null) {
+      return null;
+    }
+    final potsById = {for (final p in pots) p.id: p};
     final plantsById = {for (final p in plants) p.id: p};
     final speciesById = {for (final s in species) s.id: s};
     final locationsById = {for (final l in locations) l.id: l};
@@ -46,6 +62,16 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
             plant,
             species: speciesById[plant.speciesId],
             location: locationsById[plant.locationId],
+          ),
+      for (final id in widget.potIds)
+        if (potsById[id] case final pot?)
+          PlantLabel.ofPot(
+            pot,
+            details: [
+              pot.kind.label(context.l10n),
+              if (potSpecs(context.l10n, pot) case final specs?) specs,
+            ].join(' · '),
+            location: locationsById[pot.locationId],
           ),
     ];
   }
@@ -97,7 +123,8 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
     final textStyle = TextStyle(color: context.glass.fg);
 
     return GlassScaffold(
-      title: context.l10n.labelsTitle(labels?.length ?? widget.plantIds.length),
+      title: context.l10n.labelsTitle(
+          labels?.length ?? widget.plantIds.length + widget.potIds.length),
       body: labels == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -170,6 +197,7 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
                           onChanged: (v) => setState(() => _options =
                               _options.copyWith(showLocation: v)),
                         ),
+                        if (widget.plantIds.isNotEmpty)
                         SwitchListTile(
                           title: Text(
                               context.l10n.labelsShowAcquisitionDate),

@@ -7,7 +7,7 @@ import 'package:polypodium/features/labels/domain/plant_label.dart';
 List<PlantLabel> _labels(int count) => [
       for (var i = 0; i < count; i++)
         PlantLabel(
-          plantId: 'plant-$i',
+          link: 'polypodium://plant/plant-$i',
           shortCode: 'AB12C$i',
           nickname: 'Samambaia $i',
           popularName: 'Samambaia-de-metro',
@@ -73,7 +73,7 @@ void main() {
   test('draws names outside Latin-1 without failing', () async {
     final pdf = _text(await _build([
       PlantLabel(
-        plantId: 'p',
+        link: 'polypodium://plant/p',
         shortCode: 'P',
         nickname: 'Jiboia 🌿 “da sala”',
         acquisitionDate: DateTime(2024),

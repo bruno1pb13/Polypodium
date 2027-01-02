@@ -1212,7 +1212,7 @@
   },
   "labelsPreview": "Label preview",
   "labelScan": "Scan label",
-  "labelScanHint": "Point the camera at a plant label",
+  "labelScanHint": "Point the camera at a plant or pot label",
   "labelScanCameraError": "Couldn't open the camera",
   "labelScanInvalid": "This code isn't a Polypodium label",
   "labelPlantNotFound": "Plant not found in this space",
@@ -1743,5 +1743,6 @@
   "agendaNoScheduleAction": "See plants without a reminder",
   "plantFilterNoSchedule": "No watering reminder",
   "floraBrasilMenu": "Species database (Flora do Brasil)",
-  "moreOptions": "More options"
+  "moreOptions": "More options",
+  "labelPotNotFound": "Pot not found in this space"
 }

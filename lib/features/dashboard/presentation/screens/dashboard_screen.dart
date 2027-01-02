@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
 import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/garden_overview.dart';
@@ -52,7 +53,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final code = await ref.read(labelScannerProvider).scan(context);
     if (code == null || !mounted) return;
     await openScannedLabel(
-        navigator, code, ref.read(plantsRepositoryProvider).getById);
+        navigator,
+        code,
+        ref.read(plantsRepositoryProvider).getById,
+        ref.read(potsRepositoryProvider).getById);
   }
 
   Future<void> _manualSync() async {

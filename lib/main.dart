@@ -38,6 +38,7 @@ import 'features/agenda/data/home_widget_service.dart';
 import 'features/agenda/presentation/providers/home_widget_providers.dart';
 import 'features/onboarding/presentation/screens/intro_screen.dart';
 import 'features/plants/presentation/providers/plants_providers.dart';
+import 'features/pots/presentation/providers/pots_providers.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/settings/presentation/providers/settings_providers.dart';
 import 'features/weather/presentation/providers/weather_providers.dart';
@@ -121,12 +122,14 @@ void _startExtras(ProviderContainer container, {required bool showIntro}) {
   }));
 
   // polypodium:// links that open the app: home-screen widget taps and
-  // plant labels scanned with the system camera. The stream also delivers
+  // plant or pot labels scanned with the system camera. The stream also delivers
   // the link that launched the app, if any.
   if ((Platform.isAndroid || Platform.isIOS) && !showIntro) {
     unawaited(optionalStep('links', () async {
-      final links = AppLinkHandler(navigatorKey,
-          (id) => container.read(plantsRepositoryProvider).getById(id));
+      final links = AppLinkHandler(
+          navigatorKey,
+          (id) => container.read(plantsRepositoryProvider).getById(id),
+          (id) => container.read(potsRepositoryProvider).getById(id));
       AppLinks().uriLinkStream.listen(links.handle, onError: (_) {});
     }));
   }

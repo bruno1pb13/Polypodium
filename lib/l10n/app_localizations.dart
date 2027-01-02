@@ -4115,7 +4115,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at a plant label'**
+  /// **'Point the camera at a plant or pot label'**
   String get labelScanHint;
 
   /// No description provided for @labelScanCameraError.
@@ -6691,6 +6691,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More options'**
   String get moreOptions;
+
+  /// No description provided for @labelPotNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot not found in this space'**
+  String get labelPotNotFound;
 }
 
 class _AppLocalizationsDelegate

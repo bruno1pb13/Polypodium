@@ -29,6 +29,7 @@ import '../widgets/plant_list_item.dart';
 import 'add_edit_plant_screen.dart';
 import 'plant_detail_screen.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -157,7 +158,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final code = await ref.read(labelScannerProvider).scan(context);
     if (code == null || !mounted) return;
     await openScannedLabel(
-        navigator, code, ref.read(plantsRepositoryProvider).getById);
+        navigator,
+        code,
+        ref.read(plantsRepositoryProvider).getById,
+        ref.read(potsRepositoryProvider).getById);
   }
 
   Future<void> _manualSync() async {

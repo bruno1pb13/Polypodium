@@ -268,6 +268,9 @@ void main() {
       // Short codes tell same-named plants apart.
       expect(find.text('#A'), findsOneWidget);
       expect(find.text('#B'), findsOneWidget);
+      // The pot's own, as printed on its label.
+      expect(find.text('#BLUE'), findsOneWidget);
+      expect(find.byTooltip('Gerar etiquetas'), findsOneWidget);
     });
 
     testWidgets('wide screens put the plants beside the pot data',

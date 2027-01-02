@@ -15,6 +15,8 @@ import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../entries/presentation/watering_actions.dart';
 import '../../../plants/presentation/providers/garden_refresh.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../labels/presentation/screens/plant_labels_screen.dart';
+import '../../../plants/presentation/widgets/plant_short_code_text.dart';
 import '../../domain/pot_with_plants.dart';
 import '../providers/pots_providers.dart';
 import '../providers/pots_search_providers.dart';
@@ -52,6 +54,20 @@ class _PotsListScreenState extends ConsumerState<PotsListScreen> {
 
     return GlassScaffold(
       title: l10n.navPots,
+      actions: [
+        if (potsAsync.value case final pots? when pots.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.qr_code_2),
+            tooltip: l10n.labelsGenerate,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    PlantLabelsScreen(potIds: [for (final p in pots) p.pot.id]),
+              ),
+            ),
+          ),
+      ],
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.addPot,
         onPressed: () => Navigator.push(
@@ -187,17 +203,23 @@ class PotListItem extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        pot.pot.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
-                          color: transparencyEnabled
-                              ? context.glass.fg
-                              : colorScheme.onSurfaceVariant,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(child: Text(
+                              pot.pot.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                                color: transparencyEnabled
+                                    ? context.glass.fg
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                            )),
+                          const SizedBox(width: 6),
+                          PlantShortCodeText(pot.pot.shortCode, color: muted),
+                        ],
                       ),
                       if (details.isNotEmpty) ...[
                         const SizedBox(height: 2),
