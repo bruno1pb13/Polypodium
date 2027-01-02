@@ -40,6 +40,13 @@ class AgendaPostponements {
     return postponement.until;
   }
 
+  /// Whether the task [key], last done at [doneAt], was put off to a day
+  /// after [now]'s.
+  bool isPutOff(String key, DateTime? doneAt, DateTime now) =>
+      untilOf(key, doneAt)
+          ?.isAfter(DateTime(now.year, now.month, now.day, 23, 59, 59)) ??
+      false;
+
   static bool _same(DateTime? a, DateTime? b) =>
       a == null ? b == null : b != null && a.isAtSameMomentAs(b);
 

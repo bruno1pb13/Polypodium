@@ -64,16 +64,23 @@ GardenOverview buildGardenOverview({
 
   final pests = plantsWithActiveCondition(conditionEntries, EntryType.pest);
   final chlorosis = plantsWithActiveCondition(conditionEntries, EntryType.chlorosis);
-  bool hasIssue(PlantWithSpecies p) =>
-      p.needsWatering ||
-      p.needsPesticideReapplication ||
-      pests.contains(p.plant.id) ||
-      chlorosis.contains(p.plant.id);
 
   final dueTasks = [
     for (final t in tasks)
       if (t.isDue) t,
   ];
+  // From the agenda, so a task put off there doesn't count here either.
+  Set<String> dueOf(AgendaTaskKind kind) => {
+        for (final t in dueTasks)
+          if (t.kind == kind) t.plant.plant.id,
+      };
+  final thirsty = dueOf(AgendaTaskKind.irrigation);
+  final pesticideDue = dueOf(AgendaTaskKind.pesticide);
+  bool hasIssue(PlantWithSpecies p) =>
+      thirsty.contains(p.plant.id) ||
+      pesticideDue.contains(p.plant.id) ||
+      pests.contains(p.plant.id) ||
+      chlorosis.contains(p.plant.id);
 
   final spotlight = [...active]..sort((a, b) {
       final byIssue = (hasIssue(b) ? 1 : 0).compareTo(hasIssue(a) ? 1 : 0);
@@ -91,11 +98,10 @@ GardenOverview buildGardenOverview({
     activePlants: active,
     dueTasks: dueTasks,
     upcomingCount: tasks.length - dueTasks.length,
-    needsWaterCount: active.where((p) => p.needsWatering).length,
+    needsWaterCount: thirsty.where(activeIds.contains).length,
     pestCount: pests.where(activeIds.contains).length,
     chlorosisCount: chlorosis.where(activeIds.contains).length,
-    pesticideDueCount:
-        active.where((p) => p.needsPesticideReapplication).length,
+    pesticideDueCount: pesticideDue.where(activeIds.contains).length,
     healthyCount: active.where((p) => !hasIssue(p)).length,
     spotlight: spotlight,
   );

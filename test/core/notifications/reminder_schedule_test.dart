@@ -7,6 +7,9 @@ import 'package:polypodium/core/database/app_database.dart';
 import 'package:polypodium/core/notifications/notification_service.dart';
 import 'package:polypodium/core/notifications/reminder_payload.dart';
 import 'package:polypodium/core/notifications/reminder_scheduler.dart';
+import 'package:polypodium/core/enums.dart';
+import 'package:polypodium/features/agenda/data/agenda_postponements_store.dart';
+import 'package:polypodium/features/agenda/domain/agenda_postponements.dart';
 import 'package:polypodium/features/plants/data/plants_repository.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/reminders/domain/reminder_model.dart';
@@ -223,6 +226,87 @@ void main() {
 
     await NotificationService.applySchedule(gateway, [plant('a')]);
     expect(gateway.names, ['a']);
+  });
+
+  group('a task put off in the agenda', () {
+    final today = DateTime(now.year, now.month, now.day);
+    final inFourDays = DateTime(today.year, today.month, today.day + 4);
+
+    Future<void> putOff(PlantWithSpecies p) async =>
+        AgendaPostponementsStore(await SharedPreferences.getInstance())
+            .save(AgendaPostponements({
+          '${p.plant.id}-irrigation-irrigation': AgendaPostponement(
+              until: inFourDays, doneAt: p.plant.lastIrrigatedAt),
+        }));
+
+    test('is reminded of on its new day', () async {
+      final late = plant('a', daysAgo: 6);
+      await putOff(late);
+      await NotificationService.applySchedule(gateway, [late]);
+
+      final when = gateway.pending.values.single.$1.when;
+      expect((when.year, when.month, when.day),
+          (inFourDays.year, inFourDays.month, inFourDays.day));
+    });
+
+    test('loses its snooze and its notification in the shade', () async {
+      final late = plant('a', daysAgo: 6);
+      await NotificationService.snoozeReminder(
+          const ReminderPayload(ReminderKind.irrigation, ['a']));
+      gateway.shade[20200101] = null;
+      await putOff(late);
+      await NotificationService.applySchedule(gateway, [late]);
+
+      expect(gateway.names, ['a'], reason: 'only the one in four days');
+      expect(gateway.shade, isEmpty);
+    });
+
+    test('follows its schedule again once watered', () async {
+      await putOff(plant('a', daysAgo: 6));
+      await NotificationService.applySchedule(gateway, [plant('a', every: 2)]);
+      final when = gateway.pending.values.single.$1.when;
+      expect(when.isBefore(inFourDays), isTrue);
+    });
+
+    test('moves pesticide and care reminders too', () {
+      final treated = now.subtract(const Duration(days: 9));
+      final p = PlantWithSpecies(
+        species: species,
+        plant: plant('a').plant.copyWith(
+            lastPesticideAppliedAt: treated, pesticideReapplicationDays: 7),
+      );
+      final care = PlantReminder(
+        plant: p.plant,
+        status: ReminderStatus(
+          reminder: ReminderModel(
+            id: 'r',
+            plantId: 'a',
+            entryType: EntryType.fertilizer,
+            intervalDays: 3,
+            createdAt: treated,
+          ),
+          lastDoneAt: treated,
+        ),
+      );
+      final postponements = AgendaPostponements({
+        'a-pesticide-pesticide':
+            AgendaPostponement(until: inFourDays, doneAt: treated),
+        'a-care-fertilizer':
+            AgendaPostponement(until: inFourDays, doneAt: treated),
+      });
+      expect(
+          NotificationService.groupPlantsByPesticideDueDate([p], now,
+                  postponements: postponements)
+              .keys,
+          [inFourDays]);
+      expect(
+          NotificationService.groupRemindersByDueDate([care], now,
+                  postponements: postponements)
+              .keys
+              .single
+              .date,
+          inFourDays);
+    });
   });
 
   test('overlapping reschedules run one at a time, ending at the latest',
