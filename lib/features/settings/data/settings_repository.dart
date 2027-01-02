@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../plants/presentation/providers/plants_providers.dart';
 import '../../weather/domain/local_watering_rules.dart';
+import '../../weather/domain/temperature_alert.dart';
 
 class SettingsRepository {
   static const _notificationsEnabledKey = 'notifications_enabled';
@@ -15,6 +16,9 @@ class SettingsRepository {
   static const _otherPlatformCardDismissedKey =
       'other_platform_card_dismissed';
   static const _localWeatherEnabledKey = 'local_weather_enabled';
+  static const _temperatureAlertsEnabledKey = 'temperature_alerts_enabled';
+  static const _temperatureAlertColdKey = 'temperature_alert_cold';
+  static const _temperatureAlertHeatKey = 'temperature_alert_heat';
   static const _localWateringRulesKey = 'local_watering_rules';
 
   final SharedPreferences _prefs;
@@ -108,6 +112,31 @@ class SettingsRepository {
     } else {
       await _prefs.setString(_localWateringRulesKey, rules.toJson());
     }
+  }
+
+  /// The dashboard's cold and heat alerts on this device. Without a forecast
+  /// they show nothing, so they only start working once the weather is on.
+  TemperatureAlertSettings getTemperatureAlertSettings() {
+    int read(String key, int fallback, ({int min, int max}) limits) =>
+        (_prefs.getInt(key) ?? fallback).clamp(limits.min, limits.max);
+    return TemperatureAlertSettings(
+      enabled: _prefs.getBool(_temperatureAlertsEnabledKey) ?? true,
+      coldAt: read(
+          _temperatureAlertColdKey,
+          TemperatureAlertSettings.defaultColdAt,
+          TemperatureAlertSettings.coldLimits),
+      heatAt: read(
+          _temperatureAlertHeatKey,
+          TemperatureAlertSettings.defaultHeatAt,
+          TemperatureAlertSettings.heatLimits),
+    );
+  }
+
+  Future<void> setTemperatureAlertSettings(
+      TemperatureAlertSettings settings) async {
+    await _prefs.setBool(_temperatureAlertsEnabledKey, settings.enabled);
+    await _prefs.setInt(_temperatureAlertColdKey, settings.coldAt);
+    await _prefs.setInt(_temperatureAlertHeatKey, settings.heatAt);
   }
 
   /// Goes through the same path as every plant mutation, so the recurring

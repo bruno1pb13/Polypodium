@@ -1475,7 +1475,7 @@
   "nextWateringOn": "Next watering: {date}",
   "@nextWateringOn": {"placeholders": {"date": {"type": "String"}}},
   "locationExposedToRain": "Exposed to rain",
-  "locationExposedToRainHint": "Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering.",
+  "locationExposedToRainHint": "Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering and the dashboard warns about strong cold and heat.",
   "wateringRulesTitle": "Weather-adjusted watering",
   "wateringRulesEnable": "Adjust watering to the weather",
   "wateringRulesEnableSubtitle": "Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.",
@@ -1728,5 +1728,17 @@
   "@bloomSeenIn": {"placeholders": {"months": {"type": "String"}}},
   "bloomSpeciesIn": "The species usually flowers in: {months}.",
   "@bloomSpeciesIn": {"placeholders": {"months": {"type": "String"}}},
-  "bloomOutOfSeason": "Here it happened at another time of year."
+  "bloomOutOfSeason": "Here it happened at another time of year.",
+  "temperatureAlertTitle": "Cold and heat in the next 48 hours",
+  "temperatureAlertCold": "{day}: low of {degrees} °C",
+  "@temperatureAlertCold": {"placeholders": {"day": {"type": "String"}, "degrees": {"type": "int"}}},
+  "temperatureAlertHeat": "{day}: high of {degrees} °C",
+  "@temperatureAlertHeat": {"placeholders": {"day": {"type": "String"}, "degrees": {"type": "int"}}},
+  "temperatureAlertScope": "Only covers locations marked as exposed to rain.",
+  "temperatureAlertSettingTitle": "Warn about cold and heat on the dashboard",
+  "temperatureAlertSettingSubtitle": "Shows a warning when the forecast for the next 48 hours goes past the limits in outdoor locations: the ones marked as exposed to rain and with coordinates.",
+  "temperatureAlertColdAt": "Cold: low of this or below",
+  "temperatureAlertHeatAt": "Heat: high of this or above",
+  "temperatureDegrees": "{degrees} °C",
+  "@temperatureDegrees": {"placeholders": {"degrees": {"type": "int"}}}
 }

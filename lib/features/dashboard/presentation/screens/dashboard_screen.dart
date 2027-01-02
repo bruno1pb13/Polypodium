@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_shell.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
+import '../../../weather/presentation/widgets/temperature_alert_card.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/garden_overview.dart';
 import '../providers/dashboard_providers.dart';
@@ -226,6 +227,7 @@ class _DashboardBody extends StatelessWidget {
       final children = <Widget>[
         DashboardGreeting(overview: overview, now: DateTime.now()),
         gap,
+        const TemperatureAlertCard(),
         if (!hasAnyPlant)
           const _WelcomeCard()
         else ...[

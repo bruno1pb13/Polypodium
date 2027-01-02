@@ -11,6 +11,7 @@ import '../../../weather/presentation/providers/weather_providers.dart';
 import '../../../weather/presentation/widgets/watering_rule_slider.dart';
 import '../../../workspaces/domain/workspace_model.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
+import 'temperature_alert_settings.dart';
 
 /// The weather analysis: in the local workspace this device fetches the
 /// forecast itself, so the user turns it on (after being told what leaves
@@ -88,6 +89,8 @@ class _LocalWeatherSettings extends ConsumerWidget {
         _ThirdPartyNotice(enabled: enabled),
         if (enabled) ...[
           const _LocalWeatherStatus(),
+          const Divider(height: 32),
+          const TemperatureAlertSettingsSection(),
           const Divider(height: 32),
           const _LocalRules(),
         ],
@@ -273,6 +276,10 @@ class _ServerWeatherInfo extends ConsumerWidget {
             leading: Icon(on ? Icons.wb_cloudy_outlined : Icons.cloud_off),
             title: Text(on ? l10n.weatherRemoteOn : l10n.weatherRemoteOff),
           ),
+        if (serverOn.value ?? false) ...[
+          const Divider(height: 32),
+          const TemperatureAlertSettingsSection(),
+        ],
       ],
     );
   }

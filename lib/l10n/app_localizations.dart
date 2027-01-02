@@ -5315,7 +5315,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationExposedToRainHint.
   ///
   /// In en, this message translates to:
-  /// **'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering.'**
+  /// **'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering and the dashboard warns about strong cold and heat.'**
   String get locationExposedToRainHint;
 
   /// No description provided for @wateringRulesTitle.
@@ -6607,6 +6607,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here it happened at another time of year.'**
   String get bloomOutOfSeason;
+
+  /// No description provided for @temperatureAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold and heat in the next 48 hours'**
+  String get temperatureAlertTitle;
+
+  /// No description provided for @temperatureAlertCold.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: low of {degrees} °C'**
+  String temperatureAlertCold(String day, int degrees);
+
+  /// No description provided for @temperatureAlertHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: high of {degrees} °C'**
+  String temperatureAlertHeat(String day, int degrees);
+
+  /// No description provided for @temperatureAlertScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Only covers locations marked as exposed to rain.'**
+  String get temperatureAlertScope;
+
+  /// No description provided for @temperatureAlertSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn about cold and heat on the dashboard'**
+  String get temperatureAlertSettingTitle;
+
+  /// No description provided for @temperatureAlertSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a warning when the forecast for the next 48 hours goes past the limits in outdoor locations: the ones marked as exposed to rain and with coordinates.'**
+  String get temperatureAlertSettingSubtitle;
+
+  /// No description provided for @temperatureAlertColdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold: low of this or below'**
+  String get temperatureAlertColdAt;
+
+  /// No description provided for @temperatureAlertHeatAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat: high of this or above'**
+  String get temperatureAlertHeatAt;
+
+  /// No description provided for @temperatureDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees} °C'**
+  String temperatureDegrees(int degrees);
 }
 
 class _AppLocalizationsDelegate

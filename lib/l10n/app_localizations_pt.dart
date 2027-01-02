@@ -3230,7 +3230,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get locationExposedToRainHint =>
-      'As plantas aqui recebem chuva (ao ar livre, sem cobertura). Com a previsão do tempo ligada, a chuva pode adiar a rega delas.';
+      'As plantas aqui recebem chuva (ao ar livre, sem cobertura). Com a previsão do tempo ligada, a chuva pode adiar a rega delas e o painel avisa de frio e calor fortes.';
 
   @override
   String get wateringRulesTitle => 'Rega pelo clima';
@@ -4066,4 +4066,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bloomOutOfSeason => 'Por aqui, a época foi outra.';
+
+  @override
+  String get temperatureAlertTitle => 'Frio e calor nas próximas 48 horas';
+
+  @override
+  String temperatureAlertCold(String day, int degrees) {
+    return '$day: mínima de $degrees °C';
+  }
+
+  @override
+  String temperatureAlertHeat(String day, int degrees) {
+    return '$day: máxima de $degrees °C';
+  }
+
+  @override
+  String get temperatureAlertScope =>
+      'Considera só os locais marcados como expostos à chuva.';
+
+  @override
+  String get temperatureAlertSettingTitle => 'Avisar de frio e calor no painel';
+
+  @override
+  String get temperatureAlertSettingSubtitle =>
+      'Mostra um aviso quando a previsão das próximas 48 horas passa dos limites em locais ao ar livre, que são os marcados como expostos à chuva e com coordenadas.';
+
+  @override
+  String get temperatureAlertColdAt => 'Frio: mínima igual ou abaixo de';
+
+  @override
+  String get temperatureAlertHeatAt => 'Calor: máxima igual ou acima de';
+
+  @override
+  String temperatureDegrees(int degrees) {
+    return '$degrees °C';
+  }
 }
