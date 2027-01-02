@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/utils/photo_cache_width.dart';
 import '../../../../../core/storage/photo_picker.dart';
 import '../../../../../core/theme/glass_colors.dart';
 
@@ -119,6 +120,7 @@ class _PhotoPreview extends StatelessWidget {
             child: Image.file(
               File(path),
               fit: BoxFit.cover,
+              cacheWidth: photoCacheWidth(context, 120),
               semanticLabel: label,
               errorBuilder: (_, __, ___) => Semantics(
                 image: true,

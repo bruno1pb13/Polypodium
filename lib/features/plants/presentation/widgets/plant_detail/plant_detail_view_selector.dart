@@ -24,10 +24,9 @@ class PlantDetailViewSelector extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: BackdropFilter(
-          filter: transparencyEnabled
-              ? ImageFilter.blur(sigmaX: 10, sigmaY: 10)
-              : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+        child: BackdropFilter.grouped(
+          enabled: transparencyEnabled,
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(

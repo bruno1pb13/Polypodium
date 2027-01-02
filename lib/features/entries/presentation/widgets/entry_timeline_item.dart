@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/photo_cache_width.dart';
 import '../../../../core/widgets/emoji_text.dart';
 import '../../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
@@ -59,10 +60,9 @@ class EntryTimelineItem extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: BackdropFilter(
-                    filter: transparencyEnabled
-                        ? ImageFilter.blur(sigmaX: 10, sigmaY: 10)
-                        : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+                  child: BackdropFilter.grouped(
+                    enabled: transparencyEnabled,
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -173,6 +173,8 @@ class EntryTimelineItem extends ConsumerWidget {
                                       child: Image.file(
                                         File(entry.photoPath!),
                                         fit: BoxFit.cover,
+                                        cacheWidth:
+                                            photoCacheWidth(context, 320),
                                         excludeFromSemantics: true,
                                         errorBuilder: (_, __, ___) =>
                                             const SizedBox.shrink(),
@@ -256,6 +258,7 @@ class _EntryPhotoStrip extends StatelessWidget {
                     child: Image.file(
                       File(paths[i]),
                       fit: BoxFit.cover,
+                      cacheWidth: photoCacheWidth(context, 96),
                       excludeFromSemantics: true,
                       errorBuilder: (_, __, ___) => Container(
                         color: context.glass.tint(0.1),
