@@ -718,7 +718,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    return '$count selected';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3723,8 +3728,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plantPhotoHint => 'It becomes the first photo in the diary.';
 
   @override
-  String get photoPickFailed =>
-      'Couldn\'t open the photo. Check the app\'s permission.';
+  String get photoPickFailed => 'Couldn\'t get the photos. Try again.';
 
   @override
   String linkedPlantsTitle(String name) {
@@ -3796,4 +3800,260 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationWeatherHintBody =>
       'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get wateringUndone => 'Watering undone';
+
+  @override
+  String get undoFailed =>
+      'Couldn\'t undo. Delete the entry from the plant\'s diary.';
+
+  @override
+  String get irrigationRecordFailed =>
+      'Couldn\'t record the watering. Try again.';
+
+  @override
+  String get waterMenuTooltip => 'Water plants';
+
+  @override
+  String waterDueCount(int count) {
+    return 'Water only the ones due ($count)';
+  }
+
+  @override
+  String get waterDueNone => 'No plant needs water right now';
+
+  @override
+  String waterAllCount(int count) {
+    return 'Water all ($count)';
+  }
+
+  @override
+  String get entrySaveFailed =>
+      'Couldn\'t save the entry. Your data is still here: try again.';
+
+  @override
+  String get productRequired => 'Enter the product for this dose';
+
+  @override
+  String get numberInvalid => 'Invalid number';
+
+  @override
+  String get photoAccessDenied =>
+      'Polypodium can\'t access the camera or photos. Allow it in the device settings.';
+
+  @override
+  String get entryDateTitle => 'When';
+
+  @override
+  String get entryDateNow => 'Now';
+
+  @override
+  String get entryDatePick => 'Pick a date';
+
+  @override
+  String get entryDateChange => 'Change date and time';
+
+  @override
+  String get entryDateFuture =>
+      'That time hasn\'t come yet. Pick one in the past.';
+
+  @override
+  String get repottingMovesLocked =>
+      'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.';
+
+  @override
+  String plantMenuTooltip(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get plantMenuWater => 'Water';
+
+  @override
+  String get plantMenuAddEntry => 'New entry';
+
+  @override
+  String get plantMenuSelect => 'Select';
+
+  @override
+  String get selectAllPlants => 'Select all';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get clearSearchAndFilters => 'Clear search and filters';
+
+  @override
+  String get noPlantsMatchFilters => 'No plants match these filters';
+
+  @override
+  String get plantFilters => 'Filters';
+
+  @override
+  String plantFiltersCount(int count) {
+    return 'Filters ($count)';
+  }
+
+  @override
+  String plantFilterRemove(String name) {
+    return 'Remove filter: $name';
+  }
+
+  @override
+  String get plantFilterGone => 'No longer exists';
+
+  @override
+  String get plantFilterCondition => 'Condition';
+
+  @override
+  String get plantFilterNeedsWater => 'Needs water';
+
+  @override
+  String get plantFilterPest => 'With pests';
+
+  @override
+  String get plantFilterChlorosis => 'With chlorosis';
+
+  @override
+  String get plantFilterLocation => 'Location';
+
+  @override
+  String get plantFilterNoLocation => 'No location';
+
+  @override
+  String get plantFilterPot => 'Pot';
+
+  @override
+  String get plantFilterNoPot => 'No pot';
+
+  @override
+  String get plantFilterClear => 'Clear filters';
+
+  @override
+  String get plantFilterDone => 'Done';
+
+  @override
+  String plantFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count plants',
+      one: 'Show $count plant',
+      zero: 'No plants',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaGroupByLocation => 'Group by location';
+
+  @override
+  String get agendaGroupByDay => 'Group by day';
+
+  @override
+  String agendaPostponeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Postpone $days days',
+      one: 'Postpone 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaSkip => 'Skip this time';
+
+  @override
+  String get agendaRestore => 'Back to the original date';
+
+  @override
+  String agendaPostponed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks postponed',
+      one: 'Task postponed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agendaSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks skipped this time',
+      one: 'Task skipped this time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaPostponedTag => 'Postponed';
+
+  @override
+  String agendaTaskOptions(String task, String plant) {
+    return 'Options: $task, $plant';
+  }
+
+  @override
+  String get agendaPostponeSelected => 'Postpone selected';
+
+  @override
+  String get agendaMarkSelectedDone => 'Mark as done';
+
+  @override
+  String agendaDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks recorded',
+      one: 'Task recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaDoneUndone => 'Entries undone';
+
+  @override
+  String get agendaPesticideNeedsForm =>
+      'Record pesticide applications one by one, so you can tell which product was used.';
+
+  @override
+  String get entryTypeBloom => 'Flowering';
+
+  @override
+  String get noteHintBloom => 'Colour, how many, scent, for how long...';
+
+  @override
+  String get bloomHint => 'How far along are the flowers? (optional)';
+
+  @override
+  String get bloomStageBuds => 'Buds';
+
+  @override
+  String get bloomStageOpen => 'In bloom';
+
+  @override
+  String get bloomStageFading => 'Fading';
+
+  @override
+  String bloomSeenIn(String months) {
+    return 'Flowered in: $months.';
+  }
+
+  @override
+  String bloomSpeciesIn(String months) {
+    return 'The species usually flowers in: $months.';
+  }
+
+  @override
+  String get bloomOutOfSeason => 'Here it happened at another time of year.';
 }

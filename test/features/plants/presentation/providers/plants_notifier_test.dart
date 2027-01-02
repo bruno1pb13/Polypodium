@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,8 @@ import 'package:polypodium/features/soils/domain/soil_model.dart';
 import 'package:polypodium/features/species/presentation/providers/species_providers.dart';
 import 'package:polypodium/features/locations/presentation/providers/locations_providers.dart';
 import 'package:polypodium/features/soils/presentation/providers/soils_providers.dart';
+import 'package:polypodium/core/database/app_database.dart';
+import 'package:polypodium/core/database/database_provider.dart';
 import 'package:polypodium/core/enums.dart';
 
 class MockPlantsRepository extends Mock implements PlantsRepository {}
@@ -67,8 +70,11 @@ void main() {
           SoilModel(id: 'loamy', name: 'Franco', createdAt: DateTime.now()),
         ]);
 
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
     container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(db),
         plantsRepositoryProvider.overrideWithValue(mockPlantsRepo),
         entriesRepositoryProvider.overrideWithValue(mockEntriesRepo),
         speciesRepositoryProvider.overrideWithValue(mockSpeciesRepo),

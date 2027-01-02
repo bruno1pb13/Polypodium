@@ -256,6 +256,7 @@ class _EntryTypeIcon extends ConsumerWidget {
         EntryType.history => Icons.history,
         EntryType.repotting => Icons.yard_outlined,
         EntryType.harvest => Icons.shopping_basket_outlined,
+        EntryType.bloom => Icons.filter_vintage_outlined,
       };
 
   @override

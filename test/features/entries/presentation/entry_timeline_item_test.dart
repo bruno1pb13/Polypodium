@@ -125,6 +125,15 @@ void main() {
     expect(find.textContaining('🪴'), findsNothing);
   });
 
+  testWidgets('a bloom shows its stage', (tester) async {
+    await pump(tester, entry(EntryType.bloom, extraData: '{"stage":"buds"}'));
+    expect(find.text('Floração'), findsOneWidget);
+    expect(find.text('🌸 Botões'), findsOneWidget);
+
+    await pump(tester, entry(EntryType.bloom));
+    expect(find.textContaining('🌸'), findsNothing);
+  });
+
   group('harvest', () {
     testWidgets('summary shows the quantity with its unit', (tester) async {
       await pump(tester,

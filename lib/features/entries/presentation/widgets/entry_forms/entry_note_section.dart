@@ -45,6 +45,7 @@ class EntryNoteSection extends StatelessWidget {
               EntryType.pesticide => context.l10n.noteHintPesticide,
               EntryType.repotting => context.l10n.noteHintRepotting,
               EntryType.harvest => context.l10n.noteHintHarvest,
+              EntryType.bloom => context.l10n.noteHintBloom,
               _ => context.l10n.noteHintDefault,
             },
             hintStyle: TextStyle(

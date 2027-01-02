@@ -1265,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} selected'**
+  /// **'{count, plural, other{{count} selected}}'**
   String selectedCount(int count);
 
   /// No description provided for @deleteSelected.
@@ -6137,7 +6137,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoPickFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the photo. Check the app\'s permission.'**
+  /// **'Couldn\'t get the photos. Try again.'**
   String get photoPickFailed;
 
   /// No description provided for @linkedPlantsTitle.
@@ -6223,6 +6223,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.'**
   String get locationWeatherHintBody;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @wateringUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering undone'**
+  String get wateringUndone;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo. Delete the entry from the plant\'s diary.'**
+  String get undoFailed;
+
+  /// No description provided for @irrigationRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record the watering. Try again.'**
+  String get irrigationRecordFailed;
+
+  /// No description provided for @waterMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Water plants'**
+  String get waterMenuTooltip;
+
+  /// No description provided for @waterDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water only the ones due ({count})'**
+  String waterDueCount(int count);
+
+  /// No description provided for @waterDueNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant needs water right now'**
+  String get waterDueNone;
+
+  /// No description provided for @waterAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water all ({count})'**
+  String waterAllCount(int count);
+
+  /// No description provided for @entrySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the entry. Your data is still here: try again.'**
+  String get entrySaveFailed;
+
+  /// No description provided for @productRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the product for this dose'**
+  String get productRequired;
+
+  /// No description provided for @numberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get numberInvalid;
+
+  /// No description provided for @photoAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium can\'t access the camera or photos. Allow it in the device settings.'**
+  String get photoAccessDenied;
+
+  /// No description provided for @entryDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get entryDateTitle;
+
+  /// No description provided for @entryDateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get entryDateNow;
+
+  /// No description provided for @entryDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get entryDatePick;
+
+  /// No description provided for @entryDateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date and time'**
+  String get entryDateChange;
+
+  /// No description provided for @entryDateFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'That time hasn\'t come yet. Pick one in the past.'**
+  String get entryDateFuture;
+
+  /// No description provided for @repottingMovesLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.'**
+  String get repottingMovesLocked;
+
+  /// No description provided for @plantMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String plantMenuTooltip(String name);
+
+  /// No description provided for @plantMenuWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get plantMenuWater;
+
+  /// No description provided for @plantMenuAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get plantMenuAddEntry;
+
+  /// No description provided for @plantMenuSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get plantMenuSelect;
+
+  /// No description provided for @selectAllPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAllPlants;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearSearchAndFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get clearSearchAndFilters;
+
+  /// No description provided for @noPlantsMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No plants match these filters'**
+  String get noPlantsMatchFilters;
+
+  /// No description provided for @plantFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get plantFilters;
+
+  /// No description provided for @plantFiltersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters ({count})'**
+  String plantFiltersCount(int count);
+
+  /// No description provided for @plantFilterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String plantFilterRemove(String name);
+
+  /// No description provided for @plantFilterGone.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer exists'**
+  String get plantFilterGone;
+
+  /// No description provided for @plantFilterCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get plantFilterCondition;
+
+  /// No description provided for @plantFilterNeedsWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs water'**
+  String get plantFilterNeedsWater;
+
+  /// No description provided for @plantFilterPest.
+  ///
+  /// In en, this message translates to:
+  /// **'With pests'**
+  String get plantFilterPest;
+
+  /// No description provided for @plantFilterChlorosis.
+  ///
+  /// In en, this message translates to:
+  /// **'With chlorosis'**
+  String get plantFilterChlorosis;
+
+  /// No description provided for @plantFilterLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get plantFilterLocation;
+
+  /// No description provided for @plantFilterNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get plantFilterNoLocation;
+
+  /// No description provided for @plantFilterPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot'**
+  String get plantFilterPot;
+
+  /// No description provided for @plantFilterNoPot.
+  ///
+  /// In en, this message translates to:
+  /// **'No pot'**
+  String get plantFilterNoPot;
+
+  /// No description provided for @plantFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get plantFilterClear;
+
+  /// No description provided for @plantFilterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get plantFilterDone;
+
+  /// No description provided for @plantFilterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No plants} one{Show {count} plant} other{Show {count} plants}}'**
+  String plantFilterShow(int count);
+
+  /// No description provided for @agendaGroupByLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by location'**
+  String get agendaGroupByLocation;
+
+  /// No description provided for @agendaGroupByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by day'**
+  String get agendaGroupByDay;
+
+  /// No description provided for @agendaPostponeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Postpone 1 day} other{Postpone {days} days}}'**
+  String agendaPostponeDays(int days);
+
+  /// No description provided for @agendaSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this time'**
+  String get agendaSkip;
+
+  /// No description provided for @agendaRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the original date'**
+  String get agendaRestore;
+
+  /// No description provided for @agendaPostponed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task postponed} other{{count} tasks postponed}}'**
+  String agendaPostponed(int count);
+
+  /// No description provided for @agendaSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task skipped this time} other{{count} tasks skipped this time}}'**
+  String agendaSkipped(int count);
+
+  /// No description provided for @agendaPostponedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed'**
+  String get agendaPostponedTag;
+
+  /// No description provided for @agendaTaskOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options: {task}, {plant}'**
+  String agendaTaskOptions(String task, String plant);
+
+  /// No description provided for @agendaPostponeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone selected'**
+  String get agendaPostponeSelected;
+
+  /// No description provided for @agendaMarkSelectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get agendaMarkSelectedDone;
+
+  /// No description provided for @agendaDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task recorded} other{{count} tasks recorded}}'**
+  String agendaDoneCount(int count);
+
+  /// No description provided for @agendaDoneUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries undone'**
+  String get agendaDoneUndone;
+
+  /// No description provided for @agendaPesticideNeedsForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Record pesticide applications one by one, so you can tell which product was used.'**
+  String get agendaPesticideNeedsForm;
+
+  /// No description provided for @entryTypeBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowering'**
+  String get entryTypeBloom;
+
+  /// No description provided for @noteHintBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour, how many, scent, for how long...'**
+  String get noteHintBloom;
+
+  /// No description provided for @bloomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How far along are the flowers? (optional)'**
+  String get bloomHint;
+
+  /// No description provided for @bloomStageBuds.
+  ///
+  /// In en, this message translates to:
+  /// **'Buds'**
+  String get bloomStageBuds;
+
+  /// No description provided for @bloomStageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'In bloom'**
+  String get bloomStageOpen;
+
+  /// No description provided for @bloomStageFading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fading'**
+  String get bloomStageFading;
+
+  /// No description provided for @bloomSeenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowered in: {months}.'**
+  String bloomSeenIn(String months);
+
+  /// No description provided for @bloomSpeciesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The species usually flowers in: {months}.'**
+  String bloomSpeciesIn(String months);
+
+  /// No description provided for @bloomOutOfSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Here it happened at another time of year.'**
+  String get bloomOutOfSeason;
 }
 
 class _AppLocalizationsDelegate

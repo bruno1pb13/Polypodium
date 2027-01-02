@@ -3,14 +3,44 @@ import 'package:flutter/material.dart';
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../defensivos/domain/defensivo_model.dart';
 import '../../../../defensivos/presentation/widgets/defensivo_selection_field.dart';
+import '../../../domain/entry_details.dart';
+import 'entry_form_data.dart';
 import 'entry_form_widgets.dart';
 import '../../../../../core/theme/glass_colors.dart';
 
 // Holds a selected catalog defensivo + dose controller for one pesticide
 // application row.
 class PesticideProductEntry {
+  PesticideProductEntry();
+
+  /// The row of a [product] already saved in an entry.
+  PesticideProductEntry.recorded(PesticideProduct product)
+      : _recorded = product,
+        selected = recordedDefensivo(product) {
+    _recordedAs = selected;
+    doseCtrl.text = product.dose ?? '';
+  }
+
   DefensivoModel? selected;
   final TextEditingController doseCtrl = TextEditingController();
+
+  PesticideProduct? _recorded;
+  DefensivoModel? _recordedAs;
+
+  /// The product as it goes into the entry; null while none is picked. One
+  /// already recorded keeps its data unless another is picked.
+  PesticideProduct? get product {
+    final selected = this.selected;
+    if (selected == null) return null;
+    final kept = identical(selected, _recordedAs) ? _recorded : null;
+    final dose = doseCtrl.text.trim();
+    return PesticideProduct(
+      defensivoId: kept == null ? selected.id : kept.defensivoId,
+      name: selected.name,
+      dose: dose.isEmpty ? null : dose,
+      carenciaDays: selected.carenciaDays,
+    );
+  }
 
   void dispose() {
     doseCtrl.dispose();
@@ -28,8 +58,10 @@ class PesticideForm extends StatelessWidget {
   final List<PesticideProductEntry> products;
   final TextEditingController recurrenceController;
 
-  /// Whether to flag the (required) first defensivo as missing.
-  final bool hasError;
+  /// Whether to flag the rows without a defensivo.
+  final bool showErrors;
+  final String? recurrenceError;
+  final ValueChanged<String>? onRecurrenceChanged;
   final VoidCallback onAdd;
   final ValueChanged<int> onRemove;
   final void Function(PesticideProductEntry row, DefensivoModel? defensivo)
@@ -39,7 +71,9 @@ class PesticideForm extends StatelessWidget {
     super.key,
     required this.products,
     required this.recurrenceController,
-    required this.hasError,
+    required this.showErrors,
+    this.recurrenceError,
+    this.onRecurrenceChanged,
     required this.onAdd,
     required this.onRemove,
     required this.onDefensivoSelected,
@@ -68,7 +102,7 @@ class PesticideForm extends StatelessWidget {
                     Expanded(
                       child: DefensivoSelectionField(
                         selectedDefensivo: p.selected,
-                        errorText: hasError && i == 0
+                        errorText: showErrors && p.selected == null
                             ? context.l10n.defensivoRequired
                             : null,
                         onDefensivoSelected: (d) => onDefensivoSelected(p, d),
@@ -102,6 +136,9 @@ class PesticideForm extends StatelessWidget {
           label: context.l10n.pesticideRecurrenceLabel,
           suffix: context.l10n.daysSuffix,
           hint: '15',
+          hasError: recurrenceError != null,
+          errorText: recurrenceError,
+          onChanged: onRecurrenceChanged,
         ),
         const SizedBox(height: 4),
         EntryHintText(context.l10n.pesticideRecurrenceHint),

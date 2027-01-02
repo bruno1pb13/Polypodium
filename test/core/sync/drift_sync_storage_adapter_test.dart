@@ -597,6 +597,19 @@ void main() {
       expect(change.payload['extraData'], extra);
     });
 
+    test('a bloom entry round-trips', () async {
+      await adapter.applyRemoteChange(entryChange('e1', 'bloom'));
+      final row = await db.entriesDao.getById('e1');
+      expect(row!.type, EntryType.bloom);
+
+      await db.entriesDao.upsert(
+          row.toCompanion(false).copyWith(localRev: const Value(3)));
+      final change = (await adapter.localChangesSince(0,
+              limit: 100, deviceId: 'device-1'))
+          .single;
+      expect(change.payload['type'], 'bloom');
+    });
+
     test('an entry of an unknown type is skipped without failing the pull',
         () async {
       await adapter.applyRemoteChange(entryChange('e1', 'grafting'));

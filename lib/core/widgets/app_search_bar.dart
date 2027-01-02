@@ -48,6 +48,21 @@ class AppSearchBar<T> extends StatelessWidget {
                       ),
                       prefixIcon:
                           Icon(Icons.search, color: context.glass.fgMuted),
+                      // Only there when there is something to clear.
+                      suffixIcon: ValueListenableBuilder(
+                        valueListenable: controller,
+                        builder: (context, value, _) => value.text.isEmpty
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                icon: Icon(Icons.close,
+                                    color: context.glass.fgMuted),
+                                tooltip: context.l10n.clearSearch,
+                                onPressed: () {
+                                  controller.clear();
+                                  onChanged('');
+                                },
+                              ),
+                      ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 15),
                     ),

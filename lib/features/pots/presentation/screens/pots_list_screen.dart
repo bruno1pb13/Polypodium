@@ -9,12 +9,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/app_search_bar.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/pot_with_plants.dart';
 import '../providers/pots_providers.dart';
 import '../providers/pots_search_providers.dart';
-import '../widgets/pot_actions.dart';
 import '../widgets/pot_ui.dart';
 import 'add_edit_pot_screen.dart';
 import 'pot_detail_screen.dart';
@@ -244,9 +243,9 @@ class PotListItem extends ConsumerWidget {
                             ? context.glass.fgMuted
                             : colorScheme.onSurfaceVariant,
                         tooltip: l10n.waterPot,
-                        onPressed: () => waterPotPlants(
+                        onPressed: () => waterPlants(
                           context,
-                          ref.read(entryMutationsProvider),
+                          ref,
                           [for (final p in active) p.plant.id],
                         ),
                       ),

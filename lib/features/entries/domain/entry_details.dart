@@ -33,6 +33,7 @@ sealed class EntryDetails {
       EntryType.pesticide => PesticideDetails._fromJson(decoded),
       EntryType.repotting => RepottingDetails._fromJson(decoded),
       EntryType.harvest => HarvestDetails._fromJson(decoded),
+      EntryType.bloom => BloomDetails._fromJson(decoded),
       _ => null,
     };
   }
@@ -40,6 +41,24 @@ sealed class EntryDetails {
   /// JSON to store in [EntryModel.extraData], or null when there is nothing
   /// worth storing.
   String? encode() => isEmpty ? null : jsonEncode(toJson());
+
+  /// [original] with [edited] in place of what this version read from it as
+  /// [read]. Keys written by newer versions are kept.
+  static String? rewrite(
+      String? original, EntryDetails? read, EntryDetails? edited) {
+    final json = <String, dynamic>{};
+    if (original != null) {
+      try {
+        final decoded = jsonDecode(original);
+        if (decoded is Map<String, dynamic>) json.addAll(decoded);
+      } on FormatException {
+        // Nothing worth keeping.
+      }
+    }
+    read?.toJson().keys.forEach(json.remove);
+    if (edited != null && !edited.isEmpty) json.addAll(edited.toJson());
+    return json.isEmpty ? null : jsonEncode(json);
+  }
 
   bool get isEmpty;
 
@@ -152,6 +171,8 @@ final class PesticideDetails extends EntryDetails {
   final List<PesticideProduct> products;
 
   /// Days until the next application; drives the plant's pesticide reminder.
+  /// Older versions could save 0, which left the plant due forever: read as
+  /// no recurrence.
   final int? recurrenceDays;
 
   const PesticideDetails({this.products = const [], this.recurrenceDays});
@@ -168,9 +189,7 @@ final class PesticideDetails extends EntryDetails {
                       : null,
                 ))
             .toList(),
-        recurrenceDays: (json['recurrenceDays'] is num)
-            ? (json['recurrenceDays'] as num).toInt()
-            : null,
+        recurrenceDays: _positiveInt(json['recurrenceDays']),
       );
 
   /// Shortcut for the reminder bookkeeping, which only has the raw column.
@@ -383,6 +402,32 @@ final class HarvestDetails extends EntryDetails {
   @override
   int get hashCode => Object.hash(quantity, unit, duringCarencia);
 }
+
+/// `{"stage": String}` — optional, a [BloomStage] name.
+final class BloomDetails extends EntryDetails {
+  final BloomStage? stage;
+
+  const BloomDetails({this.stage});
+
+  factory BloomDetails._fromJson(Map<String, dynamic> json) =>
+      BloomDetails(stage: BloomStage.fromName(_string(json['stage'])));
+
+  @override
+  bool get isEmpty => stage == null;
+
+  @override
+  Map<String, dynamic> toJson() => {if (stage != null) 'stage': stage!.name};
+
+  @override
+  bool operator ==(Object other) =>
+      other is BloomDetails && other.stage == stage;
+
+  @override
+  int get hashCode => stage.hashCode;
+}
+
+int? _positiveInt(Object? value) =>
+    value is num && value >= 1 ? value.toInt() : null;
 
 String? _string(Object? value) => value is String ? value : null;
 

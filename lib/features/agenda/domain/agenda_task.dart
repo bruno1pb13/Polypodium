@@ -1,6 +1,8 @@
 import '../../../core/enums.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../plants/domain/plant_model.dart';
 import '../../reminders/domain/reminder_model.dart';
+import 'agenda_postponements.dart';
 
 enum AgendaTaskKind { irrigation, pesticide, care }
 
@@ -18,13 +20,36 @@ class AgendaTask {
   /// Positive = days overdue, 0 = due today, negative = days until due.
   final int daysRelative;
 
+  /// Days between one time and the next.
+  final int? intervalDays;
+
+  /// When it was last done, if ever.
+  final DateTime? doneAt;
+
+  /// Whether [dueDate] is a day the user moved the task to.
+  final bool isPostponed;
+
   const AgendaTask({
     required this.plant,
     required this.kind,
     required this.entryType,
     required this.dueDate,
     required this.daysRelative,
+    this.intervalDays,
+    this.doneAt,
+    this.isPostponed = false,
   });
+
+  /// Identifies the task across rebuilds of the agenda.
+  String get key => '${plant.plant.id}-${kind.name}-${entryType.name}';
+
+  /// The day [days] after the task is due, or after today if that has
+  /// already passed.
+  DateTime dayAfter(int days) {
+    final now = DateTime.now();
+    final from = isDue ? now : dueDate;
+    return DateTime(from.year, from.month, from.day + days);
+  }
 
   AgendaBucket get bucket => daysRelative > 0
       ? AgendaBucket.overdue
@@ -44,11 +69,14 @@ const agendaHorizonDays = 7;
 /// recurring reminders. Sorted most overdue first, then by due date; ties
 /// by task kind and plant nickname.
 ///
+/// Tasks in [postponements] are due on the day they were moved to.
+///
 /// The due-date math is the one the plant model and [ReminderStatus] already
 /// do (calendar days, like the notifications).
 List<AgendaTask> buildAgendaTasks({
   required List<PlantWithSpecies> plants,
   required List<ReminderStatus> reminders,
+  AgendaPostponements postponements = const AgendaPostponements(),
 }) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
@@ -62,26 +90,45 @@ List<AgendaTask> buildAgendaTasks({
   };
 
   final tasks = <AgendaTask>[];
+  void add(
+    PlantWithSpecies plant,
+    AgendaTaskKind kind,
+    EntryType type,
+    int daysRelative, {
+    required int? intervalDays,
+    required DateTime? doneAt,
+  }) {
+    AgendaTask task(int days, {required bool isPostponed}) => AgendaTask(
+          plant: plant,
+          kind: kind,
+          entryType: type,
+          dueDate: dayAt(days),
+          daysRelative: days,
+          intervalDays: intervalDays,
+          doneAt: doneAt,
+          isPostponed: isPostponed,
+        );
+    var result = task(daysRelative, isPostponed: false);
+    if (postponements.untilOf(result.key, doneAt) case final until?) {
+      final days = calendarDaysBetween(until, now);
+      // Never brings a task forward.
+      if (days < daysRelative) result = task(days, isPostponed: true);
+    }
+    if (inRange(result.daysRelative)) tasks.add(result);
+  }
+
   for (final p in active.values) {
     final irrigation = p.daysRelativeToSchedule;
-    if (irrigation != null && inRange(irrigation)) {
-      tasks.add(AgendaTask(
-        plant: p,
-        kind: AgendaTaskKind.irrigation,
-        entryType: EntryType.irrigation,
-        dueDate: dayAt(irrigation),
-        daysRelative: irrigation,
-      ));
+    if (irrigation != null) {
+      add(p, AgendaTaskKind.irrigation, EntryType.irrigation, irrigation,
+          intervalDays: p.effectiveFrequencyDays,
+          doneAt: p.plant.lastIrrigatedAt);
     }
     final pesticide = p.pesticideDaysRelative;
-    if (pesticide != null && inRange(pesticide)) {
-      tasks.add(AgendaTask(
-        plant: p,
-        kind: AgendaTaskKind.pesticide,
-        entryType: EntryType.pesticide,
-        dueDate: dayAt(pesticide),
-        daysRelative: pesticide,
-      ));
+    if (pesticide != null) {
+      add(p, AgendaTaskKind.pesticide, EntryType.pesticide, pesticide,
+          intervalDays: p.plant.pesticideReapplicationDays,
+          doneAt: p.plant.lastPesticideAppliedAt);
     }
   }
 
@@ -89,15 +136,9 @@ List<AgendaTask> buildAgendaTasks({
     if (!status.reminder.enabled) continue;
     final plant = active[status.reminder.plantId];
     if (plant == null) continue;
-    final days = status.daysRelative(now);
-    if (!inRange(days)) continue;
-    tasks.add(AgendaTask(
-      plant: plant,
-      kind: AgendaTaskKind.care,
-      entryType: status.reminder.entryType,
-      dueDate: status.dueDate,
-      daysRelative: days,
-    ));
+    add(plant, AgendaTaskKind.care, status.reminder.entryType,
+        status.daysRelative(now),
+        intervalDays: status.reminder.intervalDays, doneAt: status.lastDoneAt);
   }
 
   tasks.sort((a, b) {

@@ -1,5 +1,6 @@
 import '../../../core/enums.dart';
 import '../../agenda/domain/agenda_task.dart';
+import '../../entries/domain/active_conditions.dart';
 import '../../entries/domain/entry_model.dart';
 import '../../plants/domain/plant_model.dart';
 
@@ -61,8 +62,8 @@ GardenOverview buildGardenOverview({
   ];
   final activeIds = {for (final p in active) p.plant.id};
 
-  final pests = _activeConditions(conditionEntries, EntryType.pest);
-  final chlorosis = _activeConditions(conditionEntries, EntryType.chlorosis);
+  final pests = plantsWithActiveCondition(conditionEntries, EntryType.pest);
+  final chlorosis = plantsWithActiveCondition(conditionEntries, EntryType.chlorosis);
   bool hasIssue(PlantWithSpecies p) =>
       p.needsWatering ||
       p.needsPesticideReapplication ||
@@ -101,14 +102,3 @@ GardenOverview buildGardenOverview({
 }
 
 const _unscheduled = -1 << 30;
-
-/// Plants whose latest [type] entry (newest first in [entries]) is active.
-Set<String> _activeConditions(List<EntryModel> entries, EntryType type) {
-  final seen = <String>{};
-  final active = <String>{};
-  for (final e in entries) {
-    if (e.type != type || !seen.add(e.plantId)) continue;
-    if ((e.numericValue ?? 1) > 0) active.add(e.plantId);
-  }
-  return active;
-}

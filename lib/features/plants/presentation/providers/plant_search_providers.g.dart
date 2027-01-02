@@ -41,7 +41,7 @@ final class PlantSearchQueryProvider
   }
 }
 
-String _$plantSearchQueryHash() => r'253e815c1b32167df85402581e64df3f8ff2bc5e';
+String _$plantSearchQueryHash() => r'e0d91e228c99619db8deb0c82cdf0d27dffa2ba6';
 
 abstract class _$PlantSearchQuery extends $Notifier<String> {
   String build();
@@ -88,7 +88,7 @@ final class PlantSortOptionNotifierProvider
 }
 
 String _$plantSortOptionNotifierHash() =>
-    r'7061a02f0c90a141c16ff2193720224ea851487f';
+    r'bfcaf7f1451a362e40986b1106134b638bab8e87';
 
 abstract class _$PlantSortOptionNotifier extends $Notifier<PlantSortOption> {
   PlantSortOption build();
@@ -199,4 +199,4 @@ final class FilteredSortedPlantsProvider extends $FunctionalProvider<
 }
 
 String _$filteredSortedPlantsHash() =>
-    r'c3fe42f77e5e602599cf615ca7d59a4b276e87fb';
+    r'4463627e70f057ab4f2d6d1da09c6b4fcd1caa45';

@@ -6,8 +6,8 @@ import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/widgets/app_search_bar.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../labels/presentation/screens/plant_labels_screen.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
@@ -19,6 +19,8 @@ import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../domain/plant_filters.dart';
+import '../widgets/plant_filter_bar.dart';
 import '../widgets/plant_list_item.dart';
 import 'add_edit_plant_screen.dart';
 import 'plant_detail_screen.dart';
@@ -87,35 +89,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           await notifier.delete(id);
       }
     }
-    ref.read(plantSelectionProvider.notifier).state = {};
+    _clearSelection();
+  }
+
+  void _clearSelection() =>
+      ref.read(plantSelectionProvider.notifier).state = {};
+
+  /// Adds every plant listed (so, with a search or filter, the matches).
+  void _selectAll() {
+    final listed = ref.read(filteredSortedPlantsProvider).value ?? const [];
+    final selection = ref.read(plantSelectionProvider.notifier);
+    selection.state = {
+      ...selection.state,
+      for (final p in listed) p.plant.id,
+    };
+  }
+
+  void _clearSearchAndFilters() {
+    _searchController.clear();
+    ref.read(plantSearchQueryProvider.notifier).setQuery('');
+    ref
+        .read(plantFiltersProvider.notifier)
+        .update((_) => const PlantFilters());
   }
 
   Future<void> _waterSelected(Set<String> plantIds) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    try {
-      await ref.read(entryMutationsProvider).recordIrrigation(plantIds);
-      ref.read(plantSelectionProvider.notifier).state = {};
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordedForPlants(plantIds.length)),
-        duration: const Duration(seconds: 2),
-      ));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordError('$e')),
-        backgroundColor: Colors.red,
-      ));
+    final watered = await waterPlants(context, ref, plantIds);
+    if (watered && mounted) {
+      _clearSelection();
     }
   }
 
   Future<void> _bulkEntryForSelected(Set<String> plantIds) async {
-    await Navigator.push(
+    final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => AddEntryScreen.bulk(plantIds: plantIds.toList()),
       ),
     );
-    if (mounted) ref.read(plantSelectionProvider.notifier).state = {};
+    // Backing out of the entry keeps the selection for another try.
+    if (saved == true && mounted) _clearSelection();
   }
 
   /// Labels follow the list's order, not the order of selection.
@@ -132,7 +145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         builder: (_) => PlantLabelsScreen(plantIds: [...ordered, ...rest]),
       ),
     );
-    if (mounted) ref.read(plantSelectionProvider.notifier).state = {};
+    if (mounted) _clearSelection();
   }
 
   Future<void> _scanLabel() async {
@@ -158,13 +171,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => PopScope(
+        canPop: ref.watch(plantSelectionProvider).isEmpty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _clearSelection();
+        },
+        child: _buildScaffold(context),
+      );
+
+  Widget _buildScaffold(BuildContext context) {
     final plantsAsync = ref.watch(filteredSortedPlantsProvider);
     final selectedIds = ref.watch(plantSelectionProvider);
     final isSelectionMode = selectedIds.isNotEmpty;
     final workspace = ref.watch(activeWorkspaceProvider);
     final syncState = ref.watch(syncNotifierProvider);
     final showArchived = ref.watch(plantShowArchivedNotifierProvider);
+    final sort = ref.watch(plantSortOptionNotifierProvider);
+    final hasFilters = ref.watch(plantFiltersProvider).isNotEmpty;
     final hasAnyPlant =
         ref.watch(plantsWithSpeciesProvider).value?.isNotEmpty ?? false;
     final scanner = ref.watch(labelScannerProvider);
@@ -181,14 +204,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               leading: IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.cancelSelection,
-                onPressed: () =>
-                    ref.read(plantSelectionProvider.notifier).state = {},
+                onPressed: _clearSelection,
               ),
               title: Text(
-                context.l10n.selectedCount(selectedIds.length),
+                // The actions leave no room for the words on a phone.
+                MediaQuery.sizeOf(context).width < 600
+                    ? '${selectedIds.length}'
+                    : context.l10n.selectedCount(selectedIds.length),
+                semanticsLabel: context.l10n.selectedCount(selectedIds.length),
                 style: const TextStyle(color: Colors.white),
               ),
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.select_all),
+                  tooltip: context.l10n.selectAllPlants,
+                  onPressed: _selectAll,
+                ),
                 IconButton(
                   icon: const Icon(Icons.water_drop_outlined),
                   tooltip: context.l10n.waterSelected,
@@ -301,24 +332,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         .setSortOption(option);
                   },
                   sortOptions: [
-                    PopupMenuItem(
+                    CheckedPopupMenuItem(
                       value: PlantSortOption.wateringNeeds,
+                      checked: sort == PlantSortOption.wateringNeeds,
                       child: Text(context.l10n.sortWateringNeeds),
                     ),
-                    PopupMenuItem(
+                    CheckedPopupMenuItem(
                       value: PlantSortOption.nameAZ,
+                      checked: sort == PlantSortOption.nameAZ,
                       child: Text(context.l10n.sortNameAZ),
                     ),
-                    PopupMenuItem(
+                    CheckedPopupMenuItem(
                       value: PlantSortOption.nameZA,
+                      checked: sort == PlantSortOption.nameZA,
                       child: Text(context.l10n.sortNameZA),
                     ),
-                    PopupMenuItem(
+                    CheckedPopupMenuItem(
                       value: PlantSortOption.lastWatered,
+                      checked: sort == PlantSortOption.lastWatered,
                       child: Text(context.l10n.sortLastWatered),
                     ),
-                    PopupMenuItem(
+                    CheckedPopupMenuItem(
                       value: PlantSortOption.dateAdded,
+                      checked: sort == PlantSortOption.dateAdded,
                       child: Text(context.l10n.sortDateAdded),
                     ),
                     const PopupMenuDivider(),
@@ -331,6 +367,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ],
                 ),
+                if (hasAnyPlant) const PlantFilterBar(),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _refresh,
@@ -354,12 +391,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 child: SizedBox(
                                   height: constraints.maxHeight,
-                                  child: _searchController.text.isNotEmpty
-                                      ? Center(
-                                          child: Text(
-                                              context.l10n.noPlantsFound,
-                                              style: TextStyle(
-                                                  color: context.glass.fg)))
+                                  child: _searchController.text.isNotEmpty ||
+                                          hasFilters
+                                      ? _NoMatchesState(
+                                          hasFilters: hasFilters,
+                                          onClear: _clearSearchAndFilters,
+                                        )
                                       : !showArchived && hasAnyPlant
                                           ? const _AllArchivedState()
                                           : const _EmptyState(),
@@ -448,6 +485,46 @@ class _AllArchivedState extends StatelessWidget {
             Text(context.l10n.allPlantsArchivedHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: context.glass.fgMuted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when the search or the filters leave no plant to list.
+class _NoMatchesState extends StatelessWidget {
+  const _NoMatchesState({required this.hasFilters, required this.onClear});
+
+  final bool hasFilters;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off, size: 64, color: context.glass.tint(0.4)),
+            const SizedBox(height: 16),
+            Text(hasFilters ? l10n.noPlantsMatchFilters : l10n.noPlantsFound,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.glass.fg, fontSize: 16)),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: onClear,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context.glass.fg,
+                side: BorderSide(color: context.glass.outline),
+                minimumSize: const Size(48, 48),
+              ),
+              child: Text(hasFilters
+                  ? l10n.clearSearchAndFilters
+                  : l10n.clearSearch),
+            ),
           ],
         ),
       ),

@@ -7,6 +7,9 @@ import '../../../core/storage/photo_storage.dart';
 import '../domain/entry_model.dart';
 import 'entries_dao.dart';
 
+/// The type-specific columns of an entry.
+typedef EntryData = ({double? numericValue, String? extraData});
+
 class EntriesRepository {
   EntriesRepository(AppDatabase db, this._photoStorage)
       : _db = db,
@@ -81,21 +84,31 @@ class EntriesRepository {
   /// Saves the edited [note] and photos of the existing entry [entryId].
   /// [photoPaths] is the entry's whole photo list, in order: kept photos by
   /// their current path, new ones by their saved copy. The first is the
-  /// entry's own photo; dropped photos are deleted, rows and files. Returns
-  /// false, changing nothing, when the entry is gone.
+  /// entry's own photo; dropped photos are deleted, rows and files. [date]
+  /// and [data] replace the entry's when given. Returns false, changing
+  /// nothing, when the entry is gone.
   Future<bool> edit(String entryId,
-      {required String? note, required List<String> photoPaths}) async {
+      {required String? note,
+      required List<String> photoPaths,
+      DateTime? date,
+      EntryData? data}) async {
     final removed = <String>[];
     final edited = await _db.transaction(() async {
       final row = await _dao.getById(entryId);
       if (row == null || row.deletedAt != null) return false;
       final now = DateTime.now();
       final own = photoPaths.firstOrNull;
-      if (row.note != note || row.photoPath != own) {
+      final edited = row.copyWith(
+        note: Value(note),
+        photoPath: Value(own),
+        date: date ?? row.date,
+        numericValue:
+            Value(data == null ? row.numericValue : data.numericValue),
+        extraData: Value(data == null ? row.extraData : data.extraData),
+      );
+      if (edited != row) {
         final rev = await _db.syncMetaDao.nextRev();
-        await _dao.upsert(row.toCompanion(false).copyWith(
-              note: Value(note),
-              photoPath: Value(own),
+        await _dao.upsert(edited.toCompanion(false).copyWith(
               updatedAt: Value(now),
               localRev: Value(rev),
               deviceId: Value(_db.deviceId),

@@ -128,7 +128,7 @@ void main() {
     await next(tester);
     await next(tester);
     expect(find.text('Ativar lembretes'), findsNothing);
-    expect(find.textContaining('não envia notificações'), findsOneWidget);
+    expect(find.textContaining('enquanto o app está aberto'), findsOneWidget);
   },
       variant: const TargetPlatformVariant(
           {TargetPlatform.linux, TargetPlatform.windows}));

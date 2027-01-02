@@ -32,7 +32,9 @@ enum EntryType {
   other,
   history,
   repotting,
-  harvest;
+  harvest,
+  // New types go last: notification ids use the index.
+  bloom;
 
   /// Unknown or missing names (rows written by a newer client) yield null;
   /// callers skip such rows instead of failing.
@@ -41,7 +43,7 @@ enum EntryType {
 
   /// Whether an entry of this type can be recorded for a whole pot at once
   /// (one entry per plant in it): care given to the pot as a whole. Per-plant
-  /// measurements and events (height, harvest, repotting, history) are not.
+  /// measurements and events (height, harvest, bloom, repotting, history) are not.
   bool get isPotCompatible => potCompatibleEntryTypes.contains(this);
 }
 
@@ -57,6 +59,17 @@ const potCompatibleEntryTypes = {
   EntryType.observation,
   EntryType.other,
 };
+
+/// How far along a flowering is (see BloomDetails). Persisted by name.
+enum BloomStage {
+  buds,
+  open,
+  fading;
+
+  /// Missing or unknown names (a newer client's stage) yield null.
+  static BloomStage? fromName(String? name) =>
+      BloomStage.values.asNameMap()[name];
+}
 
 /// Unit of a harvested quantity (see HarvestDetails). Persisted by name.
 enum HarvestUnit {
@@ -387,6 +400,7 @@ extension EntryTypeX on EntryType {
         EntryType.history => l10n.entryTypeHistory,
         EntryType.repotting => l10n.entryTypeRepotting,
         EntryType.harvest => l10n.entryTypeHarvest,
+        EntryType.bloom => l10n.entryTypeBloom,
       };
 
   String get emoji => switch (this) {
@@ -402,6 +416,15 @@ extension EntryTypeX on EntryType {
         EntryType.history => '📜',
         EntryType.repotting => '🪴',
         EntryType.harvest => '🧺',
+        EntryType.bloom => '🌸',
+      };
+}
+
+extension BloomStageX on BloomStage {
+  String label(AppLocalizations l10n) => switch (this) {
+        BloomStage.buds => l10n.bloomStageBuds,
+        BloomStage.open => l10n.bloomStageOpen,
+        BloomStage.fading => l10n.bloomStageFading,
       };
 }
 

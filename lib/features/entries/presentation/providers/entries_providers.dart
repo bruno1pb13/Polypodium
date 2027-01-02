@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -96,6 +97,20 @@ EntriesRepository entriesRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 EntryMutations entryMutations(Ref ref) => EntryMutations(ref);
 
+/// Entries just created by [EntryMutations.createMany], with what is needed
+/// to take them back (see [EntryMutations.undoCreate]).
+class CreatedEntries {
+  const CreatedEntries({
+    this.entries = const [],
+    this.lastIrrigatedBefore = const {},
+  });
+
+  final List<EntryModel> entries;
+
+  /// Last watering of each plant watered by [entries], as it was before.
+  final Map<String, DateTime?> lastIrrigatedBefore;
+}
+
 /// Entry create/delete plus their side effects (plant status refresh, sync
 /// trigger). Lives in a keepAlive provider so in-flight work survives the
 /// autoDispose lifecycle of the notifiers/screens that initiate it — an
@@ -116,34 +131,50 @@ class EntryMutations {
   /// With [reminderIntervalDays], entries of a [reminderEntryTypes] type also
   /// set their plant's recurring reminder for that type to that interval
   /// (see [RemindersRepository.setInterval]).
-  Future<void> createMany(List<EntryModel> entries,
+  ///
+  /// All or nothing: a batch that fails half way leaves no entry behind, so
+  /// it can be tried again without repeating any. Returns what [undoCreate] takes back.
+  Future<CreatedEntries> createMany(List<EntryModel> entries,
       {int? reminderIntervalDays}) async {
-    if (entries.isEmpty) return;
+    if (entries.isEmpty) return const CreatedEntries();
     entries = [for (final e in entries) await _withFromPot(e)];
     final entriesRepo = _ref.read(entriesRepositoryProvider);
     final plantsRepo = _ref.read(plantsRepositoryProvider);
+    final lastIrrigatedBefore = <String, DateTime?>{};
     var needsReschedule = false;
-    for (final entry in entries) {
-      await entriesRepo.create(entry);
-      if (reminderIntervalDays != null &&
-          reminderEntryTypes.contains(entry.type)) {
-        await _ref
-            .read(remindersRepositoryProvider)
-            .setInterval(entry.plantId, entry.type, reminderIntervalDays);
-      }
-      if (entry.type == EntryType.irrigation) {
-        await plantsRepo.refreshPlantStatus(entry.plantId, reschedule: false);
-        needsReschedule = true;
-      } else if (entry.type == EntryType.pesticide) {
-        await plantsRepo.refreshPesticideStatus(entry.plantId,
-            reschedule: false);
-        needsReschedule = true;
-      } else if (reminderEntryTypes.contains(entry.type)) {
-        // Moves the derived due date of a recurring reminder of this type.
-        needsReschedule = true;
+    Future<void> write() async {
+      for (final entry in entries) {
+        await entriesRepo.create(entry);
+        if (reminderIntervalDays != null &&
+            reminderEntryTypes.contains(entry.type)) {
+          await _ref
+              .read(remindersRepositoryProvider)
+              .setInterval(entry.plantId, entry.type, reminderIntervalDays);
+        }
+        if (entry.type == EntryType.irrigation) {
+          final before =
+              (await plantsRepo.getById(entry.plantId))?.lastIrrigatedAt;
+          lastIrrigatedBefore.putIfAbsent(entry.plantId, () => before);
+          // A watering recorded late never moves the last one back, even
+          // when that one's entry is gone.
+          if (before == null || !before.isAfter(entry.date)) {
+            await plantsRepo.refreshPlantStatus(entry.plantId,
+                reschedule: false);
+            needsReschedule = true;
+          }
+        } else if (entry.type == EntryType.pesticide) {
+          await plantsRepo.refreshPesticideStatus(entry.plantId,
+              reschedule: false);
+          needsReschedule = true;
+        } else if (reminderEntryTypes.contains(entry.type)) {
+          // Moves the derived due date of a recurring reminder of this type.
+          needsReschedule = true;
+        }
       }
     }
-    if (needsReschedule) await plantsRepo.rescheduleNotifications();
+
+    await _ref.read(appDatabaseProvider).transaction(write);
+    if (needsReschedule) await _reschedule();
     for (final entry in entries) {
       if (entry.type == EntryType.repotting) {
         await _applyNewSoil(entry);
@@ -154,6 +185,30 @@ class EntryMutations {
     if (entries.any((e) => e.type == EntryType.irrigation)) {
       _ref.read(reviewPrompterProvider)?.recordWatering().catchError((_) {});
     }
+    return CreatedEntries(
+        entries: entries, lastIrrigatedBefore: lastIrrigatedBefore);
+  }
+
+  /// Takes back [created]: removes exactly those entries and puts each
+  /// plant's last watering back to what it was. Not for entries that move
+  /// the plant (a repotting with a new soil or pot) or set its pesticide
+  /// reminder.
+  Future<void> undoCreate(CreatedEntries created) async {
+    if (created.entries.isEmpty) return;
+    final entriesRepo = _ref.read(entriesRepositoryProvider);
+    final plantsRepo = _ref.read(plantsRepositoryProvider);
+    await _ref.read(appDatabaseProvider).transaction(() async {
+      for (final entry in created.entries) {
+        await entriesRepo.delete(entry.id);
+      }
+      for (final MapEntry(key: plantId, value: before)
+          in created.lastIrrigatedBefore.entries) {
+        await plantsRepo.refreshPlantStatus(plantId,
+            reschedule: false, notBefore: before);
+      }
+    });
+    await _reschedule();
+    _triggerSync();
   }
 
   /// Saves the plant with the soil picked on a repotting [entry], through
@@ -198,7 +253,7 @@ class EntryMutations {
   }
 
   /// Records a plain irrigation entry, dated now, for each of [plantIds].
-  Future<void> recordIrrigation(Iterable<String> plantIds) {
+  Future<CreatedEntries> recordIrrigation(Iterable<String> plantIds) {
     final now = DateTime.now();
     return createMany([
       for (final plantId in plantIds)
@@ -212,16 +267,21 @@ class EntryMutations {
     ]);
   }
 
-  /// Saves the edited note and photos of the existing entry [entryId] (see
-  /// [EntriesRepository.edit]). The new photos' files are deleted if the
-  /// entry is gone by then.
+  /// Saves the edited note, photos, [date] and type-specific [data] of the
+  /// existing entry [entryId] (see [EntriesRepository.edit]) and recomputes
+  /// what the plant derives from them. The new photos' files are deleted if
+  /// the entry is gone by then.
   Future<void> edit(String entryId,
       {required String? note,
       required List<String> photoPaths,
-      Iterable<String> newPhotoPaths = const []}) async {
-    final edited = await _ref
-        .read(entriesRepositoryProvider)
-        .edit(entryId, note: note, photoPaths: photoPaths);
+      Iterable<String> newPhotoPaths = const [],
+      DateTime? date,
+      EntryData? data}) async {
+    final repo = _ref.read(entriesRepositoryProvider);
+    final changesPlant = date != null || data != null;
+    final before = changesPlant ? await repo.getById(entryId) : null;
+    final edited = await repo.edit(entryId,
+        note: note, photoPaths: photoPaths, date: date, data: data);
     if (!edited) {
       final storage = _ref.read(photoStorageProvider);
       for (final path in newPhotoPaths) {
@@ -229,7 +289,24 @@ class EntryMutations {
       }
       return;
     }
+    if (before != null) await _refreshAfterEdit(before);
     _triggerSync();
+  }
+
+  Future<void> _refreshAfterEdit(EntryModel before) async {
+    final plantsRepo = _ref.read(plantsRepositoryProvider);
+    if (before.type == EntryType.irrigation) {
+      final last = (await plantsRepo.getById(before.plantId))?.lastIrrigatedAt;
+      // A last watering other than this one stands, even without an entry.
+      await plantsRepo.refreshPlantStatus(before.plantId,
+          reschedule: false, notBefore: last == before.date ? null : last);
+    } else if (before.type == EntryType.pesticide) {
+      await plantsRepo.refreshPesticideStatus(before.plantId,
+          reschedule: false);
+    } else if (!reminderEntryTypes.contains(before.type)) {
+      return;
+    }
+    await _reschedule();
   }
 
   Future<void> delete(String id) async {
@@ -248,6 +325,16 @@ class EntryMutations {
       await _ref.read(plantsRepositoryProvider).rescheduleNotifications();
     }
     _triggerSync();
+  }
+
+  /// Moves the reminders after entries were saved. They are saved by then, so
+  /// a notification failure must not read as the entries having failed.
+  Future<void> _reschedule() async {
+    try {
+      await _ref.read(plantsRepositoryProvider).rescheduleNotifications();
+    } catch (e) {
+      debugPrint('[EntryMutations] reschedule: $e');
+    }
   }
 
   /// Trigger immediate sync if logged in.

@@ -5,8 +5,8 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../agenda/domain/agenda_task.dart';
 import '../../../agenda/presentation/screens/agenda_screen.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
 import '../../domain/garden_overview.dart';
@@ -20,26 +20,6 @@ class DashboardTodayCard extends ConsumerWidget {
   final GardenOverview overview;
 
   const DashboardTodayCard({super.key, required this.overview});
-
-  Future<void> _water(
-      BuildContext context, WidgetRef ref, List<String> plantIds) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    try {
-      await ref.read(entryMutationsProvider).recordIrrigation(plantIds);
-      messenger.showSnackBar(SnackBar(
-        content: Text(plantIds.length == 1
-            ? l10n.irrigationRecorded
-            : l10n.irrigationRecordedForPlants(plantIds.length)),
-        duration: const Duration(seconds: 2),
-      ));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.irrigationRecordError('$e')),
-        backgroundColor: Colors.red,
-      ));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,7 +61,7 @@ class DashboardTodayCard extends ConsumerWidget {
             for (final task in tasks.take(_tasksShown))
               _TaskRow(
                 task: task,
-                onWater: () => _water(context, ref, [task.plant.plant.id]),
+                onWater: () => waterPlants(context, ref, [task.plant.plant.id]),
               ),
           if (tasks.length > _tasksShown)
             Padding(
@@ -106,7 +86,7 @@ class DashboardTodayCard extends ConsumerWidget {
               child: FilledButton.tonalIcon(
                 icon: const Icon(Icons.water_drop_outlined),
                 label: Text('${l10n.waterAll} (${dueIrrigation.length})'),
-                onPressed: () => _water(context, ref, dueIrrigation),
+                onPressed: () => waterPlants(context, ref, dueIrrigation),
               ),
             ),
           ],

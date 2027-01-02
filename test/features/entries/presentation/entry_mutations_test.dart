@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:polypodium/core/database/app_database.dart';
+import 'package:polypodium/core/database/database_provider.dart';
 import 'package:polypodium/core/enums.dart';
 import 'package:polypodium/features/entries/data/entries_repository.dart';
 import 'package:polypodium/features/entries/domain/entry_model.dart';
@@ -20,6 +23,7 @@ void main() {
   late MockPlantsRepository plantsRepo;
   late MockEntriesRepository entriesRepo;
   late MockRemindersRepository remindersRepo;
+  late AppDatabase db;
   late ProviderContainer container;
 
   setUpAll(() {
@@ -46,14 +50,21 @@ void main() {
         reschedule: any(named: 'reschedule'))).thenAnswer((_) async {});
     when(() => plantsRepo.rescheduleNotifications()).thenAnswer((_) async {});
 
+    when(() => plantsRepo.getById(any())).thenAnswer((_) async => null);
+
+    db = AppDatabase.forTesting(NativeDatabase.memory());
     container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWithValue(db),
       plantsRepositoryProvider.overrideWithValue(plantsRepo),
       entriesRepositoryProvider.overrideWithValue(entriesRepo),
       remindersRepositoryProvider.overrideWithValue(remindersRepo),
     ]);
   });
 
-  tearDown(() => container.dispose());
+  tearDown(() async {
+    container.dispose();
+    await db.close();
+  });
 
   test('recordIrrigation creates one entry per plant and reschedules once',
       () async {

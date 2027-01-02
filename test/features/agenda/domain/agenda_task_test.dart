@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/enums.dart';
+import 'package:polypodium/features/agenda/domain/agenda_postponements.dart';
 import 'package:polypodium/features/agenda/domain/agenda_task.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/reminders/domain/reminder_model.dart';
@@ -177,5 +180,93 @@ void main() {
         'b:fertilizer',
       ],
     );
+  });
+
+  group('postponed tasks', () {
+    final now = DateTime.now();
+    DateTime inDays(int days) => DateTime(now.year, now.month, now.day + days);
+
+    List<AgendaTask> postponed(
+      PlantWithSpecies p,
+      int days, {
+      required DateTime? doneAt,
+      List<ReminderStatus> reminders = const [],
+      String key = 'p-irrigation-irrigation',
+    }) =>
+        buildAgendaTasks(
+          plants: [p],
+          reminders: reminders,
+          postponements: AgendaPostponements({
+            key: AgendaPostponement(until: inDays(days), doneAt: doneAt),
+          }),
+        );
+
+    test('are due on the day they were moved to', () {
+      final last = daysAgo(5);
+      final task =
+          postponed(plant('p', lastIrrigatedAt: last), 3, doneAt: last).single;
+      expect(task.daysRelative, -3);
+      expect(task.dueDate, inDays(3));
+      expect(task.isPostponed, isTrue);
+      expect(task.bucket, AgendaBucket.upcoming);
+    });
+
+    test('count as late from that day on', () {
+      final last = daysAgo(20);
+      final task =
+          postponed(plant('p', lastIrrigatedAt: last), -2, doneAt: last)
+              .single;
+      expect(task.daysRelative, 2);
+    });
+
+    test('leave the agenda when moved past its horizon', () {
+      final last = daysAgo(5);
+      expect(postponed(plant('p', lastIrrigatedAt: last), 10, doneAt: last),
+          isEmpty);
+    });
+
+    test('follow the schedule again once the care is done', () {
+      final task = postponed(
+              plant('p', lastIrrigatedAt: daysAgo(3)), 5,
+              doneAt: daysAgo(9))
+          .single;
+      expect(task.daysRelative, 0);
+      expect(task.isPostponed, isFalse);
+    });
+
+    test('never come forward', () {
+      final last = daysAgo(0);
+      final task =
+          postponed(plant('p', lastIrrigatedAt: last), 1, doneAt: last).single;
+      expect(task.daysRelative, -3);
+      expect(task.isPostponed, isFalse);
+    });
+
+    test('work for recurring reminders', () {
+      final last = daysAgo(30);
+      final task = postponed(plant('p', lastIrrigatedAt: null, frequency: null), 1,
+          doneAt: last,
+          key: 'p-care-fertilizer',
+          reminders: [
+            reminder('p', EntryType.fertilizer, 10, lastDoneAt: last),
+          ]).single;
+      expect(task.daysRelative, -1);
+    });
+
+    test('survive being saved, minus the ones long past', () {
+      final doneAt = DateTime(2026, 5, 1, 8, 30);
+      final json = AgendaPostponements({
+        'a': AgendaPostponement(until: inDays(3), doneAt: doneAt),
+        'b': AgendaPostponement(until: inDays(1), doneAt: null),
+        'old': AgendaPostponement(until: inDays(-200), doneAt: null),
+      }).toJson();
+      final read = AgendaPostponements.fromJson(jsonDecode(jsonEncode(json)));
+      expect(read.byTask, {
+        'a': AgendaPostponement(until: inDays(3), doneAt: doneAt),
+        'b': AgendaPostponement(until: inDays(1), doneAt: null),
+      });
+      expect(AgendaPostponements.fromJson(['junk']).byTask, isEmpty);
+      expect(AgendaPostponements.fromJson({'a': 3}).byTask, isEmpty);
+    });
   });
 }

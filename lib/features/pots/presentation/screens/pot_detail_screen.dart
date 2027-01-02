@@ -5,7 +5,7 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/adaptive_layout.dart';
-import '../../../entries/presentation/providers/entries_providers.dart';
+import '../../../entries/presentation/watering_actions.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../plants/domain/plant_model.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
@@ -39,9 +39,9 @@ class PotDetailScreen extends ConsumerWidget {
                 IconButton(
                   icon: const Icon(Icons.water_drop_outlined),
                   tooltip: l10n.waterPot,
-                  onPressed: () => waterPotPlants(
+                  onPressed: () => waterPlants(
                     context,
-                    ref.read(entryMutationsProvider),
+                    ref,
                     [for (final p in pot.activePlants) p.plant.id],
                   ),
                 ),
