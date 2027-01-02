@@ -1,5 +1,12 @@
 import '../../../core/enums.dart';
 
+/// A species' names in one line. The scientific name is optional (stored as
+/// an empty string).
+String speciesLabel(String popularName, String scientificName) =>
+    scientificName.trim().isEmpty
+        ? popularName
+        : '$popularName ($scientificName)';
+
 class SpeciesModel {
   final String id;
   final String scientificName;
@@ -34,6 +41,8 @@ class SpeciesModel {
     this.deletedAt,
     this.localRev = 0,
   }) : updatedAt = updatedAt ?? createdAt;
+
+  String get label => speciesLabel(popularName, scientificName);
 
   /// Whether any field of the care sheet is filled in.
   bool get hasCareInfo =>

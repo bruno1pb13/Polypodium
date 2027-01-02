@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-
   "navMyPlants": "My Plants",
   "navAgenda": "Agenda",
   "navSpecies": "Species",
@@ -8,7 +7,6 @@
   "navSoils": "Soils",
   "navDefensivos": "Pesticides",
   "navSettings": "Settings",
-
   "cancel": "Cancel",
   "delete": "Delete",
   "deleteAction": "Delete",
@@ -43,41 +41,32 @@
   "nameRequired": "Enter a name",
   "nameLabel": "Name",
   "descriptionLabel": "Description",
-
   "introSkip": "Skip",
   "introGetStarted": "Get started",
   "introWelcomeTitle": "Welcome to Polypodium",
   "introWelcomeBody": "A care journal for your plant collection: what each one needs, everything you've done for it and when it's time to water, all in one place. Getting started takes less than a minute.",
-  "introPlantsTitle": "Organize your garden",
-  "introPlantsBody": "Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.",
   "introRemindersTitle": "Watering reminders",
   "introRemindersBody": "Get a notification when it's time to water, following each plant's own schedule, at the time of day you choose.",
   "introRemindersTimeLabel": "Remind me at",
   "introRemindersEnable": "Turn on reminders",
   "introRemindersEnabled": "Reminders on!",
   "introRemindersLaterNote": "You can change this anytime in Settings.",
-  "introSyncTitle": "Your data, your way",
-  "introSyncBody": "Everything works offline, right away. When you want more, connect to a Polypodium server.",
-
   "dateFormatPattern": "M/d/yyyy",
   "@dateFormatPattern": {
     "description": "Date pattern used for dates embedded in persisted history notes"
   },
-
   "daysCount": "{days, plural, one{{days} day} other{{days} days}}",
   "@daysCount": {
     "placeholders": {
       "days": {"type": "int"}
     }
   },
-
   "errorGeneric": "Error: {error}",
   "@errorGeneric": {
     "placeholders": {
       "error": {"type": "String"}
     }
   },
-
   "syncDownloaded": "{count, plural, one{1 update synced} other{{count} updates synced}}",
   "@syncDownloaded": {
     "placeholders": {
@@ -110,7 +99,6 @@
   "autoSyncOffSubtitle": "Disabled — sync manually",
   "localWorkspaceNoSync": "Local workspace — does not sync",
   "manageWorkspaces": "Manage workspaces",
-
   "errorSessionExpired": "Session expired. Please sign in again.",
   "errorSyncReceive": "Error receiving data from the server",
   "errorSyncSend": "Error sending data to the server",
@@ -122,7 +110,6 @@
   "errorServerCommunication": "Error communicating with the server",
   "errorSpeciesInUse": "A species with linked plants cannot be deleted.",
   "errorSoilInUse": "A soil with linked plants cannot be deleted.",
-
   "locationUnsupportedPlatform": "Geolocation is not supported on Linux desktop.",
   "locationServiceDisabled": "GPS is turned off. Enable it and try again.",
   "locationPermissionDenied": "Location permission denied.",
@@ -133,7 +120,6 @@
       "error": {"type": "String"}
     }
   },
-
   "galleryPermissionDenied": "Permission to access the gallery was denied",
   "imageSavedToGallery": "Image saved to gallery",
   "imageSaveError": "Error saving image: {error}",
@@ -149,7 +135,6 @@
     }
   },
   "saveToGallery": "Save to gallery",
-
   "irrigationChannelName": "Watering",
   "irrigationChannelDescription": "Watering reminders for your plants",
   "irrigationNotificationTitle": "Time to water! 🌿",
@@ -172,7 +157,6 @@
       "count": {"type": "int"}
     }
   },
-
   "pesticideChannelName": "Pesticides",
   "pesticideChannelDescription": "Pesticide reapplication reminders",
   "pesticideNotificationTitle": "Time to reapply! 🧪",
@@ -299,7 +283,6 @@
   },
   "deleteReminderTitle": "Delete reminder?",
   "deleteReminderBody": "The diary entries are kept; only the reminder is removed.",
-
   "historyPlantAdded": "Plant added to the system:",
   "historyFieldNickname": "Nickname",
   "historyFieldSpecies": "Species",
@@ -315,7 +298,6 @@
     }
   },
   "historyUpdatedHeader": "Updated information:",
-
   "searchPlantsHint": "Search plants...",
   "searchSpeciesHint": "Search species...",
   "searchSoilsHint": "Search soils...",
@@ -333,7 +315,6 @@
   "sortOldestFirst": "Oldest first",
   "sortByType": "By type",
   "sortTooltip": "Sort",
-
   "errorLoadingPlants": "Error loading plants: {error}",
   "@errorLoadingPlants": {
     "placeholders": {
@@ -392,7 +373,6 @@
     }
   },
   "deleteSelected": "Delete selected",
-
   "bulkEntryButton": "Bulk entry",
   "waterSelected": "Water selected",
   "bulkEntrySelected": "Add entry for selected",
@@ -407,7 +387,6 @@
   "plantsAtLocationHint": "Assign this location to a plant to see it here.",
   "noPlantsOfSpecies": "No plants of this species",
   "plantsOfSpeciesHint": "Add a plant of this species to see it here.",
-
   "editPlant": "Edit plant",
   "newPlant": "New plant",
   "addPlant": "Add plant",
@@ -421,7 +400,6 @@
   "nicknameRequired": "Enter a nickname",
   "speciesRequired": "Select a species",
   "selectSpeciesFromList": "Select a species from the list",
-  "selectSoilType": "Select a soil type",
   "newSoilType": "New soil type",
   "newLocation": "New location",
   "irrigationFrequencyLabel": "Watering frequency (days)",
@@ -431,7 +409,6 @@
   "locationLabel": "Location",
   "acquisitionDateLabel": "Acquisition date",
   "acquiredOnLabel": "Acquired on",
-
   "plantNotFound": "Plant not found",
   "soilLabel": "Soil",
   "needsWater": "Needs water!",
@@ -478,7 +455,6 @@
       "days": {"type": "int"}
     }
   },
-
   "entryTypeIrrigation": "Watering",
   "entryTypeFertilizer": "Fertilizing",
   "entryTypePruning": "Pruning",
@@ -490,7 +466,6 @@
   "entryTypeOther": "Other",
   "entryTypeHistory": "History",
   "entryTypeRepotting": "Repotting",
-
   "newEntryTitle": "New Entry",
   "newBulkEntryTitle": "{count, plural, one{New entry ({count} plant)} other{New entry ({count} plants)}}",
   "@newBulkEntryTitle": {
@@ -586,7 +561,6 @@
       "count": {"type": "int"}
     }
   },
-
   "viewDiary": "Diary",
   "viewCharts": "Charts",
   "viewPhotos": "Photos",
@@ -612,7 +586,6 @@
     }
   },
   "chartIdealLabel": "Ideal",
-
   "editSpecies": "Edit species",
   "newSpecies": "New species",
   "addSpecies": "Add species",
@@ -623,12 +596,10 @@
   "recommendedSoils": "Recommended soils",
   "speciesFieldLabel": "Species",
   "speciesSearchFieldHint": "Search the official or local database...",
-  "speciesCustomHelper": "Can't find it? Tap + to add your own species.",
   "noSpeciesFound": "No species found",
   "noSpeciesRegistered": "No species registered",
   "tapToAddSpecies": "Tap + to add a new species.",
   "deleteSpeciesTitle": "Delete species?",
-  "deleteSpeciesBody": "Plants linked to this species will not be affected.",
   "floraBrasilBanner": "Using official data from Flora e Funga do Brasil (JBRJ).",
   "totalSpeciesAvailable": "Total species available: {count}",
   "@totalSpeciesAvailable": {
@@ -651,7 +622,6 @@
       "error": {"type": "String"}
     }
   },
-
   "speciesCareTitle": "Species care",
   "lightLabel": "Light",
   "lightFullSun": "Full sun",
@@ -675,7 +645,6 @@
     }
   },
   "careNotesLabel": "Care notes",
-
   "soilSandy": "Sandy",
   "soilClay": "Clay",
   "soilLoamy": "Loam",
@@ -710,7 +679,6 @@
   "soilSucculentMixDesc": "High drainage. 50% organic and 50% sand or perlite.",
   "soilCoconutFiberDesc": "Improves aeration and keeps moisture controlled.",
   "soilManureDesc": "Rich organic fertilizer. Always use it decomposed.",
-
   "editSoil": "Edit soil",
   "newSoil": "New Soil",
   "createSoil": "Create soil",
@@ -734,8 +702,6 @@
   "noSoilsRegistered": "No soil types registered",
   "tapToAddSoil": "Tap + to add a soil type.",
   "deleteSoilTitle": "Delete soil?",
-  "deleteSoilBody": "Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.",
-
   "editDefensivo": "Edit pesticide",
   "newDefensivo": "New Pesticide",
   "createDefensivo": "Create pesticide",
@@ -763,7 +729,6 @@
   "tapToAddDefensivo": "Tap + to add a pesticide.",
   "deleteDefensivoTitle": "Delete pesticide?",
   "deleteDefensivoBody": "Records that already used this pesticide will not be affected.",
-
   "editLocation": "Edit location",
   "addLocation": "Add location",
   "locationNameHint": "E.g.: Living room, Balcony, Bedroom",
@@ -783,7 +748,6 @@
   "tapToAddLocation": "Tap + to add a location.",
   "deleteLocationTitle": "Delete location?",
   "deleteLocationBody": "Plants linked to this location will not be deleted, but will be left without a location.",
-
   "settingsAppearance": "Appearance",
   "settingsSync": "Sync",
   "settingsData": "Data",
@@ -797,7 +761,6 @@
   "themeAuto": "Auto",
   "themeLight": "Light",
   "themeDark": "Dark",
-
   "noRemoteWorkspaces": "No remote workspace yet. To sync between devices, add one with the address of a Polypodium server. Don't have a server? The documentation shows how to run your own.",
   "addRemoteWorkspace": "Add remote workspace",
   "reconnectWorkspace": "Reconnect \"{name}\"",
@@ -833,7 +796,6 @@
     }
   },
   "serverAdministration": "Server administration",
-
   "serverAddressTitle": "Server address",
   "createFirstAccountTitle": "Create the server's first account",
   "migrateLocalDataTitle": "Migrate local data?",
@@ -851,7 +813,6 @@
   "unexpectedLoginError": "Unexpected error while signing in.",
   "unexpectedRegisterError": "Unexpected error while creating the account.",
   "unexpectedMigrateError": "Unexpected error while migrating the data.",
-
   "promoteToAdminTitle": "Promote to admin?",
   "demoteToMemberTitle": "Demote to member?",
   "promoteToAdminBody": "{email} will get full server administration access.",
@@ -933,7 +894,6 @@
   "roleAdmin": "Admin",
   "roleMember": "Member",
   "accountDisabled": "Disabled",
-
   "exportData": "Export data",
   "importData": "Import data",
   "exportDataSubtitle": "Creates a .zip file with the data and photos",
@@ -1268,7 +1228,6 @@
     }
   },
   "plantShortCodeHint": "Printed on the label. Type it in the plant search to find this plant without the QR code",
-
   "gardenMembers": "Garden members",
   "gardenPersonal": "Personal garden",
   "gardenOf": "{email}'s garden",
@@ -1552,12 +1511,6 @@
   "disconnectWorkspaceTitle": "Disconnect \"{name}\"?",
   "@disconnectWorkspaceTitle": {"placeholders": {"name": {"type": "String"}}},
   "renameWorkspaceHelper": "The name only changes on this device.",
-  "introDiaryTitle": "A diary for every plant",
-  "introDiaryBody": "Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.",
-  "introSyncOffline": "On this device only: no account, nothing leaves your phone or computer.",
-  "introSyncServer": "With a server: sync between devices, keep a backup and share gardens with other people.",
-  "introSyncLaterNote": "You can connect a server whenever you like, under Manage workspaces.",
-  "introPlatforms": "Available for Android, Windows and Linux.",
   "otherPlatformAndroidTitle": "Polypodium on your phone",
   "otherPlatformAndroidBody": "Take your garden with you: on Android you record care right next to the plant, scan labels with the camera and see today's watering in a home screen widget. Scan the code with your phone or open Google Play.",
   "otherPlatformAndroidAction": "Open Google Play",
@@ -1602,11 +1555,6 @@
   "weatherRemoteBody": "In this workspace the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server's administrator turns the analysis on and tunes it in Server administration.",
   "weatherRemoteOn": "The server has the weather forecast on.",
   "weatherRemoteOff": "The server has the weather forecast off, or couldn't be reached.",
-  "introWeatherTitle": "Watering that follows the weather",
-  "introWeatherBody": "If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.",
-  "introWeatherEnable": "Turn on the weather analysis",
-  "introWeatherEnabled": "Weather analysis on!",
-  "introWeatherLaterNote": "Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.",
   "remindersBlockedTitle": "Notifications are blocked",
   "remindersBlockedBody": "The system doesn't let Polypodium show notifications. Allow them to get your reminders.",
   "remindersAllow": "Allow",
@@ -1649,5 +1597,59 @@
   "@insecurePasswordBody": {"placeholders": {"host": {"type": "String"}}},
   "insecurePasswordConfirm": "Send anyway",
   "copyLocalToExistingBody": "This device has data saved only in the local workspace. Do you want to copy it to the garden you signed in to? People sharing that garden will see it too. What is already there doesn't change, and the local workspace stays on the device as it is.",
-  "copyLocalAction": "Copy"
+  "copyLocalAction": "Copy",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "What you filled in hasn't been saved yet.",
+  "discardChangesConfirm": "Discard",
+  "discardChangesKeep": "Keep editing",
+  "saveFailed": "Couldn't save. {reason}",
+  "@saveFailed": {"placeholders": {"reason": {"type": "String"}}},
+  "speciesUseTyped": "Use \"{name}\"",
+  "@speciesUseTyped": {"placeholders": {"name": {"type": "String"}}},
+  "speciesUseTypedHint": "Creates a species with this name",
+  "speciesFromGarden": "Already registered",
+  "speciesFromCommonPlants": "Common plant, with care suggestions",
+  "speciesFromFlora": "Flora do Brasil",
+  "speciesSuggestionsFilled": "We filled in general suggestions for {name}. Check them and adjust to your home.",
+  "@speciesSuggestionsFilled": {"placeholders": {"name": {"type": "String"}}},
+  "speciesFieldHelper": "Not listed? Type the name and tap Use.",
+  "scientificNameHelper": "Optional",
+  "speciesSuggestionsOnPlant": "The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.",
+  "@speciesSuggestionsOnPlant": {"placeholders": {"name": {"type": "String"}}},
+  "dontKnow": "I don't know",
+  "frequencyMissingNote": "Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:",
+  "frequencyFromSpeciesNote": "Left blank, the species' interval applies: {days}.",
+  "@frequencyFromSpeciesNote": {"placeholders": {"days": {"type": "String"}}},
+  "plantTypeSucculent": "Succulent or cactus",
+  "plantTypeFoliage": "Foliage",
+  "plantTypeFlower": "Flower",
+  "plantTypeVegetable": "Vegetables and herbs",
+  "frequencyQuickPick": "{type}: {days}",
+  "@frequencyQuickPick": {"placeholders": {"type": {"type": "String"}, "days": {"type": "String"}}},
+  "lastWateringLabel": "Last watering",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday",
+  "otherDay": "Another day",
+  "daysAgoCount": "{days, plural, one{{days} day ago} other{{days} days ago}}",
+  "@daysAgoCount": {"placeholders": {"days": {"type": "int"}}},
+  "plantPhotoOptional": "Photo (optional)",
+  "plantPhotoHint": "It becomes the first photo in the diary.",
+  "photoPickFailed": "Couldn't open the photo. Check the app's permission.",
+  "linkedPlantsTitle": "\"{name}\" is in use",
+  "@linkedPlantsTitle": {"placeholders": {"name": {"type": "String"}}},
+  "speciesInUseBody": "{count, plural, one{One plant is of this species, so it can't be deleted. Change the plant's species or delete the plant first:} other{{count} plants are of this species, so it can't be deleted. Change their species or delete them first:}}",
+  "@speciesInUseBody": {"placeholders": {"count": {"type": "int"}}},
+  "soilInUseBody": "{count, plural, one{One plant uses this soil, so it can't be deleted. Change the plant's soil or delete the plant first:} other{{count} plants use this soil, so it can't be deleted. Change their soil or delete them first:}}",
+  "@soilInUseBody": {"placeholders": {"count": {"type": "int"}}},
+  "deleteUnusedSpeciesBody": "No plant is of this species. Its care sheet will be deleted.",
+  "deleteUnusedSoilBody": "No plant uses this soil. Species that recommend it lose that recommendation.",
+  "introDataTitle": "Your data stays with you",
+  "introDataBody": "Everything works offline, with no account. Plants, photos and diary stay on this device.",
+  "introDataBackup": "Make a backup whenever you want, in Settings.",
+  "introDataServer": "Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.",
+  "introRemindersDenied": "The notification permission wasn't granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.",
+  "introRemindersUnsupported": "On a computer, reminders show up while the app is open. See the Agenda for what needs care each day.",
+  "introCareTitle": "Know when to care",
+  "locationWeatherHintTitle": "Adjust watering to the weather",
+  "locationWeatherHintBody": "With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings."
 }

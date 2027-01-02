@@ -13,6 +13,7 @@ import '../../data/plants_repository.dart';
 import '../../domain/plant_model.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../../pots/presentation/providers/pots_providers.dart';
+import '../../../soils/domain/soil_model.dart';
 import '../../../soils/presentation/providers/soils_providers.dart';
 import '../../../species/presentation/providers/species_providers.dart';
 import '../../../weather/presentation/providers/weather_providers.dart';
@@ -146,11 +147,12 @@ class PlantMutations {
       sb.writeln('• ${l10n.historyFieldNickname}: ${next.nickname}');
       if (species != null) {
         sb.writeln(
-            '• ${l10n.historyFieldSpecies}: ${species.popularName} (${species.scientificName})');
+            '• ${l10n.historyFieldSpecies}: ${species.label}');
       }
       final soil = await _ref.read(soilsRepositoryProvider).getAll().then(
           (list) => list.where((s) => s.id == next.soilId).firstOrNull);
-      sb.writeln('• ${l10n.historyFieldSoil}: ${soil?.name ?? l10n.unknown}');
+      sb.writeln(
+          '• ${l10n.historyFieldSoil}: ${_soilName(soil, next.soilId, l10n)}');
       if (location != null) {
         sb.writeln('• ${l10n.historyFieldLocation}: ${location.name}');
       }
@@ -190,7 +192,7 @@ class PlantMutations {
       final oldSoil = soilList.where((s) => s.id == old.soilId).firstOrNull;
       final nextSoil = soilList.where((s) => s.id == next.soilId).firstOrNull;
       changes.add(
-          '${l10n.historyFieldSoil}: ${oldSoil?.name ?? l10n.unknown} → ${nextSoil?.name ?? l10n.unknown}');
+          '${l10n.historyFieldSoil}: ${_soilName(oldSoil, old.soilId, l10n)} → ${_soilName(nextSoil, next.soilId, l10n)}');
     }
     if (old.locationId != next.locationId) {
       final locList = await _ref.read(locationsRepositoryProvider).getAll();
@@ -229,6 +231,10 @@ class PlantMutations {
     if (changes.isEmpty) return null;
     return '${l10n.historyUpdatedHeader}\n${changes.map((c) => '• $c').join('\n')}';
   }
+
+  String _soilName(SoilModel? soil, String soilId, AppLocalizations l10n) =>
+      soil?.name ??
+      (soilId == SoilModel.notInformedId ? l10n.notInformed : l10n.unknown);
 
   /// Nickname of the plant [id] (deleted ones included), for history notes.
   Future<String> _plantName(String? id, AppLocalizations l10n) async {

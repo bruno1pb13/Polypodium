@@ -59,14 +59,15 @@ class PlantDetailHeader extends ConsumerWidget {
                       color: context.glass.fgMuted,
                     ),
                   ),
-                  Text(
-                    pws!.species.scientificName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontStyle: FontStyle.italic,
-                      color: context.glass.fgFaint,
+                  if (pws!.species.scientificName.isNotEmpty)
+                    Text(
+                      pws!.species.scientificName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontStyle: FontStyle.italic,
+                        color: context.glass.fgFaint,
+                      ),
                     ),
-                  ),
                 ],
                 const SizedBox(height: 4),
                 Semantics(

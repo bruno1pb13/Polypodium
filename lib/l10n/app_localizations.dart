@@ -368,18 +368,6 @@ abstract class AppLocalizations {
   /// **'A care journal for your plant collection: what each one needs, everything you\'ve done for it and when it\'s time to water, all in one place. Getting started takes less than a minute.'**
   String get introWelcomeBody;
 
-  /// No description provided for @introPlantsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Organize your garden'**
-  String get introPlantsTitle;
-
-  /// No description provided for @introPlantsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.'**
-  String get introPlantsBody;
-
   /// No description provided for @introRemindersTitle.
   ///
   /// In en, this message translates to:
@@ -415,18 +403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this anytime in Settings.'**
   String get introRemindersLaterNote;
-
-  /// No description provided for @introSyncTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your data, your way'**
-  String get introSyncTitle;
-
-  /// No description provided for @introSyncBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything works offline, right away. When you want more, connect to a Polypodium server.'**
-  String get introSyncBody;
 
   /// Date pattern used for dates embedded in persisted history notes
   ///
@@ -1430,12 +1406,6 @@ abstract class AppLocalizations {
   /// **'Select a species from the list'**
   String get selectSpeciesFromList;
 
-  /// No description provided for @selectSoilType.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a soil type'**
-  String get selectSoilType;
-
   /// No description provided for @newSoilType.
   ///
   /// In en, this message translates to:
@@ -2306,12 +2276,6 @@ abstract class AppLocalizations {
   /// **'Search the official or local database...'**
   String get speciesSearchFieldHint;
 
-  /// No description provided for @speciesCustomHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t find it? Tap + to add your own species.'**
-  String get speciesCustomHelper;
-
   /// No description provided for @noSpeciesFound.
   ///
   /// In en, this message translates to:
@@ -2335,12 +2299,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete species?'**
   String get deleteSpeciesTitle;
-
-  /// No description provided for @deleteSpeciesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants linked to this species will not be affected.'**
-  String get deleteSpeciesBody;
 
   /// No description provided for @floraBrasilBanner.
   ///
@@ -2803,12 +2761,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete soil?'**
   String get deleteSoilTitle;
-
-  /// No description provided for @deleteSoilBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.'**
-  String get deleteSoilBody;
 
   /// No description provided for @editDefensivo.
   ///
@@ -5546,42 +5498,6 @@ abstract class AppLocalizations {
   /// **'The name only changes on this device.'**
   String get renameWorkspaceHelper;
 
-  /// No description provided for @introDiaryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A diary for every plant'**
-  String get introDiaryTitle;
-
-  /// No description provided for @introDiaryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.'**
-  String get introDiaryBody;
-
-  /// No description provided for @introSyncOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device only: no account, nothing leaves your phone or computer.'**
-  String get introSyncOffline;
-
-  /// No description provided for @introSyncServer.
-  ///
-  /// In en, this message translates to:
-  /// **'With a server: sync between devices, keep a backup and share gardens with other people.'**
-  String get introSyncServer;
-
-  /// No description provided for @introSyncLaterNote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can connect a server whenever you like, under Manage workspaces.'**
-  String get introSyncLaterNote;
-
-  /// No description provided for @introPlatforms.
-  ///
-  /// In en, this message translates to:
-  /// **'Available for Android, Windows and Linux.'**
-  String get introPlatforms;
-
   /// No description provided for @otherPlatformAndroidTitle.
   ///
   /// In en, this message translates to:
@@ -5822,36 +5738,6 @@ abstract class AppLocalizations {
   /// **'The server has the weather forecast off, or couldn\'t be reached.'**
   String get weatherRemoteOff;
 
-  /// No description provided for @introWeatherTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Watering that follows the weather'**
-  String get introWeatherTitle;
-
-  /// No description provided for @introWeatherBody.
-  ///
-  /// In en, this message translates to:
-  /// **'If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.'**
-  String get introWeatherBody;
-
-  /// No description provided for @introWeatherEnable.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on the weather analysis'**
-  String get introWeatherEnable;
-
-  /// No description provided for @introWeatherEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Weather analysis on!'**
-  String get introWeatherEnabled;
-
-  /// No description provided for @introWeatherLaterNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
-  String get introWeatherLaterNote;
-
   /// No description provided for @remindersBlockedTitle.
   ///
   /// In en, this message translates to:
@@ -6073,6 +5959,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy'**
   String get copyLocalAction;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you filled in hasn\'t been saved yet.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardChangesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChangesConfirm;
+
+  /// No description provided for @discardChangesKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeep;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. {reason}'**
+  String saveFailed(String reason);
+
+  /// No description provided for @speciesUseTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"{name}\"'**
+  String speciesUseTyped(String name);
+
+  /// No description provided for @speciesUseTypedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a species with this name'**
+  String get speciesUseTypedHint;
+
+  /// No description provided for @speciesFromGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered'**
+  String get speciesFromGarden;
+
+  /// No description provided for @speciesFromCommonPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Common plant, with care suggestions'**
+  String get speciesFromCommonPlants;
+
+  /// No description provided for @speciesFromFlora.
+  ///
+  /// In en, this message translates to:
+  /// **'Flora do Brasil'**
+  String get speciesFromFlora;
+
+  /// No description provided for @speciesSuggestionsFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'We filled in general suggestions for {name}. Check them and adjust to your home.'**
+  String speciesSuggestionsFilled(String name);
+
+  /// No description provided for @speciesFieldHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed? Type the name and tap Use.'**
+  String get speciesFieldHelper;
+
+  /// No description provided for @scientificNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get scientificNameHelper;
+
+  /// No description provided for @speciesSuggestionsOnPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.'**
+  String speciesSuggestionsOnPlant(String name);
+
+  /// No description provided for @dontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get dontKnow;
+
+  /// No description provided for @frequencyMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:'**
+  String get frequencyMissingNote;
+
+  /// No description provided for @frequencyFromSpeciesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Left blank, the species\' interval applies: {days}.'**
+  String frequencyFromSpeciesNote(String days);
+
+  /// No description provided for @plantTypeSucculent.
+  ///
+  /// In en, this message translates to:
+  /// **'Succulent or cactus'**
+  String get plantTypeSucculent;
+
+  /// No description provided for @plantTypeFoliage.
+  ///
+  /// In en, this message translates to:
+  /// **'Foliage'**
+  String get plantTypeFoliage;
+
+  /// No description provided for @plantTypeFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get plantTypeFlower;
+
+  /// No description provided for @plantTypeVegetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables and herbs'**
+  String get plantTypeVegetable;
+
+  /// No description provided for @frequencyQuickPick.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {days}'**
+  String frequencyQuickPick(String type, String days);
+
+  /// No description provided for @lastWateringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watering'**
+  String get lastWateringLabel;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get otherDay;
+
+  /// No description provided for @daysAgoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{{days} day ago} other{{days} days ago}}'**
+  String daysAgoCount(int days);
+
+  /// No description provided for @plantPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get plantPhotoOptional;
+
+  /// No description provided for @plantPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It becomes the first photo in the diary.'**
+  String get plantPhotoHint;
+
+  /// No description provided for @photoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the photo. Check the app\'s permission.'**
+  String get photoPickFailed;
+
+  /// No description provided for @linkedPlantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is in use'**
+  String linkedPlantsTitle(String name);
+
+  /// No description provided for @speciesInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant is of this species, so it can\'t be deleted. Change the plant\'s species or delete the plant first:} other{{count} plants are of this species, so it can\'t be deleted. Change their species or delete them first:}}'**
+  String speciesInUseBody(int count);
+
+  /// No description provided for @soilInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant uses this soil, so it can\'t be deleted. Change the plant\'s soil or delete the plant first:} other{{count} plants use this soil, so it can\'t be deleted. Change their soil or delete them first:}}'**
+  String soilInUseBody(int count);
+
+  /// No description provided for @deleteUnusedSpeciesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant is of this species. Its care sheet will be deleted.'**
+  String get deleteUnusedSpeciesBody;
+
+  /// No description provided for @deleteUnusedSoilBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant uses this soil. Species that recommend it lose that recommendation.'**
+  String get deleteUnusedSoilBody;
+
+  /// No description provided for @introDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays with you'**
+  String get introDataTitle;
+
+  /// No description provided for @introDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works offline, with no account. Plants, photos and diary stay on this device.'**
+  String get introDataBody;
+
+  /// No description provided for @introDataBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a backup whenever you want, in Settings.'**
+  String get introDataBackup;
+
+  /// No description provided for @introDataServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.'**
+  String get introDataServer;
+
+  /// No description provided for @introRemindersDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification permission wasn\'t granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.'**
+  String get introRemindersDenied;
+
+  /// No description provided for @introRemindersUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer, reminders show up while the app is open. See the Agenda for what needs care each day.'**
+  String get introRemindersUnsupported;
+
+  /// No description provided for @introCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when to care'**
+  String get introCareTitle;
+
+  /// No description provided for @locationWeatherHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust watering to the weather'**
+  String get locationWeatherHintTitle;
+
+  /// No description provided for @locationWeatherHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.'**
+  String get locationWeatherHintBody;
 }
 
 class _AppLocalizationsDelegate

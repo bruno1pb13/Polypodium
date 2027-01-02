@@ -6,15 +6,24 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/emoji_text.dart';
+import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/save_error.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../soils/presentation/providers/soils_providers.dart';
 import '../../domain/species_model.dart';
+import '../../domain/species_option.dart';
+import '../../domain/starter_species.dart';
 import '../providers/species_providers.dart';
 import '../widgets/species_autocomplete.dart';
 
+/// Creates or edits a species. Pops with the saved [SpeciesModel].
 class AddSpeciesScreen extends ConsumerStatefulWidget {
   final SpeciesModel? species;
 
-  const AddSpeciesScreen({super.key, this.species});
+  /// Starts a new species with this popular name.
+  final String? initialName;
+
+  const AddSpeciesScreen({super.key, this.species, this.initialName});
 
   @override
   ConsumerState<AddSpeciesScreen> createState() => _AddSpeciesScreenState();
@@ -34,14 +43,34 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
   Set<int> _floweringMonths = {};
   bool _saving = false;
 
+  /// The common plant whose care values were suggested, if any.
+  StarterSpecies? _suggestion;
+
+  /// One id per form, so trying a failed save again can't duplicate it.
+  late final String _id = widget.species?.id ?? const Uuid().v4();
+  late final Object _initial;
+
   bool get _isEditing => widget.species != null;
+
+  Object _snapshot() => (
+        _scientificCtrl.text,
+        _popularCtrl.text,
+        _frequencyCtrl.text,
+        _careNotesCtrl.text,
+        (_soilIds.toList()..sort()).join(','),
+        _light,
+        _humidity,
+        _petToxicity,
+        (_floweringMonths.toList()..sort()).join(','),
+      );
 
   @override
   void initState() {
     super.initState();
     final s = widget.species;
     _scientificCtrl = TextEditingController(text: s?.scientificName ?? '');
-    _popularCtrl = TextEditingController(text: s?.popularName ?? '');
+    _popularCtrl = TextEditingController(
+        text: s?.popularName ?? widget.initialName ?? '');
     _frequencyCtrl = TextEditingController(
       text: s?.defaultIrrigationFrequencyDays?.toString() ?? '',
     );
@@ -51,6 +80,7 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
     _petToxicity = s?.petToxicity ?? PetToxicity.unknown;
     _floweringMonths = {...?s?.floweringMonths};
     _careNotesCtrl = TextEditingController(text: s?.careNotes ?? '');
+    _initial = _snapshot();
   }
 
   @override
@@ -62,8 +92,45 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
     super.dispose();
   }
 
+  void _onOptionSelected(SpeciesOption option) {
+    setState(() {
+      _popularCtrl.text = option.popularName;
+      _scientificCtrl.text = option.scientificName;
+      _suggestCare(option is StarterSpeciesOption ? option.starter : null);
+    });
+  }
+
+  /// Fills the care fields from [starter], leaving alone what the user set:
+  /// only an empty field, or one still holding the last suggestion, changes.
+  void _suggestCare(StarterSpecies? starter) {
+    final last = _suggestion;
+    final frequency = _frequencyCtrl.text.trim();
+    if (frequency.isEmpty || frequency == '${last?.wateringDays}') {
+      _frequencyCtrl.text = starter == null ? '' : '${starter.wateringDays}';
+    }
+    if (_light == null || _light == last?.light) _light = starter?.light;
+    if (_humidity == null || _humidity == last?.humidity) {
+      _humidity = starter?.humidity;
+    }
+    if (_petToxicity == PetToxicity.unknown ||
+        _petToxicity == last?.petToxicity) {
+      _petToxicity = starter?.petToxicity ?? PetToxicity.unknown;
+    }
+    _suggestion = starter;
+  }
+
   @override
   Widget build(BuildContext context) {
+    return UnsavedChangesGuard(
+      hasChanges: () => _snapshot() != _initial,
+      listenable: Listenable.merge(
+          [_scientificCtrl, _popularCtrl, _frequencyCtrl, _careNotesCtrl]),
+      saving: _saving,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final soilsAsync = ref.watch(soilsNotifierProvider);
 
     return Scaffold(
@@ -76,39 +143,39 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
         error: (e, _) => Center(child: Text(context.l10n.errorGeneric('$e'))),
         data: (soils) => Form(
           key: _formKey,
-          child: ListView(
+          child: FormScrollView(
             padding: const EdgeInsets.all(16),
             children: [
               SpeciesAutocomplete(
-                // On the species screen we only want to search the external
-                // dataset, not local species.
+                // On the species screen we only want to search for new
+                // species, not the ones already registered.
                 localSpecies: const [],
                 controller: _popularCtrl,
                 label: '${context.l10n.popularNameLabel} *',
-                onSelected: (_, popular, scientific) {
-                  setState(() {
-                    _popularCtrl.text = popular!;
-                    _scientificCtrl.text = scientific!;
-                  });
-                },
+                onSelected: _onOptionSelected,
                 validator: (v) => (v == null || v.trim().isEmpty)
                     ? context.l10n.requiredField
                     : null,
               ),
+              if (_suggestion != null) ...[
+                const SizedBox(height: 12),
+                _SuggestionNote(name: _popularCtrl.text),
+              ],
               const SizedBox(height: 16),
               TextFormField(
                 controller: _scientificCtrl,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  labelText: '${context.l10n.scientificNameLabel} *',
+                  labelText: context.l10n.scientificNameLabel,
                   hintText: context.l10n.scientificNameHint,
+                  helperText: context.l10n.scientificNameHelper,
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? context.l10n.requiredField
-                    : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _frequencyCtrl,
+                textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: context.l10n.defaultIrrigationFrequencyLabel,
                 ),
@@ -249,11 +316,11 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey)) return;
     setState(() => _saving = true);
     try {
       final species = SpeciesModel(
-        id: widget.species?.id ?? const Uuid().v4(),
+        id: _id,
         scientificName: _scientificCtrl.text.trim(),
         popularName: _popularCtrl.text.trim(),
         defaultIrrigationFrequencyDays:
@@ -272,8 +339,43 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
       );
       await ref.read(speciesNotifierProvider.notifier).save(species);
       if (mounted) Navigator.pop(context, species);
+    } catch (e) {
+      if (mounted) showSaveError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+}
+
+/// Says the care values below came from the app, not from the user.
+class _SuggestionNote extends StatelessWidget {
+  const _SuggestionNote({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.auto_awesome_outlined,
+              size: 20, color: scheme.onSecondaryContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              context.l10n.speciesSuggestionsFilled(name),
+              style: TextStyle(color: scheme.onSecondaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

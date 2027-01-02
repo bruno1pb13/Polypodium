@@ -76,7 +76,7 @@ final class SpeciesNotifierProvider
   SpeciesNotifier create() => SpeciesNotifier();
 }
 
-String _$speciesNotifierHash() => r'9c16f8c6f4f92d14dda500f1e63be388814c98c5';
+String _$speciesNotifierHash() => r'10a908157a42c1d2ca9c17fcfe12acbb1730bef9';
 
 abstract class _$SpeciesNotifier extends $StreamNotifier<List<SpeciesModel>> {
   Stream<List<SpeciesModel>> build();

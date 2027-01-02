@@ -145,13 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'A care journal for your plant collection: what each one needs, everything you\'ve done for it and when it\'s time to water, all in one place. Getting started takes less than a minute.';
 
   @override
-  String get introPlantsTitle => 'Organize your garden';
-
-  @override
-  String get introPlantsBody =>
-      'Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.';
-
-  @override
   String get introRemindersTitle => 'Watering reminders';
 
   @override
@@ -170,13 +163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get introRemindersLaterNote =>
       'You can change this anytime in Settings.';
-
-  @override
-  String get introSyncTitle => 'Your data, your way';
-
-  @override
-  String get introSyncBody =>
-      'Everything works offline, right away. When you want more, connect to a Polypodium server.';
 
   @override
   String get dateFormatPattern => 'M/d/yyyy';
@@ -815,9 +801,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectSpeciesFromList => 'Select a species from the list';
 
   @override
-  String get selectSoilType => 'Select a soil type';
-
-  @override
   String get newSoilType => 'New soil type';
 
   @override
@@ -1316,10 +1299,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search the official or local database...';
 
   @override
-  String get speciesCustomHelper =>
-      'Can\'t find it? Tap + to add your own species.';
-
-  @override
   String get noSpeciesFound => 'No species found';
 
   @override
@@ -1330,10 +1309,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteSpeciesTitle => 'Delete species?';
-
-  @override
-  String get deleteSpeciesBody =>
-      'Plants linked to this species will not be affected.';
 
   @override
   String get floraBrasilBanner =>
@@ -1589,10 +1564,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteSoilTitle => 'Delete soil?';
-
-  @override
-  String get deleteSoilBody =>
-      'Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.';
 
   @override
   String get editDefensivo => 'Edit pesticide';
@@ -3371,28 +3342,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renameWorkspaceHelper => 'The name only changes on this device.';
 
   @override
-  String get introDiaryTitle => 'A diary for every plant';
-
-  @override
-  String get introDiaryBody =>
-      'Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.';
-
-  @override
-  String get introSyncOffline =>
-      'On this device only: no account, nothing leaves your phone or computer.';
-
-  @override
-  String get introSyncServer =>
-      'With a server: sync between devices, keep a backup and share gardens with other people.';
-
-  @override
-  String get introSyncLaterNote =>
-      'You can connect a server whenever you like, under Manage workspaces.';
-
-  @override
-  String get introPlatforms => 'Available for Android, Windows and Linux.';
-
-  @override
   String get otherPlatformAndroidTitle => 'Polypodium on your phone';
 
   @override
@@ -3532,23 +3481,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server has the weather forecast off, or couldn\'t be reached.';
 
   @override
-  String get introWeatherTitle => 'Watering that follows the weather';
-
-  @override
-  String get introWeatherBody =>
-      'If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.';
-
-  @override
-  String get introWeatherEnable => 'Turn on the weather analysis';
-
-  @override
-  String get introWeatherEnabled => 'Weather analysis on!';
-
-  @override
-  String get introWeatherLaterNote =>
-      'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.';
-
-  @override
   String get remindersBlockedTitle => 'Notifications are blocked';
 
   @override
@@ -3681,4 +3613,187 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyLocalAction => 'Copy';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesBody => 'What you filled in hasn\'t been saved yet.';
+
+  @override
+  String get discardChangesConfirm => 'Discard';
+
+  @override
+  String get discardChangesKeep => 'Keep editing';
+
+  @override
+  String saveFailed(String reason) {
+    return 'Couldn\'t save. $reason';
+  }
+
+  @override
+  String speciesUseTyped(String name) {
+    return 'Use \"$name\"';
+  }
+
+  @override
+  String get speciesUseTypedHint => 'Creates a species with this name';
+
+  @override
+  String get speciesFromGarden => 'Already registered';
+
+  @override
+  String get speciesFromCommonPlants => 'Common plant, with care suggestions';
+
+  @override
+  String get speciesFromFlora => 'Flora do Brasil';
+
+  @override
+  String speciesSuggestionsFilled(String name) {
+    return 'We filled in general suggestions for $name. Check them and adjust to your home.';
+  }
+
+  @override
+  String get speciesFieldHelper => 'Not listed? Type the name and tap Use.';
+
+  @override
+  String get scientificNameHelper => 'Optional';
+
+  @override
+  String speciesSuggestionsOnPlant(String name) {
+    return 'The species $name will be created with general suggestions for watering, light and humidity. You can adjust everything later.';
+  }
+
+  @override
+  String get dontKnow => 'I don\'t know';
+
+  @override
+  String get frequencyMissingNote =>
+      'Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:';
+
+  @override
+  String frequencyFromSpeciesNote(String days) {
+    return 'Left blank, the species\' interval applies: $days.';
+  }
+
+  @override
+  String get plantTypeSucculent => 'Succulent or cactus';
+
+  @override
+  String get plantTypeFoliage => 'Foliage';
+
+  @override
+  String get plantTypeFlower => 'Flower';
+
+  @override
+  String get plantTypeVegetable => 'Vegetables and herbs';
+
+  @override
+  String frequencyQuickPick(String type, String days) {
+    return '$type: $days';
+  }
+
+  @override
+  String get lastWateringLabel => 'Last watering';
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayYesterday => 'Yesterday';
+
+  @override
+  String get otherDay => 'Another day';
+
+  @override
+  String daysAgoCount(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '$days day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plantPhotoOptional => 'Photo (optional)';
+
+  @override
+  String get plantPhotoHint => 'It becomes the first photo in the diary.';
+
+  @override
+  String get photoPickFailed =>
+      'Couldn\'t open the photo. Check the app\'s permission.';
+
+  @override
+  String linkedPlantsTitle(String name) {
+    return '\"$name\" is in use';
+  }
+
+  @override
+  String speciesInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plants are of this species, so it can\'t be deleted. Change their species or delete them first:',
+      one:
+          'One plant is of this species, so it can\'t be deleted. Change the plant\'s species or delete the plant first:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soilInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plants use this soil, so it can\'t be deleted. Change their soil or delete them first:',
+      one:
+          'One plant uses this soil, so it can\'t be deleted. Change the plant\'s soil or delete the plant first:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteUnusedSpeciesBody =>
+      'No plant is of this species. Its care sheet will be deleted.';
+
+  @override
+  String get deleteUnusedSoilBody =>
+      'No plant uses this soil. Species that recommend it lose that recommendation.';
+
+  @override
+  String get introDataTitle => 'Your data stays with you';
+
+  @override
+  String get introDataBody =>
+      'Everything works offline, with no account. Plants, photos and diary stay on this device.';
+
+  @override
+  String get introDataBackup => 'Make a backup whenever you want, in Settings.';
+
+  @override
+  String get introDataServer =>
+      'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.';
+
+  @override
+  String get introRemindersDenied =>
+      'The notification permission wasn\'t granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.';
+
+  @override
+  String get introRemindersUnsupported =>
+      'On a computer, reminders show up while the app is open. See the Agenda for what needs care each day.';
+
+  @override
+  String get introCareTitle => 'Know when to care';
+
+  @override
+  String get locationWeatherHintTitle => 'Adjust watering to the weather';
+
+  @override
+  String get locationWeatherHintBody =>
+      'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.';
 }

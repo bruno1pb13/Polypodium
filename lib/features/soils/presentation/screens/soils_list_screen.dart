@@ -9,6 +9,8 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../plants/presentation/widgets/linked_plants_dialog.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/soil_model.dart';
 import '../providers/soils_providers.dart';
@@ -162,7 +164,7 @@ class _SoilsListScreenState extends ConsumerState<SoilsListScreen> {
                                 builder: (_) => AddEditSoilScreen(soil: soils[i]),
                               ),
                             ),
-                            onDelete: () => _confirmDelete(context, ref, soils[i].id),
+                            onDelete: () => _confirmDelete(context, ref, soils[i]),
                           ),
                         );
                       },
@@ -188,13 +190,28 @@ class _SoilsListScreenState extends ConsumerState<SoilsListScreen> {
   Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
-    String id,
+    SoilModel soil,
   ) async {
+    // Deleting it is refused while any plant uses it, archived ones included.
+    final linked = (await ref.read(plantsRepositoryProvider).getAll())
+        .where((p) => p.soilId == soil.id)
+        .toList();
+    if (!context.mounted) return;
+    if (linked.isNotEmpty) {
+      await showLinkedPlantsDialog(
+        context,
+        name: soil.name,
+        body: context.l10n.soilInUseBody(linked.length),
+        plants: linked,
+      );
+      return;
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l10n.deleteSoilTitle),
-        content: Text(ctx.l10n.deleteSoilBody),
+        content: Text(ctx.l10n.deleteUnusedSoilBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -209,7 +226,7 @@ class _SoilsListScreenState extends ConsumerState<SoilsListScreen> {
     );
     if (confirmed == true) {
       try {
-        await ref.read(soilsNotifierProvider.notifier).delete(id);
+        await ref.read(soilsNotifierProvider.notifier).delete(soil.id);
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
