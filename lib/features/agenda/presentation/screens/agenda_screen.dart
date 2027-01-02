@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,12 +6,24 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../entries/domain/entry_model.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../entries/presentation/watering_actions.dart';
+import '../../../plants/domain/plant_filters.dart';
+import '../../../plants/domain/plant_model.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
+import '../../../plants/presentation/providers/plant_search_providers.dart';
+import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
+import '../../../plants/presentation/screens/home_screen.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
+import '../../../reminders/presentation/providers/reminders_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/agenda_task.dart';
 import '../providers/agenda_providers.dart';
@@ -36,6 +47,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   bool _recording = false;
 
   void _clearSelection() => setState(_selected.clear);
+
+  void _reload() {
+    reloadGarden(ref);
+    ref.invalidate(allRemindersProvider);
+  }
 
   void _toggle(AgendaTask task) => setState(() {
         if (!_selected.remove(task.key)) _selected.add(task.key);
@@ -154,139 +170,157 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     // A task done or moved meanwhile leaves the selection.
     _selected.retainAll(
         {for (final t in tasksAsync.value ?? const <AgendaTask>[]) t.key});
+    final active = ref
+        .watch(plantsWithSpeciesProvider)
+        .value
+        ?.where((p) => p.plant.isActive)
+        .toList();
+    final noSchedule =
+        active?.where((p) => p.scheduledFrequencyDays == null).length ?? 0;
     final dueIrrigation = (tasksAsync.value ?? const <AgendaTask>[])
         .where((t) => t.isDue && t.kind == AgendaTaskKind.irrigation)
         .map((t) => t.plant.plant.id)
         .toList();
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
+    return GlassScaffold(
+      title: context.l10n.navAgenda,
+      actions: [
+        IconButton(
+          icon: Icon(byLocation
+              ? Icons.calendar_today_outlined
+              : Icons.location_on_outlined),
+          tooltip: byLocation
+              ? context.l10n.agendaGroupByDay
+              : context.l10n.agendaGroupByLocation,
+          onPressed: ref.read(agendaByLocationProvider.notifier).toggle,
+        ),
+        if (dueIrrigation.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.water_drop_outlined),
+            tooltip: context.l10n.waterAll,
+            onPressed: () => waterPlants(context, ref, dueIrrigation),
+          ),
+      ],
       appBar: _selected.isNotEmpty
           ? _selectionBar(context, tasksAsync.value ?? const [])
-          : AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              iconTheme: IconThemeData(color: context.glass.fg),
-              title: Text(
-                context.l10n.navAgenda,
-                style: TextStyle(
-                  color: context.glass.fg,
-                  fontWeight: FontWeight.w600,
-                  shadows: [
-                    Shadow(
-                      color: context.glass.shadow(Colors.black45),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                IconButton(
-                  icon: Icon(byLocation
-                      ? Icons.calendar_today_outlined
-                      : Icons.location_on_outlined),
-                  tooltip: byLocation
-                      ? context.l10n.agendaGroupByDay
-                      : context.l10n.agendaGroupByLocation,
-                  onPressed: ref.read(agendaByLocationProvider.notifier).toggle,
-                ),
-                if (dueIrrigation.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(Icons.water_drop_outlined),
-                    tooltip: context.l10n.waterAll,
-                    onPressed: () => waterPlants(context, ref, dueIrrigation),
+          : null,
+      body: tasksAsync.when(
+        skipLoadingOnReload: true,
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.glass.fg),
+        ),
+        error: (e, _) => ErrorState(error: e, onRetry: _reload),
+        data: (tasks) {
+          if (tasks.isEmpty) return _emptyState(active, noSchedule);
+          return LayoutBuilder(builder: (context, constraints) {
+            final buckets = [
+              for (final bucket in AgendaBucket.values)
+                if (tasks.any((t) => t.bucket == bucket)) bucket,
+            ];
+            final columns = !byLocation &&
+                    constraints.maxWidth >= kTwoPaneBreakpoint
+                ? buckets
+                : const <AgendaBucket>[];
+            if (columns.length < 2) {
+              final rows = [
+                ...byLocation
+                    ? _rowsByLocation(context, tasks)
+                    : _rows(context, tasks),
+                if (noSchedule > 0)
+                  _NoScheduleNote(count: noSchedule, onTap: _openNoSchedule),
+              ];
+              return ListView.builder(
+                padding: EdgeInsets.symmetric(
+                  horizontal: centeredGutter(constraints.maxWidth, 760,
+                      gutter: 0),
+                ).copyWith(top: 8, bottom: 80),
+                itemCount: rows.length,
+                itemBuilder: (ctx, i) => rows[i],
+              );
+            }
+            // Wide: one column per section, side by side.
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final bucket in columns)
+                  Expanded(
+                    child: Builder(builder: (context) {
+                      final rows = [
+                        ..._rows(context, [
+                          for (final t in tasks)
+                            if (t.bucket == bucket) t,
+                        ]),
+                        if (noSchedule > 0 && bucket == columns.last)
+                          _NoScheduleNote(
+                              count: noSchedule, onTap: _openNoSchedule),
+                      ];
+                      return ListView.builder(
+                        primary: false,
+                        padding:
+                            const EdgeInsets.only(top: 8, bottom: 80),
+                        itemCount: rows.length,
+                        itemBuilder: (ctx, i) => rows[i],
+                      );
+                    }),
                   ),
               ],
-            ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: tasksAsync.when(
-              loading: () => Center(
-                child: CircularProgressIndicator(color: context.glass.fg),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  context.l10n.errorGeneric('$e'),
-                  style: TextStyle(color: context.glass.fg),
-                ),
-              ),
-              data: (tasks) {
-                if (tasks.isEmpty) return const _EmptyState();
-                return LayoutBuilder(builder: (context, constraints) {
-                  final buckets = [
-                    for (final bucket in AgendaBucket.values)
-                      if (tasks.any((t) => t.bucket == bucket)) bucket,
-                  ];
-                  final columns = !byLocation &&
-                          constraints.maxWidth >= kTwoPaneBreakpoint
-                      ? buckets
-                      : const <AgendaBucket>[];
-                  if (columns.length < 2) {
-                    final rows = byLocation
-                        ? _rowsByLocation(context, tasks)
-                        : _rows(context, tasks);
-                    return ListView.builder(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: centeredGutter(constraints.maxWidth, 760,
-                            gutter: 0),
-                      ).copyWith(top: 8, bottom: 80),
-                      itemCount: rows.length,
-                      itemBuilder: (ctx, i) => rows[i],
-                    );
-                  }
-                  // Wide: one column per section, side by side.
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final bucket in columns)
-                        Expanded(
-                          child: Builder(builder: (context) {
-                            final rows = _rows(context, [
-                              for (final t in tasks)
-                                if (t.bucket == bucket) t,
-                            ]);
-                            return ListView.builder(
-                              primary: false,
-                              padding:
-                                  const EdgeInsets.only(top: 8, bottom: 80),
-                              itemCount: rows.length,
-                              itemBuilder: (ctx, i) => rows[i],
-                            );
-                          }),
-                        ),
-                    ],
-                  );
-                });
-              },
-            ),
-          ),
-        ],
+            );
+          });
+        },
       ),
     );
+  }
+
+  /// Nothing pending can also mean nothing to remind of.
+  Widget _emptyState(List<PlantWithSpecies>? active, int noSchedule) {
+    final l10n = context.l10n;
+    if (active != null && active.isEmpty) {
+      return EmptyState(
+        icon: Icons.calendar_today_outlined,
+        title: l10n.emptyAgendaTitle,
+        message: l10n.emptyAgendaMessage,
+        actionLabel: l10n.addPlant,
+        onAction: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AddEditPlantScreen()),
+        ),
+      );
+    }
+    if (noSchedule == 0) {
+      return EmptyState(
+        icon: Icons.event_available_outlined,
+        title: l10n.agendaAllCaughtUp,
+        message: l10n.agendaAllCaughtUpHint(agendaHorizonDays),
+      );
+    }
+    final none = noSchedule == active?.length;
+    return EmptyState(
+      icon: none
+          ? Icons.notifications_off_outlined
+          : Icons.event_available_outlined,
+      title: none ? l10n.agendaNoRemindersTitle : l10n.agendaAllCaughtUp,
+      message: '${l10n.agendaNoSchedule(noSchedule)}. '
+          '${l10n.agendaNoScheduleHint}',
+      actionLabel: l10n.agendaNoScheduleAction,
+      actionIcon: Icons.local_florist_outlined,
+      onAction: _openNoSchedule,
+    );
+  }
+
+  /// Opens the plant list narrowed to the plants without a schedule.
+  Future<void> _openNoSchedule() async {
+    // Keeps the filters alive until the list is there to watch them.
+    final filters = ref.listenManual(plantFiltersProvider, (_, __) {});
+    final before = filters.read();
+    ref.read(plantFiltersProvider.notifier).update((_) =>
+        const PlantFilters(conditions: {PlantCondition.noSchedule}));
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+    );
+    if (!mounted) return;
+    ref.read(plantFiltersProvider.notifier).update((_) => before);
+    filters.close();
   }
 
   /// Section headers interleaved with the task rows. Tasks arrive sorted,
@@ -493,227 +527,206 @@ class _AgendaTaskItem extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: transparencyEnabled
-              ? ImageFilter.blur(sigmaX: 10, sigmaY: 10)
-              : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: transparencyEnabled
-                  ? context.glass.glassFill
-                  : colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected
-                    ? colorScheme.primary
-                    : transparencyEnabled
-                        ? context.glass.tint(0.1)
-                        : Colors.transparent,
-                width: isSelected ? 2 : 1,
-              ),
-            ),
-            child: InkWell(
-              onLongPress: onToggleSelect,
-              onTap: isSelectionMode
-                  ? onToggleSelect
-                  : () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              PlantDetailScreen(plantId: pws.plant.id),
-                        ),
-                      ),
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                    12, 12, isSelectionMode ? 12 : 0, 12),
-                child: Row(
-                  children: [
-                    if (isSelectionMode) ...[
-                      Semantics(
-                        checked: isSelected,
-                        label: l10n.selectPlant(pws.plant.nickname),
-                        child: Icon(
-                          isSelected
-                              ? Icons.check_circle
-                              : Icons.circle_outlined,
-                          color: isSelected
-                              ? colorScheme.primary
-                              : transparencyEnabled
-                                  ? context.glass.fgMuted
-                                  : colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                    ],
-                    Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: transparencyEnabled
-                            ? context.glass.tint(0.1)
-                            : colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      // The task label below already names the type.
-                      child: ExcludeSemantics(
-                        child: Text(
-                          task.entryType.emoji,
-                          style: const TextStyle(fontSize: 22),
-                        ),
-                      ),
+      child: GlassListCard(
+        selected: isSelected,
+        child: InkWell(
+          onLongPress: onToggleSelect,
+          onTap: isSelectionMode
+              ? onToggleSelect
+              : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          PlantDetailScreen(plantId: pws.plant.id),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            pws.plant.nickname,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                              color: transparencyEnabled
-                                  ? context.glass.fg
-                                  : colorScheme.onSurfaceVariant,
-                              shadows: transparencyEnabled
-                                  ? [
-                                      Shadow(
-                                        color: context.glass
-                                            .shadow(Colors.black26),
-                                        offset: Offset(0, 1),
-                                        blurRadius: 2,
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '$taskLabel'
-                            '${pws.location != null ? ' • ${pws.location!.name}' : ''}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: transparencyEnabled
-                                  ? context.glass.fgMuted
-                                  : colorScheme.onSurfaceVariant
-                                      .withValues(alpha: 0.7),
-                            ),
-                          ),
-                          if (isIrrigation)
-                            if (pws.activeWateringAdjustment
-                                case final adjustment?) ...[
-                              const SizedBox(height: 2),
-                              Builder(builder: (context) {
-                                final text =
-                                    wateringAdjustmentText(l10n, adjustment);
-                                return Text(
-                                  '${text.emoji} ${text.label}',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: transparencyEnabled
-                                        ? context.glass.fgMuted
-                                        : colorScheme.onSurfaceVariant
-                                            .withValues(alpha: 0.7),
+                  ),
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+                12, 12, isSelectionMode ? 12 : 0, 12),
+            child: Row(
+              children: [
+                if (isSelectionMode) ...[
+                  Semantics(
+                    checked: isSelected,
+                    label: l10n.selectPlant(pws.plant.nickname),
+                    child: Icon(
+                      isSelected
+                          ? Icons.check_circle
+                          : Icons.circle_outlined,
+                      color: isSelected
+                          ? colorScheme.primary
+                          : transparencyEnabled
+                              ? context.glass.fgMuted
+                              : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: transparencyEnabled
+                        ? context.glass.tint(0.1)
+                        : colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  // The task label below already names the type.
+                  child: ExcludeSemantics(
+                    child: Text(
+                      task.entryType.emoji,
+                      style: const TextStyle(fontSize: 22),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        pws.plant.nickname,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          color: transparencyEnabled
+                              ? context.glass.fg
+                              : colorScheme.onSurfaceVariant,
+                          shadows: transparencyEnabled
+                              ? [
+                                  Shadow(
+                                    color: context.glass
+                                        .shadow(Colors.black26),
+                                    offset: Offset(0, 1),
+                                    blurRadius: 2,
                                   ),
-                                );
-                              }),
-                            ],
-                          if ([
-                            if (showDay) _dayText(l10n),
-                            if (task.isPostponed) l10n.agendaPostponedTag,
-                          ].nonNulls.toList()
-                              case final notes when notes.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              notes.join(' • '),
+                                ]
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$taskLabel'
+                        '${pws.location != null ? ' • ${pws.location!.name}' : ''}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: transparencyEnabled
+                              ? context.glass.fgMuted
+                              : colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.7),
+                        ),
+                      ),
+                      if (isIrrigation)
+                        if (pws.activeWateringAdjustment
+                            case final adjustment?) ...[
+                          const SizedBox(height: 2),
+                          Builder(builder: (context) {
+                            final text =
+                                wateringAdjustmentText(l10n, adjustment);
+                            return Text(
+                              '${text.emoji} ${text.label}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: transparencyEnabled
                                     ? context.glass.fgMuted
-                                    : colorScheme.onSurfaceVariant,
+                                    : colorScheme.onSurfaceVariant
+                                        .withValues(alpha: 0.7),
                               ),
-                            ),
-                          ],
-                          if (task.bucket == AgendaBucket.overdue) ...[
-                            const SizedBox(height: 6),
-                            PlantStatusChip(
-                              label: l10n.reminderOverdue(task.daysRelative),
-                              tone: StatusTone.danger,
-                            ),
-                          ],
+                            );
+                          }),
                         ],
-                      ),
+                      if ([
+                        if (showDay) _dayText(l10n),
+                        if (task.isPostponed) l10n.agendaPostponedTag,
+                      ].nonNulls.toList()
+                          case final notes when notes.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          notes.join(' • '),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: transparencyEnabled
+                                ? context.glass.fgMuted
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                      if (task.bucket == AgendaBucket.overdue) ...[
+                        const SizedBox(height: 6),
+                        PlantStatusChip(
+                          label: l10n.reminderOverdue(task.daysRelative),
+                          tone: StatusTone.danger,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (!isSelectionMode) ...[
+                  const SizedBox(width: 8),
+                  // Capped so large text sizes wrap the label instead of
+                  // squeezing the plant name out.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.3,
                     ),
-                    if (!isSelectionMode) ...[
-                      const SizedBox(width: 8),
-                      // Capped so large text sizes wrap the label instead of
-                      // squeezing the plant name out.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.3,
-                        ),
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: transparencyEnabled
-                                ? context.glass.fg
-                                : colorScheme.primary,
-                          ),
-                          onPressed: isIrrigation
-                              ? () => waterPlants(context, ref, [pws.plant.id])
-                              : () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AddEntryScreen(
-                                        plantId: pws.plant.id,
-                                        initialType: task.entryType,
-                                      ),
-                                    ),
-                                  ),
-                          child: Text(isIrrigation
-                              ? l10n.notificationActionWatered
-                              : l10n.agendaRecord),
-                        ),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: transparencyEnabled
+                            ? context.glass.fg
+                            : colorScheme.primary,
                       ),
-                      PopupMenuButton<VoidCallback>(
-                        icon: Icon(
-                          Icons.more_vert,
-                          color: transparencyEnabled
-                              ? context.glass.fgMuted
-                              : colorScheme.onSurfaceVariant,
+                      onPressed: isIrrigation
+                          ? () => waterPlants(context, ref, [pws.plant.id])
+                          : () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => AddEntryScreen(
+                                    plantId: pws.plant.id,
+                                    initialType: task.entryType,
+                                  ),
+                                ),
+                              ),
+                      child: Text(isIrrigation
+                          ? l10n.notificationActionWatered
+                          : l10n.agendaRecord),
+                    ),
+                  ),
+                  PopupMenuButton<VoidCallback>(
+                    icon: Icon(
+                      Icons.more_vert,
+                      color: transparencyEnabled
+                          ? context.glass.fgMuted
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                    tooltip: l10n.agendaTaskOptions(
+                        taskLabel, pws.plant.nickname),
+                    onSelected: (run) => run(),
+                    itemBuilder: (_) => [
+                      for (final item in _postponeItems(l10n)
+                          .cast<PopupMenuItem<_Postpone>>())
+                        PopupMenuItem(
+                          value: () =>
+                              _postpone(context, ref, [task], item.value!),
+                          child: item.child,
                         ),
-                        tooltip: l10n.agendaTaskOptions(
-                            taskLabel, pws.plant.nickname),
-                        onSelected: (run) => run(),
-                        itemBuilder: (_) => [
-                          for (final item in _postponeItems(l10n)
-                              .cast<PopupMenuItem<_Postpone>>())
-                            PopupMenuItem(
-                              value: () =>
-                                  _postpone(context, ref, [task], item.value!),
-                              child: item.child,
-                            ),
-                          if (task.isPostponed)
-                            PopupMenuItem(
-                              value: () => ref
-                                  .read(agendaPostponementsProvider.notifier)
-                                  .restore([task]),
-                              child: Text(l10n.agendaRestore),
-                            ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: onToggleSelect,
-                            child: Text(l10n.plantMenuSelect),
-                          ),
-                        ],
+                      if (task.isPostponed)
+                        PopupMenuItem(
+                          value: () => ref
+                              .read(agendaPostponementsProvider.notifier)
+                              .restore([task]),
+                          child: Text(l10n.agendaRestore),
+                        ),
+                      const PopupMenuDivider(),
+                      PopupMenuItem(
+                        value: onToggleSelect,
+                        child: Text(l10n.plantMenuSelect),
                       ),
                     ],
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -722,32 +735,29 @@ class _AgendaTaskItem extends ConsumerWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+/// At the foot of the agenda: plants it will never remind of.
+class _NoScheduleNote extends StatelessWidget {
+  const _NoScheduleNote({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.event_available_outlined,
-            size: 64,
-            color: context.glass.tint(0.4),
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+      child: GlassListCard(
+        child: ListTile(
+          leading: Icon(Icons.notifications_off_outlined,
+              color: context.glass.fgMuted),
+          title: Text(
+            l10n.agendaNoSchedule(count),
+            style: TextStyle(color: context.glass.fg, fontSize: 14),
           ),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.agendaAllCaughtUp,
-            style: TextStyle(color: context.glass.fg, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.agendaAllCaughtUpHint(agendaHorizonDays),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: context.glass.fgMuted),
-          ),
-        ],
+          trailing: Icon(Icons.chevron_right, color: context.glass.fgMuted),
+          onTap: onTap,
+        ),
       ),
     );
   }

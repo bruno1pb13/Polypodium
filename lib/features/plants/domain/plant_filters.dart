@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart';
 import '../../../core/enums.dart';
 import 'plant_model.dart';
 
-/// Health conditions the plant list can be narrowed to.
-enum PlantCondition { needsWater, pest, chlorosis }
+/// Conditions the plant list can be narrowed to; [noSchedule] is a plant
+/// without a watering frequency, its own or from the species.
+enum PlantCondition { needsWater, noSchedule, pest, chlorosis }
 
 /// What the plant list is narrowed to. Choices of the same kind add up
 /// (Varanda or Sala); different kinds narrow each other (Varanda and needs
@@ -43,6 +44,8 @@ class PlantFilters {
     return (conditions.isEmpty ||
             conditions.any((c) => switch (c) {
                   PlantCondition.needsWater => p.needsWatering,
+                  PlantCondition.noSchedule =>
+                    p.plant.isActive && p.scheduledFrequencyDays == null,
                   PlantCondition.pest => withPest.contains(id),
                   PlantCondition.chlorosis => withChlorosis.contains(id),
                 })) &&

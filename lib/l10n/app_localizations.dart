@@ -1124,12 +1124,6 @@ abstract class AppLocalizations {
   /// **'Turn on \"Show archived\" in the menu to see them, or tap + to add a new plant.'**
   String get allPlantsArchivedHint;
 
-  /// No description provided for @tapToAddFirstPlant.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add your first plant.'**
-  String get tapToAddFirstPlant;
-
   /// No description provided for @deletePlantsTitle.
   ///
   /// In en, this message translates to:
@@ -2288,12 +2282,6 @@ abstract class AppLocalizations {
   /// **'No species registered'**
   String get noSpeciesRegistered;
 
-  /// No description provided for @tapToAddSpecies.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a new species.'**
-  String get tapToAddSpecies;
-
   /// No description provided for @deleteSpeciesTitle.
   ///
   /// In en, this message translates to:
@@ -2750,12 +2738,6 @@ abstract class AppLocalizations {
   /// **'No soil types registered'**
   String get noSoilsRegistered;
 
-  /// No description provided for @tapToAddSoil.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a soil type.'**
-  String get tapToAddSoil;
-
   /// No description provided for @deleteSoilTitle.
   ///
   /// In en, this message translates to:
@@ -2906,12 +2888,6 @@ abstract class AppLocalizations {
   /// **'No pesticides registered'**
   String get noDefensivosRegistered;
 
-  /// No description provided for @tapToAddDefensivo.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a pesticide.'**
-  String get tapToAddDefensivo;
-
   /// No description provided for @deleteDefensivoTitle.
   ///
   /// In en, this message translates to:
@@ -2983,12 +2959,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No locations registered'**
   String get noLocationsRegistered;
-
-  /// No description provided for @tapToAddLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a location.'**
-  String get tapToAddLocation;
 
   /// No description provided for @deleteLocationTitle.
   ///
@@ -5006,12 +4976,6 @@ abstract class AppLocalizations {
   /// **'No pots registered'**
   String get noPotsRegistered;
 
-  /// No description provided for @tapToAddPot.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a pot'**
-  String get tapToAddPot;
-
   /// No description provided for @potPlantCount.
   ///
   /// In en, this message translates to:
@@ -6607,6 +6571,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here it happened at another time of year.'**
   String get bloomOutOfSeason;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @loadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this'**
+  String get loadFailedTitle;
+
+  /// No description provided for @emptyPlantsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your plants to be reminded to water them and keep each one\'s history.'**
+  String get emptyPlantsMessage;
+
+  /// No description provided for @emptyPotsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Group the plants that share a pot to water and repot them together.'**
+  String get emptyPotsMessage;
+
+  /// No description provided for @emptySpeciesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A species holds the watering frequency and care that apply to all of its plants.'**
+  String get emptySpeciesMessage;
+
+  /// No description provided for @emptySoilsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the mixes you use to know which soil each plant is in.'**
+  String get emptySoilsMessage;
+
+  /// No description provided for @emptyLocationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort your plants by room or garden spot to care for one place at a time.'**
+  String get emptyLocationsMessage;
+
+  /// No description provided for @emptyDefensivosMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the products you apply, with their waiting period, to be warned before harvesting.'**
+  String get emptyDefensivosMessage;
+
+  /// No description provided for @emptyActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get emptyActivityTitle;
+
+  /// No description provided for @emptyActivityMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Waterings, prunings and notes show up here, day by day, as you log them.'**
+  String get emptyActivityMessage;
+
+  /// No description provided for @emptyActivityAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See my plants'**
+  String get emptyActivityAction;
+
+  /// No description provided for @emptyAgendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agenda starts with a plant'**
+  String get emptyAgendaTitle;
+
+  /// No description provided for @emptyAgendaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a plant and its care shows up here on the right day.'**
+  String get emptyAgendaMessage;
+
+  /// No description provided for @agendaNoRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering reminders yet'**
+  String get agendaNoRemindersTitle;
+
+  /// No description provided for @agendaNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} plant has no watering reminder} other{{count} plants have no watering reminder}}'**
+  String agendaNoSchedule(int count);
+
+  /// No description provided for @agendaNoScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how many days apart to water, on the plant or its species.'**
+  String get agendaNoScheduleHint;
+
+  /// No description provided for @agendaNoScheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See plants without a reminder'**
+  String get agendaNoScheduleAction;
+
+  /// No description provided for @plantFilterNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering reminder'**
+  String get plantFilterNoSchedule;
+
+  /// No description provided for @floraBrasilMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Species database (Flora do Brasil)'**
+  String get floraBrasilMenu;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
 }
 
 class _AppLocalizationsDelegate

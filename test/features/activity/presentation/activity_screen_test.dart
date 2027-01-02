@@ -29,7 +29,7 @@ class _FakeEntriesRepository implements EntriesRepository {
   @override
   Stream<List<EntryDate>> watchDatesSince(DateTime since) {
     datesSince.add(since);
-    return Stream.value(const []);
+    return Stream.value([(plantId: 'hera', date: DateTime.now())]);
   }
 
   @override
@@ -131,9 +131,21 @@ void main() {
     await pump(
         tester,
         buildGardenActivity(
-            plants: [hera], entries: const [], entryDates: const []));
+            plants: [hera],
+            entries: const [],
+            entryDates: [(plantId: 'hera', date: daysAgo(60))]));
 
     expect(find.text('Nenhum registro nesse período.'), findsOneWidget);
+  });
+
+  testWidgets('without any entry it says what will be here', (tester) async {
+    await pump(
+        tester,
+        buildGardenActivity(
+            plants: [hera], entries: const [], entryDates: const []));
+
+    expect(find.text('Nenhum registro ainda'), findsOneWidget);
+    expect(find.text('Ver minhas plantas'), findsOneWidget);
   });
 
   testWidgets('loads only the entries of the selected period', (tester) async {

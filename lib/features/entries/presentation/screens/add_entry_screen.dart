@@ -10,6 +10,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../entries/domain/entry_details.dart';
 import '../../../entries/domain/entry_model.dart';
@@ -172,139 +174,92 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          widget.title ??
-              (widget.plantIds.length > 1
-                  ? context.l10n.newBulkEntryTitle(widget.plantIds.length)
-                  : context.l10n.newEntryTitle),
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: Stack(
+    return GlassScaffold(
+      title: widget.title ??
+      (widget.plantIds.length > 1
+          ? context.l10n.newBulkEntryTitle(widget.plantIds.length)
+          : context.l10n.newEntryTitle),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
+          GlassCard(
+            child: EntryTypeSelector(
+              allowedTypes: widget.allowedTypes,
+              selectedType: _type,
+              onSelected: (t) => setState(() {
+                _type = t;
+                _showFieldErrors = false;
+                _prefillReminder();
+              }),
             ),
           ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
+          if (hasEntryTypeFields(_type)) ...[
+            const SizedBox(height: 16),
+            GlassCard(
+              child: _hasReminderField
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildTypeFields(),
+                        const SizedBox(height: 16),
+                        _buildReminderField(),
+                      ],
+                    )
+                  : _buildTypeFields(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          GlassCard(
+            child: EntryDateSection(
+              date: _date,
+              onChanged: (d) => setState(() => _date = d),
+            ),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: EntryNoteSection(controller: _noteCtrl, type: _type),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: EntryPhotoSection(
+              photoPaths: _photoPaths,
+              onRemove: (i) {
+                final path = _photoPaths[i];
+                setState(() => _photoPaths.removeAt(i));
+                _photoStorage.deletePhoto(path);
+              },
+              onPick: _pickPhotos,
+            ),
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _saving ? null : _submit,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
-            ),
-          ),
-          SafeArea(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
-              children: [
-                EntryGlassCard(
-                  child: EntryTypeSelector(
-                    allowedTypes: widget.allowedTypes,
-                    selectedType: _type,
-                    onSelected: (t) => setState(() {
-                      _type = t;
-                      _showFieldErrors = false;
-                      _prefillReminder();
-                    }),
-                  ),
-                ),
-                if (hasEntryTypeFields(_type)) ...[
-                  const SizedBox(height: 16),
-                  EntryGlassCard(
-                    child: _hasReminderField
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildTypeFields(),
-                              const SizedBox(height: 16),
-                              _buildReminderField(),
-                            ],
-                          )
-                        : _buildTypeFields(),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child: EntryDateSection(
-                    date: _date,
-                    onChanged: (d) => setState(() => _date = d),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child: EntryNoteSection(controller: _noteCtrl, type: _type),
-                ),
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child: EntryPhotoSection(
-                    photoPaths: _photoPaths,
-                    onRemove: (i) {
-                      final path = _photoPaths[i];
-                      setState(() => _photoPaths.removeAt(i));
-                      _photoStorage.deletePhoto(path);
-                    },
-                    onPick: _pickPhotos,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    onPressed: _saving ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+              child: _saving
+                  ? SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: context.glass.fg,
+                      ),
+                    )
+                  : Text(
+                      widget.plantIds.length > 1
+                          ? context.l10n
+                              .saveEntryForPlants(widget.plantIds.length)
+                          : context.l10n.saveEntry,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: _saving
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.glass.fg,
-                            ),
-                          )
-                        : Text(
-                            widget.plantIds.length > 1
-                                ? context.l10n
-                                    .saveEntryForPlants(widget.plantIds.length)
-                                : context.l10n.saveEntry,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

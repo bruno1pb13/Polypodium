@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../entries/presentation/providers/carencia_providers.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
@@ -14,6 +16,7 @@ import '../../../reminders/presentation/widgets/plant_reminders_card.dart';
 import '../../../soils/presentation/providers/soils_providers.dart';
 import '../../../species/presentation/providers/species_providers.dart';
 import '../../domain/plant_model.dart';
+import '../providers/garden_refresh.dart';
 import '../providers/plant_detail_view_provider.dart';
 import '../providers/plants_providers.dart';
 import '../widgets/plant_detail/plant_detail_actions.dart';
@@ -29,7 +32,6 @@ import '../widgets/plant_insights_view.dart';
 import '../widgets/plant_photos_sliver.dart';
 import 'add_edit_plant_screen.dart';
 import '../../../../core/widgets/adaptive_layout.dart';
-import '../../../../core/theme/glass_colors.dart';
 import '../../../weather/presentation/providers/weather_providers.dart';
 
 class PlantDetailScreen extends ConsumerWidget {
@@ -50,10 +52,14 @@ class PlantDetailScreen extends ConsumerWidget {
         ref.watch(wateringAdjustmentsProvider).value?[plantId];
 
     return plantsAsync.when(
+      skipLoadingOnReload: true,
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) =>
-          Scaffold(body: Center(child: Text(context.l10n.errorGeneric('$e')))),
+      error: (e, _) => Scaffold(
+        body: SafeArea(
+          child: ErrorState(error: e, onRetry: () => reloadGarden(ref)),
+        ),
+      ),
       data: (plants) {
         final plant = plants.where((p) => p.id == plantId).firstOrNull;
         if (plant == null) {
@@ -149,11 +155,16 @@ class PlantDetailScreen extends ConsumerWidget {
             PlantDiarySliver(plantId: plantId),
           ] else if (activeView == PlantDetailView.charts)
             entriesAsync.when(
+              skipLoadingOnReload: true,
               loading: () => const SliverToBoxAdapter(
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (e, _) => SliverToBoxAdapter(
-                child: Center(child: Text(context.l10n.errorGeneric('$e'))),
+                child: ErrorState.inline(
+                  error: e,
+                  onRetry: () =>
+                      ref.invalidate(entriesNotifierProvider(plantId)),
+                ),
               ),
               data: (entries) => SliverToBoxAdapter(
                 child: PlantInsightsView(entries: entries, pws: pws),
@@ -161,11 +172,16 @@ class PlantDetailScreen extends ConsumerWidget {
             )
           else
             entriesAsync.when(
+              skipLoadingOnReload: true,
               loading: () => const SliverToBoxAdapter(
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (e, _) => SliverToBoxAdapter(
-                child: Center(child: Text(context.l10n.errorGeneric('$e'))),
+                child: ErrorState.inline(
+                  error: e,
+                  onRetry: () =>
+                      ref.invalidate(entriesNotifierProvider(plantId)),
+                ),
               ),
               data: (entries) => PlantPhotosSliver(
                 entries: entries,
@@ -175,133 +191,84 @@ class PlantDetailScreen extends ConsumerWidget {
             ),
         ];
 
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            iconTheme: IconThemeData(color: context.glass.fg),
-            title: Text(
-              plant.nickname,
-              style: TextStyle(
-                color: context.glass.fg,
-                fontWeight: FontWeight.w600,
-                shadows: [
-                  Shadow(
-                    color: context.glass.shadow(Colors.black45),
-                    blurRadius: 4,
-                  ),
-                ],
+        return GlassScaffold(
+          title: plant.nickname,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: context.l10n.editPlant,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AddEditPlantScreen(plant: plant),
+                ),
               ),
             ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.edit_outlined),
-                tooltip: context.l10n.editPlant,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AddEditPlantScreen(plant: plant),
-                  ),
+            IconButton(
+              icon: const Icon(Icons.qr_code_2),
+              tooltip: context.l10n.labelsGenerate,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PlantLabelsScreen(plantIds: [plantId]),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.qr_code_2),
-                tooltip: context.l10n.labelsGenerate,
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PlantLabelsScreen(plantIds: [plantId]),
-                  ),
-                ),
-              ),
-              PlantStatusMenuButton(plant: plant),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: context.l10n.deletePlant,
-                onPressed: () => confirmDeletePlant(context, ref, plantId),
-              ),
-            ],
-          ),
-          body: Stack(
-            children: [
-              // Background Image
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/background.png',
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                ),
-              ),
-              // Gradient overlay
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        context.glass.scrim(0.5),
-                        Colors.transparent,
-                        context.glass.scrim(0.3),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: LayoutBuilder(builder: (context, constraints) {
-                  Widget refreshable(Widget child) => RefreshIndicator(
-                        onRefresh: () async {
-                          ref.invalidate(plantsNotifierProvider);
-                          ref.invalidate(entriesNotifierProvider(plantId));
-                          try {
-                            await Future.wait([
-                              ref.read(plantsNotifierProvider.future),
-                              ref.read(entriesNotifierProvider(plantId).future),
-                            ]);
-                          } catch (_) {}
-                        },
-                        color: Colors.white,
-                        backgroundColor: Colors.black54,
-                        child: child,
-                      );
-                  const bottomSpace =
-                      SliverToBoxAdapter(child: SizedBox(height: 120));
+            ),
+            PlantStatusMenuButton(plant: plant),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: context.l10n.deletePlant,
+              onPressed: () => confirmDeletePlant(context, ref, plantId),
+            ),
+          ],
+          body: LayoutBuilder(builder: (context, constraints) {
+            Widget refreshable(Widget child) => RefreshIndicator(
+                  onRefresh: () async {
+                    ref.invalidate(plantsNotifierProvider);
+                    ref.invalidate(entriesNotifierProvider(plantId));
+                    try {
+                      await Future.wait([
+                        ref.read(plantsNotifierProvider.future),
+                        ref.read(entriesNotifierProvider(plantId).future),
+                      ]);
+                    } catch (_) {}
+                  },
+                  color: Colors.white,
+                  backgroundColor: Colors.black54,
+                  child: child,
+                );
+            const bottomSpace =
+                SliverToBoxAdapter(child: SizedBox(height: 120));
 
-                  if (constraints.maxWidth < kTwoPaneBreakpoint) {
-                    return refreshable(CustomScrollView(
-                      slivers: [...infoSlivers, ...historySlivers, bottomSpace],
-                    ));
-                  }
-                  // Wide: the plant's data on the left, its history on the
-                  // right, each scrolling on its own.
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        width: (constraints.maxWidth * 0.4).clamp(400.0, 560.0),
-                        child: CustomScrollView(
-                          primary: false,
-                          slivers: [
-                            ...infoSlivers,
-                            const SliverToBoxAdapter(
-                                child: SizedBox(height: 32)),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: refreshable(CustomScrollView(
-                          slivers: [...historySlivers, bottomSpace],
-                        )),
-                      ),
+            if (constraints.maxWidth < kTwoPaneBreakpoint) {
+              return refreshable(CustomScrollView(
+                slivers: [...infoSlivers, ...historySlivers, bottomSpace],
+              ));
+            }
+            // Wide: the plant's data on the left, its history on the
+            // right, each scrolling on its own.
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: (constraints.maxWidth * 0.4).clamp(400.0, 560.0),
+                  child: CustomScrollView(
+                    primary: false,
+                    slivers: [
+                      ...infoSlivers,
+                      const SliverToBoxAdapter(
+                          child: SizedBox(height: 32)),
                     ],
-                  );
-                }),
-              ),
-            ],
-          ),
+                  ),
+                ),
+                Expanded(
+                  child: refreshable(CustomScrollView(
+                    slivers: [...historySlivers, bottomSpace],
+                  )),
+                ),
+              ],
+            );
+          }),
           floatingActionButton: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,

@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/error_state.dart';
 import '../../domain/soil_model.dart';
+import '../providers/soils_providers.dart';
 import '../providers/soils_search_providers.dart';
 import '../screens/add_edit_soil_screen.dart';
 import '../../../../core/theme/glass_colors.dart';
@@ -104,14 +106,13 @@ class _SoilPickerSheetState extends ConsumerState<SoilPickerSheet> {
               ),
               Expanded(
                 child: soilsAsync.when(
+                  skipLoadingOnReload: true,
                   loading: () => Center(
                     child: CircularProgressIndicator(color: context.glass.fg),
                   ),
-                  error: (e, _) => Center(
-                    child: Text(
-                      context.l10n.errorGeneric('$e'),
-                      style: TextStyle(color: context.glass.fg),
-                    ),
+                  error: (e, _) => ErrorState(
+                    error: e,
+                    onRetry: () => ref.invalidate(soilsNotifierProvider),
                   ),
                   data: (soils) {
                     return ListView.builder(

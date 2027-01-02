@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:polypodium/features/entries/domain/entry_model.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
 import 'package:polypodium/features/locations/domain/location_model.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
+import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
@@ -43,13 +46,21 @@ class _FakeEntryMutations implements EntryMutations {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Reload extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void again() => state++;
+}
+
 void main() {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  PlantWithSpecies plant(String id, {String? location}) => PlantWithSpecies(
+  PlantWithSpecies plant(String id, {String? location, int? every = 3}) =>
+      PlantWithSpecies(
         location: location == null
             ? null
             : LocationModel(
@@ -66,7 +77,7 @@ void main() {
           id: 's1',
           popularName: 'Fern',
           scientificName: 'Polypodium',
-          defaultIrrigationFrequencyDays: 3,
+          defaultIrrigationFrequencyDays: every,
           recommendedSoilIds: const [],
           createdAt: DateTime(2024, 1, 1),
         ),
@@ -90,7 +101,7 @@ void main() {
   late _FakeEntryMutations mutations;
 
   Future<void> pump(WidgetTester tester, List<AgendaTask> tasks,
-      {ThemeData? theme, Size? size}) async {
+      {ThemeData? theme, Size? size, List<PlantWithSpecies>? plants}) async {
     if (size != null) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
@@ -102,6 +113,8 @@ void main() {
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
         agendaTasksProvider.overrideWith((ref) async => tasks),
+        plantsWithSpeciesProvider.overrideWith((ref) async =>
+            plants ?? [for (final t in tasks) t.plant, plant('Outra')]),
         entryMutationsProvider.overrideWithValue(mutations),
       ],
       child: MaterialApp(
@@ -162,6 +175,38 @@ void main() {
 
     expect(find.text('Tudo em dia! 🌿'), findsOneWidget);
     expect(find.byTooltip('Regar todas'), findsNothing);
+  });
+
+  testWidgets('without plants it offers to add the first one', (tester) async {
+    await pump(tester, const [], plants: const []);
+
+    expect(find.textContaining('Tudo em dia'), findsNothing);
+    expect(find.text('Sua agenda começa com uma planta'), findsOneWidget);
+    expect(find.text('Adicionar planta'), findsOneWidget);
+  });
+
+  testWidgets('says how many plants have no watering reminder',
+      (tester) async {
+    await pump(tester, const [],
+        plants: [plant('a', every: null), plant('b', every: null)]);
+    expect(find.textContaining('Tudo em dia'), findsNothing);
+    expect(find.text('Nenhum lembrete de rega ainda'), findsOneWidget);
+    expect(find.textContaining('2 plantas estão sem lembrete de rega'),
+        findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, const [], plants: [plant('a', every: null), plant('b')]);
+    expect(find.text('Tudo em dia! 🌿'), findsOneWidget);
+    expect(find.textContaining('1 planta está sem lembrete de rega'),
+        findsOneWidget);
+    expect(find.text('Ver plantas sem lembrete'), findsOneWidget);
+  });
+
+  testWidgets('the agenda ends with the plants it does not remind of',
+      (tester) async {
+    await pump(tester, [task('Samambaia', 1)],
+        plants: [plant('Samambaia'), plant('Hera', every: null)]);
+    expect(find.text('1 planta está sem lembrete de rega'), findsOneWidget);
   });
 
   testWidgets('"Reguei" records the irrigation of that plant', (tester) async {
@@ -360,5 +405,35 @@ void main() {
         expect(find.text('Samambaia'), findsOneWidget);
       });
     }
+  });
+
+  testWidgets('keeps the list while it is read again', (tester) async {
+    final reload = NotifierProvider<_Reload, int>(_Reload.new);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        transparencyEnabledNotifierProvider
+            .overrideWith(_FakeTransparencyNotifier.new),
+        agendaTasksProvider.overrideWith((ref) =>
+            ref.watch(reload) == 0
+                ? Future.value([task('Samambaia', 1)])
+                : Completer<List<AgendaTask>>().future),
+        plantsWithSpeciesProvider.overrideWith((ref) async => const []),
+      ],
+      child: const MaterialApp(
+        locale: Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AgendaScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    ProviderScope.containerOf(tester.element(find.byType(AgendaScreen)))
+        .read(reload.notifier)
+        .again();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Samambaia'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

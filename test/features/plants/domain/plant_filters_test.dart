@@ -83,4 +83,25 @@ void main() {
     final f = const PlantFilters().togglePot('v1').togglePot('v1');
     expect(f.isEmpty, isTrue);
   });
+
+  test('plants without a watering frequency can be listed', () {
+    final base = plant('d');
+    final unscheduled = PlantWithSpecies(
+      plant: base.plant,
+      species: SpeciesModel(
+        id: 's2',
+        popularName: 'Cacto',
+        scientificName: 'Cactaceae',
+        defaultIrrigationFrequencyDays: null,
+        recommendedSoilIds: const [],
+        createdAt: DateTime(2024),
+      ),
+    );
+    final filter =
+        const PlantFilters().toggleCondition(PlantCondition.noSchedule);
+    bool matches(PlantWithSpecies p) =>
+        filter.matches(p, withPest: const {}, withChlorosis: const {});
+    expect(matches(unscheduled), isTrue);
+    expect(matches(base), isFalse);
+  });
 }

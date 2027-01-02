@@ -9,6 +9,8 @@ import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../data/entries_repository.dart';
 import '../../domain/entry_details.dart';
@@ -102,142 +104,95 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final entry = widget.entry;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          context.l10n.editEntry,
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: Stack(
+    return GlassScaffold(
+      title: context.l10n.editEntry,
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
-                ),
+          if (!hasEntryTypeFields(entry.type)) ...[
+            GlassCard(
+              child: EntrySectionTitle(
+                emoji: entry.type.emoji,
+                label: entry.type.label(context.l10n),
               ),
             ),
+            const SizedBox(height: 16),
+          ],
+          GlassCard(
+            child: EntryDateSection(
+              date: _date,
+              quickChoices: false,
+              onChanged: (d) => setState(() => _date = d ?? _date),
+            ),
           ),
-          SafeArea(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
-              children: [
-                if (!hasEntryTypeFields(entry.type)) ...[
-                  EntryGlassCard(
-                    child: EntrySectionTitle(
-                      emoji: entry.type.emoji,
-                      label: entry.type.label(context.l10n),
-                    ),
+          if (hasEntryTypeFields(entry.type)) ...[
+            const SizedBox(height: 16),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  EntryTypeFields(
+                    type: entry.type,
+                    data: _data,
+                    showErrors: _showFieldErrors,
+                    onChanged: () => setState(() {}),
+                    recorded: true,
                   ),
-                  const SizedBox(height: 16),
+                  if (entry.type == EntryType.repotting) ...[
+                    const SizedBox(height: 16),
+                    _RecordedMoves(
+                        details: entry.details as RepottingDetails?),
+                  ],
                 ],
-                EntryGlassCard(
-                  child: EntryDateSection(
-                    date: _date,
-                    quickChoices: false,
-                    onChanged: (d) => setState(() => _date = d ?? _date),
-                  ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          GlassCard(
+            child:
+                EntryNoteSection(controller: _noteCtrl, type: entry.type),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: EntryPhotoSection(
+              photoPaths: _photoPaths,
+              onRemove: (i) {
+                final path = _photoPaths[i];
+                setState(() => _photoPaths.removeAt(i));
+                // A kept photo goes only once the edit is saved.
+                if (_newPhotoPaths.remove(path)) {
+                  _photoStorage.deletePhoto(path);
+                }
+              },
+              onPick: _pickPhotos,
+            ),
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _saving ? null : _submit,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                if (hasEntryTypeFields(entry.type)) ...[
-                  const SizedBox(height: 16),
-                  EntryGlassCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        EntryTypeFields(
-                          type: entry.type,
-                          data: _data,
-                          showErrors: _showFieldErrors,
-                          onChanged: () => setState(() {}),
-                          recorded: true,
-                        ),
-                        if (entry.type == EntryType.repotting) ...[
-                          const SizedBox(height: 16),
-                          _RecordedMoves(
-                              details: entry.details as RepottingDetails?),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child:
-                      EntryNoteSection(controller: _noteCtrl, type: entry.type),
-                ),
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child: EntryPhotoSection(
-                    photoPaths: _photoPaths,
-                    onRemove: (i) {
-                      final path = _photoPaths[i];
-                      setState(() => _photoPaths.removeAt(i));
-                      // A kept photo goes only once the edit is saved.
-                      if (_newPhotoPaths.remove(path)) {
-                        _photoStorage.deletePhoto(path);
-                      }
-                    },
-                    onPick: _pickPhotos,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    onPressed: _saving ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+              ),
+              child: _saving
+                  ? SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: context.glass.fg,
+                      ),
+                    )
+                  : Text(
+                      context.l10n.saveChanges,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: _saving
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.glass.fg,
-                            ),
-                          )
-                        : Text(
-                            context.l10n.saveChanges,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

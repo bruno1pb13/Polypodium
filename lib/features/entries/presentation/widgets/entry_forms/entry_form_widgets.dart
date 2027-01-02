@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -291,31 +290,6 @@ class EntryRemoveRowButton extends StatelessWidget {
         tooltip: context.l10n.removeAction,
         icon: Icon(Icons.remove_circle_outline,
             color: context.glass.fgFaint, size: 22),
-      ),
-    );
-  }
-}
-
-class EntryGlassCard extends StatelessWidget {
-  final Widget child;
-
-  const EntryGlassCard({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.glass.scrim(0.3),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.glass.tint(0.1)),
-          ),
-          child: child,
-        ),
       ),
     );
   }

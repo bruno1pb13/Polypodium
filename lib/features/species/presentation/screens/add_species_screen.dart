@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/emoji_text.dart';
+import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/form_scroll_view.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
@@ -139,8 +140,12 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
             _isEditing ? context.l10n.editSpecies : context.l10n.newSpecies),
       ),
       body: soilsAsync.when(
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(context.l10n.errorGeneric('$e'))),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () => ref.invalidate(soilsNotifierProvider),
+        ),
         data: (soils) => Form(
           key: _formKey,
           child: FormScrollView(

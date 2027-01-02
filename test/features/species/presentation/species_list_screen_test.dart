@@ -166,8 +166,6 @@ void main() {
   testWidgets('lists the species and searches them', (tester) async {
     await pump(tester, species);
 
-    expect(find.text('Total de espécies disponíveis: 1234'), findsOneWidget);
-    expect(find.text('Última atualização: 2026-05-01'), findsOneWidget);
     expect(find.text('Samambaia'), findsOneWidget);
     expect(find.text('Polypodium vulgare'), findsOneWidget);
     expect(find.text('Jiboia'), findsOneWidget);
@@ -473,5 +471,28 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(deleted, isEmpty);
+  });
+
+  testWidgets('the Flora do Brasil data is in the menu', (tester) async {
+    await pump(tester, species);
+    expect(find.textContaining('Flora'), findsNothing);
+
+    await tester.tap(find.byTooltip('Mais opções'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Base de espécies (Flora do Brasil)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total de espécies disponíveis: 1234'), findsOneWidget);
+    expect(find.text('Última atualização: 2026-05-01'), findsOneWidget);
+    expect(find.text('Baixar versão atualizada (JBRJ)'), findsOneWidget);
+  });
+
+  testWidgets('without species it says what they are for and adds one',
+      (tester) async {
+    await pump(tester, const []);
+    expect(find.textContaining('guarda a frequência de rega'), findsOneWidget);
+    await tester
+        .tap(find.widgetWithText(FilledButton, 'Adicionar espécie'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddSpeciesScreen), findsOneWidget);
   });
 }

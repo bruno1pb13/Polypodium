@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +5,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../../species/presentation/providers/species_providers.dart';
@@ -95,173 +96,127 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
     final savesToFile = ref.watch(labelPdfOutputProvider).savesToFile;
     final textStyle = TextStyle(color: context.glass.fg);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          context.l10n.labelsTitle(labels?.length ?? widget.plantIds.length),
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: labels == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (labels.isNotEmpty)
-                        _GlassCard(
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: PlantLabelPreview(
-                                label: labels.first,
-                                options: _options,
-                                acquiredText: _acquiredText(context.l10n),
-                              ),
-                            ),
+    return GlassScaffold(
+      title: context.l10n.labelsTitle(labels?.length ?? widget.plantIds.length),
+      body: labels == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (labels.isNotEmpty)
+                  GlassCard(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: PlantLabelPreview(
+                          label: labels.first,
+                          options: _options,
+                          acquiredText: _acquiredText(context.l10n),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                GlassCard(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: ListTileTheme(
+                    textColor: context.glass.fg,
+                    iconColor: context.glass.fgMuted,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding:
+                              const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Text(
+                            context.l10n.labelsSheetLayout,
+                            style: textStyle.copyWith(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
-                      const SizedBox(height: 16),
-                      _GlassCard(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: ListTileTheme(
-                          textColor: context.glass.fg,
-                          iconColor: context.glass.fgMuted,
+                        RadioGroup<LabelSheetPreset>(
+                          groupValue: _options.preset,
+                          onChanged: (preset) => setState(() => _options =
+                              _options.copyWith(preset: preset)),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                                child: Text(
-                                  context.l10n.labelsSheetLayout,
-                                  style: textStyle.copyWith(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold),
+                              for (final preset
+                                  in LabelSheetPreset.values)
+                                RadioListTile<LabelSheetPreset>(
+                                  value: preset,
+                                  title: Text(_presetName(preset)),
                                 ),
-                              ),
-                              RadioGroup<LabelSheetPreset>(
-                                groupValue: _options.preset,
-                                onChanged: (preset) => setState(() => _options =
-                                    _options.copyWith(preset: preset)),
-                                child: Column(
-                                  children: [
-                                    for (final preset
-                                        in LabelSheetPreset.values)
-                                      RadioListTile<LabelSheetPreset>(
-                                        value: preset,
-                                        title: Text(_presetName(preset)),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 16),
-                                child: Text(
-                                  context.l10n.labelsPages(
-                                      _options.preset.pagesFor(labels.length)),
-                                  style: TextStyle(
-                                      color: context.glass.fgMuted,
-                                      fontSize: 13),
-                                ),
-                              ),
-                              Divider(color: context.glass.divider),
-                              SwitchListTile(
-                                title: Text(context.l10n.labelsShowLocation),
-                                secondary:
-                                    const Icon(Icons.location_on_outlined),
-                                value: _options.showLocation,
-                                onChanged: (v) => setState(() => _options =
-                                    _options.copyWith(showLocation: v)),
-                              ),
-                              SwitchListTile(
-                                title: Text(
-                                    context.l10n.labelsShowAcquisitionDate),
-                                secondary: const Icon(Icons.event_outlined),
-                                value: _options.showAcquisitionDate,
-                                onChanged: (v) => setState(() => _options =
-                                    _options.copyWith(showAcquisitionDate: v)),
-                              ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: 12,
-                        runSpacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: _busy || labels.isEmpty
-                                ? null
-                                : () => _output(labels, toPrinter: false),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: context.glass.fg,
-                              side: BorderSide(color: context.glass.outline),
-                              minimumSize: const Size(48, 48),
-                            ),
-                            icon: Icon(savesToFile
-                                ? Icons.save_alt
-                                : Icons.share_outlined),
-                            label: Text(savesToFile
-                                ? context.l10n.labelsSavePdf
-                                : context.l10n.labelsSharePdf),
+                        Padding(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            context.l10n.labelsPages(
+                                _options.preset.pagesFor(labels.length)),
+                            style: TextStyle(
+                                color: context.glass.fgMuted,
+                                fontSize: 13),
                           ),
-                          FilledButton.icon(
-                            onPressed: _busy || labels.isEmpty
-                                ? null
-                                : () => _output(labels, toPrinter: true),
-                            style: FilledButton.styleFrom(
-                                minimumSize: const Size(48, 48)),
-                            icon: const Icon(Icons.print_outlined),
-                            label: Text(context.l10n.labelsPrint),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Divider(color: context.glass.divider),
+                        SwitchListTile(
+                          title: Text(context.l10n.labelsShowLocation),
+                          secondary:
+                              const Icon(Icons.location_on_outlined),
+                          value: _options.showLocation,
+                          onChanged: (v) => setState(() => _options =
+                              _options.copyWith(showLocation: v)),
+                        ),
+                        SwitchListTile(
+                          title: Text(
+                              context.l10n.labelsShowAcquisitionDate),
+                          secondary: const Icon(Icons.event_outlined),
+                          value: _options.showAcquisitionDate,
+                          onChanged: (v) => setState(() => _options =
+                              _options.copyWith(showAcquisitionDate: v)),
+                        ),
+                      ],
+                    ),
                   ),
-          ),
-        ],
-      ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _busy || labels.isEmpty
+                          ? null
+                          : () => _output(labels, toPrinter: false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: context.glass.fg,
+                        side: BorderSide(color: context.glass.outline),
+                        minimumSize: const Size(48, 48),
+                      ),
+                      icon: Icon(savesToFile
+                          ? Icons.save_alt
+                          : Icons.share_outlined),
+                      label: Text(savesToFile
+                          ? context.l10n.labelsSavePdf
+                          : context.l10n.labelsSharePdf),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _busy || labels.isEmpty
+                          ? null
+                          : () => _output(labels, toPrinter: true),
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48)),
+                      icon: const Icon(Icons.print_outlined),
+                      label: Text(context.l10n.labelsPrint),
+                    ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 
@@ -269,34 +224,4 @@ class _PlantLabelsScreenState extends ConsumerState<PlantLabelsScreen> {
         LabelSheetPreset.a4x24 => context.l10n.labelsPresetA4x24,
         LabelSheetPreset.a4x10 => context.l10n.labelsPresetA4x10,
       };
-}
-
-class _GlassCard extends StatelessWidget {
-  const _GlassCard({
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-  });
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: context.glass.scrim(0.3),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.glass.tint(0.1)),
-          ),
-          // Ink of the list tiles inside.
-          child: Material(type: MaterialType.transparency, child: child),
-        ),
-      ),
-    );
-  }
 }

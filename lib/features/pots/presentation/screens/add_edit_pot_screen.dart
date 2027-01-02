@@ -5,6 +5,9 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_form_theme.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../domain/pot_model.dart';
@@ -88,16 +91,16 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
         locations.any((l) => l.id == _locationId) ? _locationId : null;
     final labelStyle = TextStyle(color: context.glass.fgMuted, fontSize: 13);
 
-    return PotScreenScaffold(
+    return GlassScaffold(
       title: _isEditing ? l10n.editPot : l10n.newPotTitle,
       body: Theme(
-        data: potFormTheme(context),
+        data: glassFormTheme(context),
         child: Form(
           key: _formKey,
           child: ListView(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
             children: [
-              PotGlassCard(
+              GlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
