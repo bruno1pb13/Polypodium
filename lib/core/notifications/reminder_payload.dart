@@ -92,8 +92,8 @@ class ReminderSnooze {
 }
 
 /// Persists snoozed reminders in SharedPreferences. They have to outlive the
-/// in-memory schedule because every reschedule starts with cancelAll(),
-/// which would otherwise drop a snoozed notification.
+/// in-memory schedule because every reschedule cancels what the plants alone
+/// do not call for, which would otherwise drop a snoozed notification.
 class ReminderSnoozeStore {
   ReminderSnoozeStore(this._prefs);
 

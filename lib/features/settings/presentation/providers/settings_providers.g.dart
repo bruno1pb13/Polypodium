@@ -125,7 +125,7 @@ final class NotificationsEnabledNotifierProvider
 }
 
 String _$notificationsEnabledNotifierHash() =>
-    r'a2c339c527964d4a7e73b35554641657b1a8354d';
+    r'8f9feb0902a6bc118e446d999a895898b2ad2048';
 
 abstract class _$NotificationsEnabledNotifier extends $Notifier<bool> {
   bool build();

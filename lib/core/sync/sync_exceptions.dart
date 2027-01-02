@@ -104,6 +104,17 @@ class AuthFailedException implements Exception {
   String toString() => serverMessage ?? 'AuthFailedException';
 }
 
+/// The server only creates its first account for who knows its registration
+/// token. [tokenSent] tells a wrong token from a missing one.
+class RegistrationTokenRequiredException implements Exception {
+  const RegistrationTokenRequiredException({this.tokenSent = false});
+
+  final bool tokenSent;
+
+  @override
+  String toString() => 'RegistrationTokenRequiredException';
+}
+
 /// Any other non-2xx server response. [serverMessage] carries the
 /// server-provided reason when there is one.
 class ServerErrorException implements Exception {

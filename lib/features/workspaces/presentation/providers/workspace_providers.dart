@@ -109,12 +109,14 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
     required String name,
     required String email,
     required String password,
+    String? registrationToken,
   }) async {
     const authClient = WorkspaceAuthClient();
     final result = await authClient.register(
       serverUrl: serverUrl,
       email: email,
       password: password,
+      registrationToken: registrationToken,
     );
     final workspace = Workspace(
       id: const Uuid().v4(),
@@ -166,20 +168,27 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
 
   /// Re-authenticates a previously disconnected remote workspace, keeping its
   /// existing id/name/serverUrl/deviceId (and therefore its database file).
-  Future<void> reconnectRemote(String id, String password) async {
+  ///
+  /// [email] is the account to use when the workspace doesn't remember its
+  /// own, which disconnecting forgets; otherwise it always stays the same,
+  /// since the data on this device belongs to it.
+  Future<void> reconnectRemote(String id, String password,
+      {String? email}) async {
     final ws = getById(id);
-    if (ws.serverUrl == null || ws.userEmail == null) {
+    final account = ws.userEmail ?? email;
+    if (ws.serverUrl == null || account == null) {
       throw StateError('Workspace sem servidor ou e-mail configurado');
     }
     const authClient = WorkspaceAuthClient();
     final result = await authClient.login(
       serverUrl: ws.serverUrl!,
-      email: ws.userEmail!,
+      email: account,
       password: password,
       deviceId: ws.deviceId ?? const Uuid().v4(),
     );
     await upsert(ws.copyWith(
       token: result.token,
+      userEmail: account,
       deviceId: result.deviceId,
       role: result.role,
     ));

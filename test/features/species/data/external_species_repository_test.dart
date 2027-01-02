@@ -8,6 +8,10 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/services.dart';
 
 void main() {
+  test("Flora preserva IDs e separa LF e CRLF", () {
+    expect(floraRows("id\tname\r\n001\tRosa\n002\tFlor").last, ["002", "Flor"]);
+    expect(floraRows("id\n001").last.single, "001");
+  });
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ExternalSpeciesRepository', () {

@@ -1837,9 +1837,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get serverUrlLabel => 'URL do servidor';
 
   @override
-  String get mustStartWithHttp => 'Deve começar com http:// ou https://';
-
-  @override
   String get firstAccountInfo =>
       'Este servidor ainda não tem nenhuma conta. A conta criada agora vira a administradora do servidor: é com ela que você entra aqui e cria as contas das outras pessoas.';
 
@@ -1859,7 +1856,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmPasswordLabel => 'Confirmar senha';
 
   @override
-  String get passwordMinChars => 'Mínimo de 6 caracteres';
+  String get passwordMinChars => 'Mínimo de 8 caracteres';
 
   @override
   String get passwordsDontMatch => 'As senhas não coincidem';
@@ -3359,7 +3356,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serverUrlHelper =>
-      'Inclua http:// ou https:// e a porta, se houver';
+      'Por exemplo, meu-servidor.com ou http://192.168.0.10:8080';
 
   @override
   String get noServerYet => 'Ainda não tem servidor? Veja como criar o seu';
@@ -3554,4 +3551,140 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introWeatherLaterNote =>
       'Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.';
+
+  @override
+  String get remindersBlockedTitle => 'As notificações estão bloqueadas';
+
+  @override
+  String get remindersBlockedBody =>
+      'O sistema não deixa o Polypodium mostrar avisos. Permita as notificações para receber os lembretes.';
+
+  @override
+  String get remindersAllow => 'Permitir';
+
+  @override
+  String get settingsRemindersBlocked => 'Bloqueados pelo sistema';
+
+  @override
+  String get remindersInexactTitle =>
+      'Os lembretes podem atrasar alguns minutos';
+
+  @override
+  String get remindersInexactBody =>
+      'Para recebê-los na hora certa, permita alarmes exatos nas configurações do sistema.';
+
+  @override
+  String get remindersWhileOpenSubtitle =>
+      'Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia.';
+
+  @override
+  String get dueCareTitle => 'Cuidados de hoje';
+
+  @override
+  String dueCareNames(String names) {
+    return 'Precisando de cuidado: $names.';
+  }
+
+  @override
+  String dueCareCount(int count) {
+    return '$count plantas precisam de cuidado hoje.';
+  }
+
+  @override
+  String get dueCareOpen => 'Ver agenda';
+
+  @override
+  String get dueCareDismiss => 'Dispensar por hoje';
+
+  @override
+  String sessionExpiredBanner(String workspace) {
+    return 'Sua sessão em \"$workspace\" expirou. Nada é sincronizado até você entrar de novo.';
+  }
+
+  @override
+  String get sessionSignInAgain => 'Entrar de novo';
+
+  @override
+  String gardenAccessBanner(String workspace) {
+    return 'Esta conta não tem mais acesso ao jardim \"$workspace\". Os dados deste aparelho continuam aqui, mas não são sincronizados.';
+  }
+
+  @override
+  String get gardenAccessOpenWorkspaces => 'Ver workspaces';
+
+  @override
+  String get startupFailedTitle => 'O Polypodium não conseguiu abrir';
+
+  @override
+  String get startupFailedBody =>
+      'As configurações do app não puderam ser lidas. Suas plantas e fotos não foram apagadas.';
+
+  @override
+  String get startupRetry => 'Tentar de novo';
+
+  @override
+  String get exportDiagnostics => 'Exportar diagnóstico';
+
+  @override
+  String get exportDiagnosticsSubtitle =>
+      'Um arquivo com as versões e as falhas recentes do app, para pedir ajuda. Sem senhas, tokens nem anotações.';
+
+  @override
+  String diagnosticsSavedTo(String path) {
+    return 'Diagnóstico salvo em $path';
+  }
+
+  @override
+  String get diagnosticsFailed => 'Não foi possível exportar o diagnóstico.';
+
+  @override
+  String get errorNoConnection =>
+      'Não foi possível falar com o servidor. Confira a internet e o endereço.';
+
+  @override
+  String get errorTimeout =>
+      'O servidor demorou demais para responder. Tente de novo.';
+
+  @override
+  String get errorInsecureConnection =>
+      'A conexão segura com o servidor falhou. O certificado dele pode estar vencido ou ser inválido.';
+
+  @override
+  String get errorUnexpectedResponse =>
+      'A resposta não é a de um servidor Polypodium. Confira o endereço, ou o proxy que fica na frente do servidor.';
+
+  @override
+  String get errorConnectionInterrupted =>
+      'A conexão com o servidor foi interrompida. Tente de novo.';
+
+  @override
+  String get errorRegistrationTokenRequired =>
+      'Este servidor pede um token de registro para criar a primeira conta. É o valor de REGISTRATION_TOKEN na configuração dele.';
+
+  @override
+  String get errorRegistrationTokenWrong => 'Token de registro incorreto.';
+
+  @override
+  String get registrationTokenLabel => 'Token de registro';
+
+  @override
+  String get serverUrlInvalid => 'Endereço inválido';
+
+  @override
+  String get insecurePasswordTitle => 'Enviar a senha sem criptografia?';
+
+  @override
+  String insecurePasswordBody(String host) {
+    return 'O endereço $host usa http://, sem criptografia. Quem estiver na mesma rede, ou no caminho até o servidor, pode ler sua senha. Se puder, use https://.';
+  }
+
+  @override
+  String get insecurePasswordConfirm => 'Enviar assim mesmo';
+
+  @override
+  String get copyLocalToExistingBody =>
+      'Este aparelho tem dados salvos só no workspace local. Quer copiá-los para o jardim em que você entrou? Quem compartilha esse jardim também vai vê-los. O que já está lá não muda, e o workspace local continua no aparelho como está.';
+
+  @override
+  String get copyLocalAction => 'Copiar';
 }

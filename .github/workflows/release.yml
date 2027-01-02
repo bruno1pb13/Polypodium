@@ -32,9 +32,13 @@ jobs:
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_OUTPUT
           echo "TAG_NAME=$TAG_NAME" >> $GITHUB_OUTPUT
 
+  # ── Análise e testes: nada é compilado nem publicado se falharem ───────────
+  checks:
+    uses: ./.github/workflows/flutter_ci.yml
+
   # ── Android APK + AAB (Google Play) ────────────────────────────────────────
   build-android:
-    needs: version
+    needs: [version, checks]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +108,7 @@ jobs:
 
   # ── Linux AppImage ─────────────────────────────────────────────────────────
   build-linux:
-    needs: version
+    needs: [version, checks]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -155,7 +159,7 @@ jobs:
 
   # ── Windows MSIX & ZIP ─────────────────────────────────────────────────────
   build-windows:
-    needs: version
+    needs: [version, checks]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -198,7 +202,11 @@ jobs:
           name: windows-portable
           path: build/Polypodium-Windows-Portable.zip
 
-  # ── GitHub Release (agrega APK + AppImage + Windows) ───────────────────────
+  # ── GitHub Release (agrega APK + AppImage + ZIP do Windows) ────────────────
+  # O AAB e o MSIX (sem assinatura) só servem para as lojas e ninguém consegue
+  # instalá-los daqui: ficam como artefatos desta execução (aab, windows-msix),
+  # de onde são baixados para o Play Console e o Partner Center. Os nomes dos
+  # demais são os que o app procura (lib/core/updates/github_update_checker.dart).
   release:
     needs: [version, build-android, build-linux, build-windows]
     runs-on: ubuntu-latest
@@ -212,17 +220,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: aab
-          path: artifacts/
-
-      - uses: actions/download-artifact@v4
-        with:
           name: appimage
-          path: artifacts/
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows-msix
           path: artifacts/
 
       - uses: actions/download-artifact@v4
@@ -234,9 +232,7 @@ jobs:
         with:
           files: |
             artifacts/app-release.apk
-            artifacts/app-release.aab
             artifacts/Polypodium-x86_64.AppImage
-            artifacts/Polypodium.msix
             artifacts/Polypodium-Windows-Portable.zip
           name: Release ${{ needs.version.outputs.tag_name }}
           tag_name: ${{ needs.version.outputs.tag_name }}

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dbus/dbus.dart';
 
+import '../diagnostics/app_log.dart';
+
 /// The Linux plugin starts D-Bus signal subscriptions whose connection errors
 /// escape its initialize() future. Check the session before creating them.
 /// A missing session is normal in headless environments; other errors propagate.
@@ -15,10 +17,9 @@ Future<void> initializeLinuxNotifications(
     // This neither starts a notification server nor subscribes to signals.
     await session.listNames();
   } on SocketException catch (error) {
-    // ignore: avoid_print
-    print('[NotificationService] Linux notifications unavailable: '
-        'cannot connect to the session D-Bus; continuing without notifications. '
-        '$error');
+    AppLog.instance.write('Notifications',
+        'Linux notifications unavailable, cannot connect to the session D-Bus',
+        error: error);
     return;
   } finally {
     await session.close();

@@ -1,3 +1,8 @@
+import 'dart:async' show TimeoutException;
+import 'dart:io' show SocketException, TlsException;
+
+import 'package:http/http.dart' show ClientException;
+
 import '../domain_exceptions.dart';
 import '../location/location_service.dart';
 import '../sync/sync_exceptions.dart';
@@ -34,6 +39,17 @@ String localizedErrorMessage(Object error, AppLocalizations l10n) {
         LocationError.permissionDeniedForever =>
           l10n.locationPermissionDeniedForever,
       },
+    RegistrationTokenRequiredException(:final tokenSent) => tokenSent
+        ? l10n.errorRegistrationTokenWrong
+        : l10n.errorRegistrationTokenRequired,
+    // package:http's own socket failures are both a ClientException and a
+    // SocketException: the latter says more.
+    SocketException() => l10n.errorNoConnection,
+    TimeoutException() => l10n.errorTimeout,
+    TlsException() => l10n.errorInsecureConnection,
+    // An HTML page (a proxy, a captive portal) where JSON was expected.
+    FormatException() => l10n.errorUnexpectedResponse,
+    ClientException() => l10n.errorConnectionInterrupted,
     _ => '$error',
   };
 }

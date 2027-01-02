@@ -62,6 +62,7 @@ class AppDrawer extends StatelessWidget {
                       children: [
                         Image.asset(
                           'assets/images/logo.png',
+                          cacheWidth: (52 * MediaQuery.devicePixelRatioOf(context)).round(),
                           width: 52,
                           height: 52,
                           excludeFromSemantics: true,
@@ -214,16 +215,6 @@ class AppDrawer extends StatelessWidget {
                         },
                       ),
                     ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    'v1.0.0',
-                    style: TextStyle(
-                      color: context.glass.fgAlpha(0.35),
-                      fontSize: 12,
-                    ),
                   ),
                 ),
               ],

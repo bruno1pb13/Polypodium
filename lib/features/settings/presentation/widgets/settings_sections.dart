@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/diagnostics/app_log.dart';
+import '../../../../core/diagnostics/diagnostics_export.dart';
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/links/external_links.dart';
+import '../../../../core/notifications/reminder_availability.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/updates/distribution_channel.dart';
 import '../../../../core/updates/update_controller.dart';
@@ -21,7 +24,10 @@ class RemindersSettings extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notificationsEnabled = ref.watch(notificationsEnabledNotifierProvider);
+    final availability = ref.watch(reminderAvailabilityProvider).value;
+    // Until the OS answers, what the user chose.
+    final bool active = availability?.isActive ??
+        ref.watch(notificationsEnabledNotifierProvider);
     final notificationTime = ref.watch(notificationTimeNotifierProvider);
 
     return Column(
@@ -29,17 +35,43 @@ class RemindersSettings extends ConsumerWidget {
       children: [
         SwitchListTile(
           title: Text(context.l10n.wateringNotifications),
-          subtitle: Text(context.l10n.wateringNotificationsSubtitle),
+          subtitle: Text(availability?.delivery == ReminderDelivery.whileOpen
+              ? context.l10n.remindersWhileOpenSubtitle
+              : context.l10n.wateringNotificationsSubtitle),
           secondary: const Icon(Icons.notifications_outlined),
-          value: notificationsEnabled,
+          value: active,
           onChanged: (value) {
             ref
                 .read(notificationsEnabledNotifierProvider.notifier)
                 .setEnabled(value);
           },
         ),
+        if (availability?.isBlocked ?? false)
+          ListTile(
+            leading: Icon(Icons.notifications_off_outlined,
+                color: Theme.of(context).colorScheme.error),
+            title: Text(context.l10n.remindersBlockedTitle),
+            subtitle: Text(context.l10n.remindersBlockedBody),
+            trailing: TextButton(
+              onPressed: () => _allow(context, ref),
+              child: Text(context.l10n.remindersAllow),
+            ),
+          ),
+        if (availability != null &&
+            availability.isActive &&
+            !availability.exactTime)
+          ListTile(
+            leading: const Icon(Icons.alarm_outlined),
+            title: Text(context.l10n.remindersInexactTitle),
+            subtitle: Text(context.l10n.remindersInexactBody),
+            trailing: TextButton(
+              onPressed: () =>
+                  ref.read(reminderPermissionsProvider).requestExact(),
+              child: Text(context.l10n.remindersAllow),
+            ),
+          ),
         ListTile(
-          enabled: notificationsEnabled,
+          enabled: active,
           leading: const Icon(Icons.schedule_outlined),
           title: Text(context.l10n.notificationTime),
           subtitle: Text(context.l10n.notificationTimeSubtitle),
@@ -61,6 +93,14 @@ class RemindersSettings extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Asks again; when the OS refuses without asking (the user denied it
+  /// before), its settings are the only way left.
+  Future<void> _allow(BuildContext context, WidgetRef ref) async {
+    final permissions = ref.read(reminderPermissionsProvider);
+    if (!await permissions.request()) await permissions.openSystemSettings();
+    if (context.mounted) ref.invalidate(reminderPermissionStateProvider);
   }
 }
 
@@ -298,6 +338,7 @@ class AboutSettings extends ConsumerWidget {
             ExternalLinks.serverDocs(locale)),
         link(Icons.privacy_tip_outlined, context.l10n.privacyPolicy,
             ExternalLinks.privacyPolicy(locale)),
+        const _DiagnosticsTile(),
         ListTile(
           leading: const Icon(Icons.description_outlined),
           title: Text(context.l10n.openSourceLicenses),
@@ -311,6 +352,51 @@ class AboutSettings extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Exports the local log and the app's setup, for the user to send when
+/// asking for help.
+class _DiagnosticsTile extends ConsumerStatefulWidget {
+  const _DiagnosticsTile();
+
+  @override
+  ConsumerState<_DiagnosticsTile> createState() => _DiagnosticsTileState();
+}
+
+class _DiagnosticsTileState extends ConsumerState<_DiagnosticsTile> {
+  bool _busy = false;
+
+  Future<void> _export() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final box = context.findRenderObject() as RenderBox?;
+    setState(() => _busy = true);
+    try {
+      final path = await exportDiagnostics(await buildDiagnostics(ref),
+          shareOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size);
+      if (path != null) {
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.diagnosticsSavedTo(path))));
+      }
+    } catch (e) {
+      AppLog.instance.write('Diagnostics', 'export failed', error: e);
+      messenger
+          .showSnackBar(SnackBar(content: Text(l10n.diagnosticsFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: const Icon(Icons.bug_report_outlined),
+        title: Text(context.l10n.exportDiagnostics),
+        subtitle: Text(context.l10n.exportDiagnosticsSubtitle),
+        enabled: !_busy,
+        onTap: _export,
+      );
 }
 
 /// Manual update check, for builds that look for updates themselves (Google

@@ -3242,12 +3242,6 @@ abstract class AppLocalizations {
   /// **'Server URL'**
   String get serverUrlLabel;
 
-  /// No description provided for @mustStartWithHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'Must start with http:// or https://'**
-  String get mustStartWithHttp;
-
   /// No description provided for @firstAccountInfo.
   ///
   /// In en, this message translates to:
@@ -3287,7 +3281,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordMinChars.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get passwordMinChars;
 
   /// No description provided for @passwordsDontMatch.
@@ -5525,7 +5519,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverUrlHelper.
   ///
   /// In en, this message translates to:
-  /// **'Include http:// or https:// and the port, if any'**
+  /// **'For example, my-server.com or http://192.168.0.10:8080'**
   String get serverUrlHelper;
 
   /// No description provided for @noServerYet.
@@ -5857,6 +5851,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
   String get introWeatherLaterNote;
+
+  /// No description provided for @remindersBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked'**
+  String get remindersBlockedTitle;
+
+  /// No description provided for @remindersBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The system doesn\'t let Polypodium show notifications. Allow them to get your reminders.'**
+  String get remindersBlockedBody;
+
+  /// No description provided for @remindersAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get remindersAllow;
+
+  /// No description provided for @settingsRemindersBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by the system'**
+  String get settingsRemindersBlocked;
+
+  /// No description provided for @remindersInexactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders can be a few minutes late'**
+  String get remindersInexactTitle;
+
+  /// No description provided for @remindersInexactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To get them right on time, allow exact alarms in the system settings.'**
+  String get remindersInexactBody;
+
+  /// No description provided for @remindersWhileOpenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.'**
+  String get remindersWhileOpenSubtitle;
+
+  /// No description provided for @dueCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s care'**
+  String get dueCareTitle;
+
+  /// No description provided for @dueCareNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Needing care: {names}.'**
+  String dueCareNames(String names);
+
+  /// No description provided for @dueCareCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} plants need care today.'**
+  String dueCareCount(int count);
+
+  /// No description provided for @dueCareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open agenda'**
+  String get dueCareOpen;
+
+  /// No description provided for @dueCareDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss for today'**
+  String get dueCareDismiss;
+
+  /// No description provided for @sessionExpiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session in \"{workspace}\" has expired. Nothing syncs until you sign in again.'**
+  String sessionExpiredBanner(String workspace);
+
+  /// No description provided for @sessionSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get sessionSignInAgain;
+
+  /// No description provided for @gardenAccessBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer has access to the garden \"{workspace}\". The data on this device is still here, but it no longer syncs.'**
+  String gardenAccessBanner(String workspace);
+
+  /// No description provided for @gardenAccessOpenWorkspaces.
+  ///
+  /// In en, this message translates to:
+  /// **'See workspaces'**
+  String get gardenAccessOpenWorkspaces;
+
+  /// No description provided for @startupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium couldn\'t start'**
+  String get startupFailedTitle;
+
+  /// No description provided for @startupFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s settings couldn\'t be read. Your plants and photos were not deleted.'**
+  String get startupFailedBody;
+
+  /// No description provided for @startupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get startupRetry;
+
+  /// No description provided for @exportDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diagnostics'**
+  String get exportDiagnostics;
+
+  /// No description provided for @exportDiagnosticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with versions and the app\'s recent failures, to ask for help. No passwords, tokens or notes.'**
+  String get exportDiagnosticsSubtitle;
+
+  /// No description provided for @diagnosticsSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics saved to {path}'**
+  String diagnosticsSavedTo(String path);
+
+  /// No description provided for @diagnosticsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the diagnostics.'**
+  String get diagnosticsFailed;
+
+  /// No description provided for @errorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your internet connection and the address.'**
+  String get errorNoConnection;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to answer. Try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorInsecureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure connection to the server failed. Its certificate may be expired or invalid.'**
+  String get errorInsecureConnection;
+
+  /// No description provided for @errorUnexpectedResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The response isn\'t from a Polypodium server. Check the address, or the proxy in front of the server.'**
+  String get errorUnexpectedResponse;
+
+  /// No description provided for @errorConnectionInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the server was interrupted. Try again.'**
+  String get errorConnectionInterrupted;
+
+  /// No description provided for @errorRegistrationTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This server asks for a registration token to create the first account. It\'s the value of REGISTRATION_TOKEN in its configuration.'**
+  String get errorRegistrationTokenRequired;
+
+  /// No description provided for @errorRegistrationTokenWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong registration token.'**
+  String get errorRegistrationTokenWrong;
+
+  /// No description provided for @registrationTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration token'**
+  String get registrationTokenLabel;
+
+  /// No description provided for @serverUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid address'**
+  String get serverUrlInvalid;
+
+  /// No description provided for @insecurePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the password unencrypted?'**
+  String get insecurePasswordTitle;
+
+  /// No description provided for @insecurePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The address {host} uses http://, without encryption. Anyone on the same network, or on the way to the server, can read your password. If you can, use https://.'**
+  String insecurePasswordBody(String host);
+
+  /// No description provided for @insecurePasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get insecurePasswordConfirm;
+
+  /// No description provided for @copyLocalToExistingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has data saved only in the local workspace. Do you want to copy it to the garden you signed in to? People sharing that garden will see it too. What is already there doesn\'t change, and the local workspace stays on the device as it is.'**
+  String get copyLocalToExistingBody;
+
+  /// No description provided for @copyLocalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLocalAction;
 }
 
 class _AppLocalizationsDelegate

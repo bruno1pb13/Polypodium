@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// ignore: unused_import
-import '../../../species/presentation/screens/species_list_screen.dart';
-// ignore: unused_import
-import '../../../locations/presentation/screens/locations_list_screen.dart';
 import '../../../../core/widgets/adaptive_layout.dart';
 import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
