@@ -15,8 +15,10 @@ import 'package:polypodium/core/storage/photo_storage.dart';
 import 'package:polypodium/core/sync/drift_sync_cursor_store.dart';
 import 'package:polypodium/core/sync/drift_sync_storage_adapter.dart';
 import 'package:polypodium/core/sync/photo_sync_client.dart';
+import 'package:polypodium/core/sync/sync_exceptions.dart';
 import 'package:polypodium/core/sync/sync_http_client.dart';
 import 'package:polypodium/core/sync/sync_orchestrator.dart';
+import 'package:polypodium/features/admin/data/admin_client.dart';
 import 'package:polypodium/features/entries/data/entries_repository.dart';
 import 'package:polypodium/features/entries/domain/entry_model.dart';
 import 'package:polypodium/features/plants/data/plants_repository.dart';
@@ -24,6 +26,8 @@ import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/reminders/domain/reminder_model.dart';
 import 'package:polypodium/features/species/data/species_repository.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
+import 'package:polypodium/features/workspaces/data/garden_client.dart';
+import 'package:polypodium/features/workspaces/data/workspace_auth_client.dart';
 
 class _NoNotifications implements INotificationService {
   @override
@@ -201,4 +205,68 @@ void main() {
   },
       skip: url == null ? 'set E2E_SERVER_URL' : false,
       timeout: const Timeout(Duration(minutes: 2)));
+
+  // Runs after the test above, which creates the admin account.
+  test('password, sessions, admin reset and entry authors', () async {
+    const auth = WorkspaceAuthClient();
+    const admin = AdminClient();
+    const gardens = GardenClient();
+    const email = 'e2e@test.local';
+    final old =
+        await auth.login(
+            serverUrl: url!, email: email, password: 'e2e-pass-1', deviceId: 'e2e-c');
+
+    await expectLater(
+        auth.changePassword(
+            serverUrl: url,
+            token: old.token,
+            currentPassword: 'wrong-pass',
+            newPassword: 'e2e-pass-2'),
+        throwsA(isA<WrongPasswordException>()));
+    final session = await auth.changePassword(
+        serverUrl: url,
+        token: old.token,
+        currentPassword: 'e2e-pass-1',
+        newPassword: 'e2e-pass-2');
+    await expectLater(gardens.listGardens(serverUrl: url, token: old.token),
+        throwsA(isA<SessionExpiredException>()));
+    final garden =
+        (await gardens.listGardens(serverUrl: url, token: session.token)).first;
+
+    // A second person in the garden, with the password reset by the admin.
+    await admin.createUser(
+        serverUrl: url,
+        token: session.token,
+        email: 'other@test.local',
+        password: 'other-pass-1');
+    final users = await admin.listUsers(serverUrl: url, token: session.token);
+    final other = users.firstWhere((u) => u.email == 'other@test.local');
+    await admin.resetPassword(
+        serverUrl: url,
+        token: session.token,
+        userId: other.id,
+        password: 'other-pass-2');
+    await auth.login(
+        serverUrl: url,
+        email: other.email,
+        password: 'other-pass-2',
+        deviceId: 'e2e-d');
+    await gardens.addMember(
+        serverUrl: url,
+        token: session.token,
+        gardenId: garden.id,
+        email: other.email);
+
+    final dir = await Directory.systemTemp.createTemp('polypodium_e2e');
+    addTearDown(() => dir.delete(recursive: true));
+    final device = _Device(url, session.token, session.deviceId, dir);
+    addTearDown(device.db.close);
+    await device.sync();
+    final authors = await device.db.entryAuthorsDao.watchAll().first;
+    final me = users.firstWhere((u) => u.email == email);
+    expect(authors['bloom']?.createdBy, me.id);
+
+    await auth.logoutEverywhere(serverUrl: url, token: session.token);
+    await expectLater(device.sync(), throwsA(isA<SessionExpiredException>()));
+  }, skip: url == null ? 'set E2E_SERVER_URL' : false);
 }
