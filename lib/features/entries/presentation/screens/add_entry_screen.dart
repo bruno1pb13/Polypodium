@@ -10,6 +10,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../entries/domain/entry_details.dart';
 import '../../../entries/domain/entry_model.dart';
 import '../../../entries/presentation/providers/carencia_providers.dart';
@@ -68,6 +69,7 @@ class AddEntryScreen extends ConsumerStatefulWidget {
 class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   final _noteCtrl = TextEditingController();
   final _data = EntryFormData();
+  late final String _initialData = _data.snapshot();
 
   late EntryType _type = _initialType;
 
@@ -102,6 +104,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   void initState() {
     super.initState();
     _photoStorage = ref.read(photoStorageProvider);
+    _initialData;
     if (widget.plantIds.length == 1) {
       ref.listenManual(plantRemindersProvider(widget.plantIds.single),
           (_, next) {
@@ -117,10 +120,18 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
     }
   }
 
-  void _prefillReminder() {
-    final days = _existingReminders?[_type]?.intervalDays;
-    _reminderCtrl.text = days == null ? '' : '$days';
-  }
+  void _prefillReminder() => _reminderCtrl.text = _prefilledReminder;
+
+  String get _prefilledReminder =>
+      '${_existingReminders?[_type]?.intervalDays ?? ''}';
+
+  /// The type alone is no work to lose.
+  bool get _hasChanges =>
+      _photoPaths.isNotEmpty ||
+      _date != null ||
+      _noteCtrl.text.trim().isNotEmpty ||
+      (_hasReminderField && _reminderCtrl.text != _prefilledReminder) ||
+      _data.snapshot() != _initialData;
 
   bool get _hasReminderField => reminderEntryTypes.contains(_type);
 
@@ -150,7 +161,15 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedChangesGuard(
+        hasChanges: () => _hasChanges,
+        listenable:
+            Listenable.merge([_noteCtrl, _reminderCtrl, _data.typing]),
+        saving: _saving,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(

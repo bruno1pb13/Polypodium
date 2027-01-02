@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +9,7 @@ import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../data/entries_repository.dart';
 import '../../domain/entry_details.dart';
 import '../../domain/entry_model.dart';
@@ -43,6 +45,7 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   // The fields as they were opened: untouched ones aren't written back.
   late final _initialDetails = _data.details(widget.entry.type);
   late final _initialValue = _data.numericValue(widget.entry.type);
+  late final String _initialData = _data.snapshot();
   bool _showFieldErrors = false;
 
   // The entry's photos as edited, in order: kept ones by their current
@@ -64,7 +67,15 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
     _photoStorage = ref.read(photoStorageProvider);
     _initialDetails;
     _initialValue;
+    _initialData;
   }
+
+  bool get _hasChanges =>
+      _date != widget.entry.date ||
+      _noteCtrl.text != (widget.entry.note ?? '') ||
+      !listEquals(
+          _photoPaths, [for (final p in widget.entry.photos) p.path]) ||
+      _data.snapshot() != _initialData;
 
   @override
   void dispose() {
@@ -79,7 +90,15 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedChangesGuard(
+        hasChanges: () => _hasChanges,
+        listenable:
+            Listenable.merge([_noteCtrl, _data.typing]),
+        saving: _saving,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final entry = widget.entry;
 

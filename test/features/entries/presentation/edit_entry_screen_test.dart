@@ -271,4 +271,22 @@ void main() {
       });
     }
   });
+
+  testWidgets('leaving asks only when something changed', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.text('folhas novas'), 'folhas caindo');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+    await tester.tap(find.text('Continuar editando'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.text('folhas caindo'), 'folhas novas');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+  });
 }

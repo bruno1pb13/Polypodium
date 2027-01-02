@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../domain/pot_model.dart';
 import '../providers/pots_providers.dart';
@@ -33,6 +34,7 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
   PotMaterial? _material;
   String? _locationId;
   bool _saving = false;
+  late final Object _initial;
 
   bool get _isEditing => widget.pot != null;
 
@@ -49,7 +51,17 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
     _kind = source?.kind ?? PotKind.pot;
     _material = source?.material;
     _locationId = source?.locationId;
+    _initial = _snapshot();
   }
+
+  Object _snapshot() => (
+        _nameCtrl.text,
+        _diameterCtrl.text,
+        _notesCtrl.text,
+        _kind,
+        _material,
+        _locationId,
+      );
 
   @override
   void dispose() {
@@ -60,7 +72,14 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedChangesGuard(
+        hasChanges: () => _snapshot() != _initial,
+        listenable: Listenable.merge([_nameCtrl, _diameterCtrl, _notesCtrl]),
+        saving: _saving,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = context.l10n;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final locations = ref.watch(locationsNotifierProvider).value ?? const [];

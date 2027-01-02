@@ -114,6 +114,44 @@ class EntryFormData {
   RepottingDetails? _repotting;
   bool _duringCarencia = false;
 
+  /// Notifies as anything is typed in the fields there are now.
+  Listenable get typing => Listenable.merge([
+        heightCtrl,
+        pestTypeCtrl,
+        for (final p in fertilizerProducts) ...[p.nameCtrl, p.doseCtrl],
+        for (final p in pesticideProducts) p.doseCtrl,
+        pesticideRecurrenceCtrl,
+        potDiameterCtrl,
+        harvestQuantityCtrl,
+      ]);
+
+  /// Everything filled in, to tell whether the form changed since it opened.
+  /// Blank product rows don't count.
+  String snapshot() => [
+        heightCtrl.text,
+        pestTypeCtrl.text,
+        chlorosisSeverity,
+        pestSeverity,
+        pruningReason,
+        healthScore,
+        irrigationIntensity,
+        for (final p in fertilizerProducts)
+          if (p.nameCtrl.text.isNotEmpty || p.doseCtrl.text.isNotEmpty)
+            (p.nameCtrl.text, p.doseCtrl.text),
+        'pesticides',
+        for (final p in pesticideProducts)
+          if (p.selected != null || p.doseCtrl.text.isNotEmpty)
+            (p.selected?.id, p.selected?.name, p.doseCtrl.text),
+        pesticideRecurrenceCtrl.text,
+        potDiameterCtrl.text,
+        potMaterial,
+        newSoil?.id,
+        repotPot?.id,
+        harvestQuantityCtrl.text,
+        harvestUnit,
+        bloomStage,
+      ].join('\n');
+
   void dispose() {
     heightCtrl.dispose();
     pestTypeCtrl.dispose();

@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/emoji_text.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../plants/domain/plant_model.dart';
@@ -378,8 +379,18 @@ class _ReminderDialogState extends ConsumerState<ReminderDialog> {
     await mutations.delete(widget.existing!.id);
   }
 
+  bool get _hasChanges =>
+      _interval.text != '${widget.existing?.intervalDays ?? ''}' ||
+      _enabled != (widget.existing?.enabled ?? true);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedChangesGuard(
+        hasChanges: () => _hasChanges,
+        listenable: _interval,
+        child: _buildDialog(context),
+      );
+
+  Widget _buildDialog(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
       title: Text(_isEditing ? l10n.editReminder : l10n.addReminder),

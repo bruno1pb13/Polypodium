@@ -14,6 +14,7 @@ import 'package:polypodium/features/pots/domain/pot_model.dart';
 import 'package:polypodium/features/pots/domain/pot_with_plants.dart';
 import 'package:polypodium/features/pots/presentation/providers/pots_providers.dart';
 import 'package:polypodium/features/pots/presentation/screens/pot_detail_screen.dart';
+import 'package:polypodium/features/pots/presentation/screens/add_edit_pot_screen.dart';
 import 'package:polypodium/features/pots/presentation/widgets/plant_pot_card.dart';
 import 'package:polypodium/features/pots/presentation/widgets/pot_picker_sheet.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
@@ -391,5 +392,33 @@ void main() {
       expect(find.byType(AddEntryScreen), findsNothing);
       expect(find.text('Nenhuma planta neste vaso ainda'), findsOneWidget);
     });
+  });
+
+  testWidgets('leaving a pot form with changes asks first', (tester) async {
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddEditPotScreen()),
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('potName')), 'Vaso novo');
+    await tester.pump();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.text('abrir'), findsOneWidget);
   });
 }
