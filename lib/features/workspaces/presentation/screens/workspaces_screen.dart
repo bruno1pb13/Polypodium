@@ -11,6 +11,7 @@ import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/utils/byte_format.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../admin/data/admin_client.dart';
 import '../../../admin/presentation/screens/server_admin_screen.dart';
 import '../../data/garden_client.dart';
@@ -27,6 +28,25 @@ import 'mcp_access_screen.dart';
 
 class WorkspacesScreen extends ConsumerWidget {
   const WorkspacesScreen({super.key});
+
+  static const _routeName = 'workspaces';
+
+  /// Opens the screen in the visible tab, above what is there, from anywhere
+  /// in the app; [root] is any navigator when there is no shell. Does nothing
+  /// when it is the screen already showing.
+  static Future<void> open(NavigatorState root) async {
+    final navigator = AppShell.contentNavigator(root);
+    var showing = false;
+    navigator.popUntil((route) {
+      showing = route.settings.name == _routeName;
+      return true;
+    });
+    if (showing) return;
+    await navigator.push(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: _routeName),
+      builder: (_) => const WorkspacesScreen(),
+    ));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,6 +151,7 @@ class WorkspacesScreen extends ConsumerWidget {
   Future<void> _activate(
       BuildContext context, WidgetRef ref, String id) async {
     if (ref.read(activeWorkspaceIdNotifierProvider) == id) return;
+    if (!await UnsavedChangesGuard.confirmLeaveAll(context)) return;
     await ref.read(activeWorkspaceIdNotifierProvider.notifier).setActive(id);
     if (context.mounted) _goHome(context, ref);
   }

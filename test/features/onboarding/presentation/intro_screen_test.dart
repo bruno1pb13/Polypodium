@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/notifications/notification_service.dart';
+import 'package:polypodium/features/agenda/presentation/providers/agenda_providers.dart';
 import 'package:polypodium/features/dashboard/domain/garden_overview.dart';
 import 'package:polypodium/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:polypodium/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -21,8 +22,8 @@ void main() {
   late SharedPreferences prefs;
 
   Future<void> pump(WidgetTester tester, {bool granted = true}) async {
-    // Below the wide breakpoint, so the app shell opened at the end is just
-    // the dashboard.
+    // Below the wide breakpoint, so the app shell opened at the end is the
+    // dashboard over the bottom bar.
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -38,6 +39,8 @@ void main() {
         plantsWithSpeciesProvider.overrideWith((ref) async => const []),
         gardenOverviewProvider.overrideWith((ref) async => buildGardenOverview(
             plants: const [], tasks: const [], conditionEntries: const [])),
+        // The badge in the bottom bar.
+        agendaDueCountProvider.overrideWithValue(0),
       ],
       child: const MaterialApp(
         locale: Locale('pt'),

@@ -268,10 +268,7 @@ class SyncSettings extends ConsumerWidget {
           child: SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const WorkspacesScreen()),
-              ),
+              onPressed: () => WorkspacesScreen.open(Navigator.of(context)),
               icon: const Icon(Icons.workspaces_outline),
               label: Text(context.l10n.manageWorkspaces),
             ),

@@ -1084,5 +1084,9 @@
   "bloomStageFading": "Murchando",
   "bloomSeenIn": "Floresceu em: {months}.",
   "bloomSpeciesIn": "A espécie costuma florescer em: {months}.",
-  "bloomOutOfSeason": "Por aqui, a época foi outra."
+  "bloomOutOfSeason": "Por aqui, a época foi outra.",
+  "navPlants": "Plantas",
+  "navMore": "Mais",
+  "navRegisters": "Cadastros",
+  "navRegistersSubtitle": "O que as plantas têm em comum: a espécie, o lugar, o vaso, o solo e os produtos que você usa."
 }

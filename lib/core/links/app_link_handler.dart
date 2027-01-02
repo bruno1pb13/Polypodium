@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/plants/domain/plant_model.dart';
 import '../../features/plants/presentation/screens/plant_detail_screen.dart';
 import '../l10n/l10n.dart';
+import '../widgets/app_shell.dart';
 import 'app_link.dart';
 
 /// Looks a plant up in the active workspace.
@@ -40,9 +40,9 @@ class AppLinkHandler {
       return;
     }
     if (link.type == AppLinkType.agenda) {
-      navigator.push(MaterialPageRoute(builder: (_) => const AgendaScreen()));
+      AppShell.openFrom(navigator, AppSection.agenda);
     } else {
-      openLinkedPlant(navigator, link.plantId!, findPlant,
+      openLinkedPlant(AppShell.contentNavigator(navigator), link.plantId!, findPlant,
           plantScreen: plantScreen);
     }
   }

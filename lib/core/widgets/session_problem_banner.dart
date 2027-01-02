@@ -46,8 +46,7 @@ class SessionProblemBanner extends ConsumerWidget {
         final navigator = ref.read(rootNavigatorKeyProvider).currentState;
         if (navigator == null) return;
         if (problem == SessionProblem.gardenAccessDenied) {
-          await navigator.push(MaterialPageRoute<void>(
-              builder: (_) => const WorkspacesScreen()));
+          await WorkspacesScreen.open(navigator);
           return;
         }
         final autoSync = ref.read(autoSyncControllerProvider.notifier);

@@ -20,7 +20,7 @@ import '../l10n/l10n.dart';
 /// A record of the field values makes a handy snapshot, since records compare
 /// by value (lists and sets inside them don't). `Navigator.pop` after a
 /// successful save is never held back.
-class UnsavedChangesGuard extends StatelessWidget {
+class UnsavedChangesGuard extends StatefulWidget {
   const UnsavedChangesGuard({
     super.key,
     required this.hasChanges,
@@ -38,21 +38,71 @@ class UnsavedChangesGuard extends StatelessWidget {
 
   final Widget child;
 
+  static final _open = <_UnsavedChangesGuardState>{};
+
+  static Iterable<_UnsavedChangesGuardState> _in(NavigatorState? navigator) =>
+      _open.where((g) => navigator == null || g._navigator == navigator);
+
+  /// Whether a form open in [navigator] (in any, when null) has changes.
+  static bool hasUnsaved(NavigatorState? navigator) =>
+      _in(navigator).any((g) => g.widget.hasChanges());
+
+  /// For navigation that drops screens without going through Back: asks when
+  /// a form open in [navigator] has unsaved changes. True when it may go on;
+  /// the caller then closes the form.
+  static Future<bool> confirmLeave(NavigatorState navigator) =>
+      _confirm(navigator.context, navigator);
+
+  /// The same for every form open in the app, as when switching gardens.
+  static Future<bool> confirmLeaveAll(BuildContext context) =>
+      _confirm(context, null);
+
+  static Future<bool> _confirm(
+      BuildContext context, NavigatorState? navigator) async {
+    if (_in(navigator).any((g) => g.widget.saving)) return false;
+    return !hasUnsaved(navigator) || await confirmDiscardChanges(context);
+  }
+
+  @override
+  State<UnsavedChangesGuard> createState() => _UnsavedChangesGuardState();
+}
+
+class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
+  NavigatorState? _navigator;
+
+  @override
+  void initState() {
+    super.initState();
+    UnsavedChangesGuard._open.add(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _navigator = Navigator.maybeOf(context);
+  }
+
+  @override
+  void dispose() {
+    UnsavedChangesGuard._open.remove(this);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final listenable = this.listenable;
-    if (listenable == null) return _guard(context, child);
+    final listenable = widget.listenable;
+    if (listenable == null) return _guard(context, widget.child);
     return ListenableBuilder(
       listenable: listenable,
       builder: _guard,
-      child: child,
+      child: widget.child,
     );
   }
 
   Widget _guard(BuildContext context, Widget? child) => PopScope<Object?>(
-        canPop: !saving && !hasChanges(),
+        canPop: !widget.saving && !widget.hasChanges(),
         onPopInvokedWithResult: (didPop, _) async {
-          if (didPop || saving) return;
+          if (didPop || widget.saving) return;
           final navigator = Navigator.of(context);
           final discard = await confirmDiscardChanges(context);
           if (discard && context.mounted) navigator.pop();

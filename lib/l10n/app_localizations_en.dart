@@ -4056,4 +4056,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bloomOutOfSeason => 'Here it happened at another time of year.';
+
+  @override
+  String get navPlants => 'Plants';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navRegisters => 'Library';
+
+  @override
+  String get navRegistersSubtitle =>
+      'What your plants share: species, places, pots, soils and the products you use.';
 }

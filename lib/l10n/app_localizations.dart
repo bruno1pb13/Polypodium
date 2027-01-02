@@ -6607,6 +6607,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here it happened at another time of year.'**
   String get bloomOutOfSeason;
+
+  /// No description provided for @navPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Plants'**
+  String get navPlants;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @navRegisters.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navRegisters;
+
+  /// No description provided for @navRegistersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What your plants share: species, places, pots, soils and the products you use.'**
+  String get navRegistersSubtitle;
 }
 
 class _AppLocalizationsDelegate

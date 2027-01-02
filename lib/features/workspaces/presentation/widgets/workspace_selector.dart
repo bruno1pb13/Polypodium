@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../domain/workspace_model.dart';
 import '../providers/workspace_providers.dart';
 import '../screens/workspaces_screen.dart';
@@ -13,12 +14,11 @@ const String _manageAction = '__manage__';
 /// Notion-style workspace switcher: shows the active workspace and, on tap,
 /// opens a dropdown listing every workspace plus a link to the full
 /// management screen (rename/add/remove). Meant to sit at the very top of
-/// the navigation surface (drawer header or sidebar header), replacing the
-/// old "Workspaces" menu entry.
+/// the navigation surface (the "More" screen or the sidebar).
 class WorkspaceSelector extends ConsumerWidget {
   const WorkspaceSelector({super.key, this.dark = false});
 
-  /// Whether this sits over a dark/glass background (drawer) rather than a
+  /// Whether this sits over a dark/glass background (the "More" screen) rather than a
   /// themed surface (wide sidebar), which needs light text/icons regardless
   /// of the app's light/dark theme.
   final bool dark;
@@ -84,31 +84,20 @@ class WorkspaceSelector extends ConsumerWidget {
     );
   }
 
-  void _closeDrawerIfOpen(BuildContext context) {
-    Scaffold.maybeOf(context)?.closeDrawer();
-  }
-
   Future<void> _onSelected(
     BuildContext context,
     WidgetRef ref,
     String value,
   ) async {
     if (value == _manageAction) {
-      _closeDrawerIfOpen(context);
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const WorkspacesScreen()),
-      );
+      await WorkspacesScreen.open(Navigator.of(context));
       return;
     }
 
-    if (ref.read(activeWorkspaceIdNotifierProvider) == value) {
-      _closeDrawerIfOpen(context);
-      return;
-    }
+    if (ref.read(activeWorkspaceIdNotifierProvider) == value) return;
+    if (!await UnsavedChangesGuard.confirmLeaveAll(context)) return;
     await ref.read(activeWorkspaceIdNotifierProvider.notifier).setActive(value);
     if (!context.mounted) return;
-    _closeDrawerIfOpen(context);
     Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AppShell()),
       (route) => false,

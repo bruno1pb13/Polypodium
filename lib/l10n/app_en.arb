@@ -1728,5 +1728,9 @@
   "@bloomSeenIn": {"placeholders": {"months": {"type": "String"}}},
   "bloomSpeciesIn": "The species usually flowers in: {months}.",
   "@bloomSpeciesIn": {"placeholders": {"months": {"type": "String"}}},
-  "bloomOutOfSeason": "Here it happened at another time of year."
+  "bloomOutOfSeason": "Here it happened at another time of year.",
+  "navPlants": "Plants",
+  "navMore": "More",
+  "navRegisters": "Library",
+  "navRegistersSubtitle": "What your plants share: species, places, pots, soils and the products you use."
 }

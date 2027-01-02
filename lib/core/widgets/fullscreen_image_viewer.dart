@@ -16,7 +16,8 @@ Future<void> showFullscreenImageViewer(
 }) {
   final paths = gallery ?? [imagePath];
   final index = paths.indexOf(imagePath);
-  return Navigator.of(context).push(
+  // Above the navigation bar too.
+  return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder(
       opaque: false,
       barrierColor: Colors.black,
