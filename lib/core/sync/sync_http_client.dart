@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:polypodium_core/polypodium_core.dart';
 
+import '../../features/entries/domain/entry_author.dart';
 import '../enums.dart';
 import 'sync_exceptions.dart';
 
@@ -37,13 +38,18 @@ class ChangesPage {
   /// How many changes the whole pull from this page's `since` holds, this
   /// page included; null when not asked for, or the server predates it.
   final int? remaining;
+
+  /// Who is behind each entry of [changes], by entry id, where the server
+  /// knows. Null when none of the changes says: the server predates it.
+  final Map<String, EntryAuthor>? entryAuthors;
   const ChangesPage(
       {required this.changes,
       required this.nextCursor,
       required this.hasMore,
       this.entities,
       this.supportedEntities,
-      this.remaining});
+      this.remaining,
+      this.entryAuthors});
 }
 
 class ReceiveResult {
@@ -99,9 +105,8 @@ class SyncHttpClient {
     }
 
     final data = jsonDecode(response.body) as Map<String, dynamic>;
-    final changes = (data['changes'] as List<dynamic>)
-        .map((c) => SyncChange.fromJson(c as Map<String, dynamic>))
-        .toList();
+    final rows = (data['changes'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final changes = rows.map(SyncChange.fromJson).toList();
 
     return ChangesPage(
       changes: changes,
@@ -110,7 +115,20 @@ class SyncHttpClient {
       entities: _stringSet(data['entities']),
       supportedEntities: _stringSet(data['supportedEntities']),
       remaining: data['remaining'] as int?,
+      entryAuthors: _entryAuthors(rows),
     );
+  }
+
+  static Map<String, EntryAuthor>? _entryAuthors(
+      List<Map<String, dynamic>> rows) {
+    if (!rows.any((row) => row.containsKey('createdBy'))) return null;
+    return {
+      for (final row in rows)
+        if (row['entityType'] == 'entry')
+          if (row['createdBy'] case final String createdBy)
+            row['entityId'] as String: EntryAuthor(
+                createdBy: createdBy, updatedBy: row['updatedBy'] as String?),
+    };
   }
 
   Future<ReceiveResult> receiveChanges({

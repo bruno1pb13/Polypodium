@@ -1,5 +1,6 @@
 import 'package:polypodium_core/polypodium_core.dart';
 
+import '../../features/entries/domain/entry_author.dart';
 import 'i_photo_record_store.dart';
 
 /// Storage-side half of the sync contract -- reading/writing local entity
@@ -43,6 +44,10 @@ abstract interface class ISyncStorageAdapter {
 
   /// Applies [changes] in order, as one write.
   Future<void> applyRemoteChanges(List<SyncChange> changes);
+
+  /// Keeps who is behind each entry, by entry id. Apart from the rows: it
+  /// neither competes in last-write-wins nor counts as a local change.
+  Future<void> saveEntryAuthors(Map<String, EntryAuthor> authors);
 
   /// Whether [change], of an entity with a photo, would replace the local
   /// row, and the photo file that row has now.

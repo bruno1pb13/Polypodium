@@ -13,6 +13,7 @@ import '../../../plants/presentation/widgets/plant_status.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entry_details.dart';
 import '../../domain/entry_model.dart';
+import 'entry_author_label.dart';
 import 'harvest_format.dart';
 import '../../../../core/theme/glass_colors.dart';
 
@@ -146,6 +147,11 @@ class EntryTimelineItem extends ConsumerWidget {
                               ),
                             ),
                           ],
+                          EntryAuthorLabel(
+                              entryId: entry.id,
+                              color: transparencyEnabled
+                                  ? context.glass.fgMuted
+                                  : null),
                           if (entry.photos.length > 1) ...[
                             const SizedBox(height: 10),
                             _EntryPhotoStrip(entry: entry),

@@ -373,6 +373,42 @@ class SyncOrchestrator {
     return applied;
   }
 
+  // -- entry authors: who recorded an entry comes beside each change, so the
+  //    entries behind the pull cursor of a device that didn't keep it yet
+  //    need one more pull. It only stores the authors: the rows themselves
+  //    are not applied again. ----------------------------------------------
+
+  static const _authorsPageSize = 500;
+
+  /// Fetches the authors of the entries already here, once. Meant for
+  /// gardens with more than one member, the only ones that show them.
+  Future<void> backfillEntryAuthors({
+    required String serverUrl,
+    required String token,
+  }) =>
+      withSharedHttpClient(() async {
+        if (await _cursors.hasEntryAuthors(_serverPeerId)) return;
+        var since = await _cursors.getEntryAuthorsCursor(_serverPeerId);
+        while (true) {
+          final page = await _http.fetchChanges(
+              serverUrl: serverUrl,
+              token: token,
+              since: since,
+              limit: _authorsPageSize,
+              entities: const {'entry'});
+          final authors = page.entryAuthors;
+          if (page.changes.isNotEmpty) {
+            // An older server; it may know them once updated.
+            if (authors == null || page.entities == null) return;
+            await _storage.saveEntryAuthors(authors);
+            since = page.changes.last.rev;
+            await _cursors.setEntryAuthorsCursor(_serverPeerId, since);
+          }
+          if (!page.hasMore) break;
+        }
+        await _cursors.completeEntryAuthors(_serverPeerId);
+      });
+
   /// Pulls pages from [since], applying each as one write and reporting the
   /// rev of the last change applied per page to [onApplied]. Not [completed] when
   /// cut short by a failed photo download. [echoed] is the entity
@@ -424,6 +460,10 @@ class SyncOrchestrator {
           serverUrl, token, deviceId, page.changes);
       final appliedCount = ready.length;
       if (ready.isNotEmpty) await _storage.applyRemoteChanges(ready);
+      final authors = page.entryAuthors;
+      if (authors != null && authors.isNotEmpty) {
+        await _storage.saveEntryAuthors(authors);
+      }
       total += appliedCount;
 
       if (appliedCount > 0) {
