@@ -208,6 +208,35 @@ void main() {
     expect(find.text('Ajustar a rega pelo clima'), findsNothing);
   });
 
+  testWidgets('the location itself shows its forecast', (tester) async {
+    await pump(tester, [
+      LocationModel(
+        id: 'l3',
+        name: 'Quintal',
+        latitude: -23.5,
+        longitude: -46.6,
+        createdAt: DateTime(2024, 1, 3),
+      ),
+    ], weather: {
+      'l3': LocationWeather(daily: [
+        DailyWeather(
+          date: DailyWeather.dateKey(DateTime.now()),
+          weatherCode: 0,
+          temperatureMax: 27,
+          temperatureMin: 18,
+        ),
+      ]),
+    });
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddEditLocationScreen), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(AddEditLocationScreen),
+            matching: find.text('Hoje 27°/18°')),
+        findsOneWidget);
+  });
+
   testWidgets('leaving an edited location asks first', (tester) async {
     await pump(tester, locations);
     await tester.tap(find.byIcon(Icons.edit_outlined).last);

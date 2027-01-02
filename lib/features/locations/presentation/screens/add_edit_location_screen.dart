@@ -14,6 +14,7 @@ import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../settings/presentation/widgets/weather_settings.dart';
 import '../../../weather/presentation/providers/weather_providers.dart';
+import '../../../weather/presentation/widgets/location_weather_summary.dart';
 import '../../../workspaces/domain/workspace_model.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/location_model.dart';
@@ -279,6 +280,13 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                               ),
                             ),
                           ),
+                          // For the saved coordinates: new ones only get a
+                          // forecast once saved.
+                          if (widget.location case final saved?)
+                            LocationWeatherSummary(
+                              location: saved,
+                              color: context.glass.fgMuted,
+                            ),
                           const SizedBox(height: 8),
                           // The glass card's fill would hide the tile's
                           // ink otherwise.
