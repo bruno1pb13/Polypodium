@@ -24,12 +24,15 @@ import '../../../helpers/accessibility.dart';
 class _FakeEntryMutations implements EntryMutations {
   final created = <List<EntryModel>>[];
   final reminderIntervals = <int?>[];
+  Object? error;
 
   @override
-  Future<void> createMany(List<EntryModel> entries,
+  Future<CreatedEntries> createMany(List<EntryModel> entries,
       {int? reminderIntervalDays}) async {
+    if (error case final error?) throw error;
     created.add(entries);
     reminderIntervals.add(reminderIntervalDays);
+    return CreatedEntries(entries: entries);
   }
 
   @override
@@ -163,7 +166,7 @@ void main() {
   testWidgets('irrigation stores the intensity as numericValue',
       (tester) async {
     await pump(tester, AddEntryScreen(plantId: 'p1'));
-    await selectType(tester, EntryType.irrigation, 'Irrigação');
+    await selectType(tester, EntryType.irrigation, 'Rega');
     await tester.tap(find.text('Intensa'));
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, '  Regada à tarde  ');
@@ -189,10 +192,17 @@ void main() {
     await tester.tap(find.text('Adicionar produto'));
     await tester.pump();
     await tester.enterText(field('Produto 2'), ' Húmus ');
-    // A row without a name is dropped.
+    // A blank row is dropped; a dose without its product is not.
     await tester.tap(find.text('Adicionar produto'));
     await tester.pump();
     await tester.enterText(field('Dose').at(2), '3');
+    await save(tester);
+    expect(find.text('Informe o produto desta dose'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+
+    await tester.enterText(field('Dose').at(2), '');
+    await tester.pump();
+    expect(find.text('Informe o produto desta dose'), findsNothing);
     await save(tester);
 
     final entry = mutations.created.single.single;
@@ -228,6 +238,72 @@ void main() {
       '{"defensivoId":"d2","name":"Calda Bordalesa","carenciaDays":7}],'
       '"recurrenceDays":15}',
     );
+  });
+
+  testWidgets('a pesticide row without a defensivo blocks saving',
+      (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.pesticide));
+    await pickDefensivo(tester, 0, 'Óleo de Neem');
+    await tester.tap(find.text('Adicionar defensivo'));
+    await tester.pump();
+    await tester.enterText(field('Dose/Quantidade').at(1), '2 ml');
+    await save(tester);
+    expect(find.text('Selecione um defensivo'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+
+    await tester.tap(find.byTooltip('Remover').at(1));
+    await tester.pump();
+    await save(tester);
+    expect(mutations.created, hasLength(1));
+  });
+
+  testWidgets('an invalid pesticide recurrence blocks saving', (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.pesticide));
+    await pickDefensivo(tester, 0, 'Óleo de Neem');
+    final recurrence = field('Repetir aplicação em (opcional)');
+    for (final invalid in ['0', '0,3', '1,2,3', '400']) {
+      await tester.enterText(recurrence, invalid);
+      await save(tester);
+      expect(find.text('Informe um número de dias entre 1 e 365'),
+          findsOneWidget,
+          reason: invalid);
+      expect(mutations.created, isEmpty, reason: invalid);
+    }
+
+    await tester.enterText(recurrence, '10');
+    await tester.pump();
+    expect(find.text('Informe um número de dias entre 1 e 365'), findsNothing);
+    await save(tester);
+    expect(mutations.created.single.single.extraData,
+        contains('"recurrenceDays":10'));
+  });
+
+  testWidgets('a quantity that is not a number blocks saving', (tester) async {
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.harvest));
+    await tester.enterText(field('Quantidade'), '1,2,3');
+    await save(tester);
+    expect(find.text('Número inválido'), findsOneWidget);
+    expect(mutations.created, isEmpty);
+  });
+
+  testWidgets('a failed save says so and keeps the form', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    mutations.error = StateError('disk full');
+    await tester.enterText(find.byType(TextField).last, 'folha nova');
+    await save(tester);
+
+    expect(find.textContaining('Não foi possível salvar o registro'),
+        findsOneWidget);
+    expect(find.textContaining('disk full'), findsNothing);
+    expect(find.text('folha nova'), findsOneWidget);
+
+    mutations.error = null;
+    await save(tester);
+    expect(mutations.created.single.single.note, 'folha nova');
+    expect(find.byType(AddEntryScreen), findsNothing);
   });
 
   testWidgets('repotting stores the pot and the new soil', (tester) async {
@@ -279,9 +355,9 @@ void main() {
 
   testWidgets('pest stores the type and the severity', (tester) async {
     await pump(tester, AddEntryScreen(plantId: 'p1'));
-    await selectType(tester, EntryType.pest, 'Parasitas');
+    await selectType(tester, EntryType.pest, 'Pragas');
 
-    await tester.enterText(field('Tipo de parasita *'), ' Cochonilha ');
+    await tester.enterText(field('Tipo de praga *'), ' Cochonilha ');
     await tester.tap(find.text('Severa'));
     await tester.pump();
     await save(tester);
@@ -319,6 +395,21 @@ void main() {
     expect(entry.extraData, '{"reason":"formacao"}');
   });
 
+  testWidgets('bloom stores its optional stage', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    await selectType(tester, EntryType.bloom, 'Floração');
+    await tester.tap(find.text('Flores abertas'));
+    await tester.pump();
+    await save(tester);
+    expect(mutations.created.single.single.type, EntryType.bloom);
+    expect(mutations.created.single.single.extraData, '{"stage":"open"}');
+
+    await pump(
+        tester, AddEntryScreen(plantId: 'p1', initialType: EntryType.bloom));
+    await save(tester);
+    expect(mutations.created.single.single.extraData, isNull);
+  });
+
   testWidgets('height and chlorosis store their numeric values',
       (tester) async {
     await pump(
@@ -348,7 +439,7 @@ void main() {
       AddEntryScreen(plantId: 'p1', initialType: EntryType.pest),
     );
     await save(tester);
-    expect(find.text('Informe o tipo de parasita'), findsOneWidget);
+    expect(find.text('Informe o tipo de praga'), findsOneWidget);
     expect(mutations.created, isEmpty);
 
     // Switching types clears the errors.
@@ -365,12 +456,12 @@ void main() {
     expect(mutations.created, isEmpty);
 
     // Fixing the field clears its error as soon as it is typed.
-    await selectType(tester, EntryType.pest, 'Parasitas');
+    await selectType(tester, EntryType.pest, 'Pragas');
     await save(tester);
-    expect(find.text('Informe o tipo de parasita'), findsOneWidget);
-    await tester.enterText(field('Tipo de parasita *'), 'Pulgão');
+    expect(find.text('Informe o tipo de praga'), findsOneWidget);
+    await tester.enterText(field('Tipo de praga *'), 'Pulgão');
     await tester.pump();
-    expect(find.text('Informe o tipo de parasita'), findsNothing);
+    expect(find.text('Informe o tipo de praga'), findsNothing);
     await save(tester);
     expect(mutations.created.single.single.extraData, '{"pestType":"Pulgão"}');
   });
@@ -478,7 +569,7 @@ void main() {
         await selectType(tester, type, label);
         expect(reminderField, findsOneWidget, reason: label);
       }
-      await selectType(tester, EntryType.irrigation, 'Irrigação');
+      await selectType(tester, EntryType.irrigation, 'Rega');
       expect(reminderField, findsNothing);
     });
 
@@ -755,9 +846,9 @@ void main() {
       expect(find.bySemanticsLabel(emojiLabel), findsNothing);
       expect(
         tester.getSemantics(find.widgetWithText(
-            ChoiceChip, '${EntryType.irrigation.emoji} Irrigação')),
+            ChoiceChip, '${EntryType.irrigation.emoji} Rega')),
         matchesSemantics(
-          label: 'Irrigação',
+          label: 'Rega',
           isButton: true,
           isSelected: true,
           hasSelectedState: true,
@@ -780,6 +871,29 @@ void main() {
           await paintBackground(tester);
           await expectReadableText(tester);
         }
+        semantics.dispose();
+      });
+    }
+
+    for (final (name, theme) in appThemes) {
+      testWidgets('a health score and a pruning are readable in the $name theme',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(
+            tester,
+            AddEntryScreen(plantId: 'p1', initialType: EntryType.observation),
+            theme: theme);
+        await paintBackground(tester);
+        for (final score in ['1', '2', '3', '4', '5']) {
+          await tester.tap(find.text(score));
+          await tester.pumpAndSettle();
+          await expectReadableText(tester);
+        }
+        await tester.tap(find.textContaining('Poda').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Limpeza'));
+        await tester.pumpAndSettle();
+        await expectReadableText(tester);
         semantics.dispose();
       });
     }

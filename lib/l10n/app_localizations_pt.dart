@@ -145,13 +145,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um diário de cuidados para a sua coleção de plantas: do que cada uma precisa, tudo o que você já fez por ela e a hora de regar, num só lugar. Começar leva menos de um minuto.';
 
   @override
-  String get introPlantsTitle => 'Organize seu jardim';
-
-  @override
-  String get introPlantsBody =>
-      'Cadastre cada planta com espécie, fotos, local, vaso e solo. Imprima etiquetas com QR code e encontre qualquer planta com uma leitura.';
-
-  @override
   String get introRemindersTitle => 'Lembretes de rega';
 
   @override
@@ -170,13 +163,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get introRemindersLaterNote =>
       'Você pode mudar isso quando quiser nas Configurações.';
-
-  @override
-  String get introSyncTitle => 'Seus dados, do seu jeito';
-
-  @override
-  String get introSyncBody =>
-      'Tudo funciona offline, desde já. Quando quiser mais, conecte-se a um servidor Polypodium.';
 
   @override
   String get dateFormatPattern => 'dd/MM/yyyy';
@@ -261,10 +247,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autoSyncOffSubtitle => 'Desativada — sincronize manualmente';
 
   @override
-  String get localWorkspaceNoSync => 'Workspace local — não sincroniza';
+  String get localWorkspaceNoSync =>
+      'Jardim só deste aparelho, sem sincronização';
 
   @override
-  String get manageWorkspaces => 'Gerenciar workspaces';
+  String get manageWorkspaces => 'Gerenciar jardins';
 
   @override
   String get errorSessionExpired => 'Sessão expirada. Faça login novamente.';
@@ -343,11 +330,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saveToGallery => 'Salvar na galeria';
 
   @override
-  String get irrigationChannelName => 'Irrigação';
+  String get irrigationChannelName => 'Rega';
 
   @override
   String get irrigationChannelDescription =>
-      'Lembretes de irrigação das suas plantas';
+      'Lembretes de rega das suas plantas';
 
   @override
   String get irrigationNotificationTitle => 'Hora de regar! 🌿';
@@ -644,10 +631,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ative \"Mostrar arquivadas\" no menu para vê-las, ou toque em + para adicionar uma nova planta.';
 
   @override
-  String get tapToAddFirstPlant =>
-      'Toque em + para adicionar sua primeira planta.';
-
-  @override
   String deletePlantsTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -738,7 +721,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String selectedCount(int count) {
-    return '$count selecionada(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selecionadas',
+      one: '$count selecionada',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -821,19 +810,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectSpeciesFromList => 'Selecione uma espécie da lista';
 
   @override
-  String get selectSoilType => 'Selecione um tipo de solo';
-
-  @override
   String get newSoilType => 'Novo tipo de solo';
 
   @override
   String get newLocation => 'Nova localização';
 
   @override
-  String get irrigationFrequencyLabel => 'Frequência de irrigação (dias)';
+  String get irrigationFrequencyLabel => 'Frequência de rega (dias)';
 
   @override
-  String get irrigationFrequencyShort => 'Frequência de irrigação';
+  String get irrigationFrequencyShort => 'Frequência de rega';
 
   @override
   String get irrigationFrequencyHelper =>
@@ -878,12 +864,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get wateredNow => 'Reguei agora';
 
   @override
-  String get irrigationRecorded => 'Irrigação registrada!';
-
-  @override
-  String irrigationRecordError(String error) {
-    return 'Erro ao registrar irrigação: $error';
-  }
+  String get irrigationRecorded => 'Rega registrada!';
 
   @override
   String get entriesTitle => 'Registros';
@@ -950,7 +931,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get entryTypeIrrigation => 'Irrigação';
+  String get entryTypeIrrigation => 'Rega';
 
   @override
   String get entryTypeFertilizer => 'Fertilização';
@@ -968,7 +949,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get entryTypeChlorosis => 'Clorose';
 
   @override
-  String get entryTypePest => 'Parasitas';
+  String get entryTypePest => 'Pragas';
 
   @override
   String get entryTypePesticide => 'Defensivos';
@@ -1201,13 +1182,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get chlorosisSevereDesc => 'Maioria das folhas afetadas';
 
   @override
-  String get pestTypeLabel => 'Tipo de parasita';
+  String get pestTypeLabel => 'Tipo de praga';
 
   @override
   String get pestTypeHint => 'Ex: Cochonilha, Pulgão, Ácaro...';
 
   @override
-  String get pestTypeRequired => 'Informe o tipo de parasita';
+  String get pestTypeRequired => 'Informe o tipo de praga';
 
   @override
   String get pestSeverityHint => 'Gravidade da infestação *';
@@ -1216,7 +1197,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pestEradicated => 'Erradicada';
 
   @override
-  String get pestEradicatedDesc => 'Planta livre de parasitas';
+  String get pestEradicatedDesc => 'Planta livre de pragas';
 
   @override
   String get pestMildDesc => 'Poucos indivíduos / área pequena';
@@ -1309,7 +1290,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get defaultIrrigationFrequencyLabel =>
-      'Frequência de irrigação padrão (dias)';
+      'Frequência de rega padrão (dias)';
 
   @override
   String get recommendedSoils => 'Solos recomendados';
@@ -1321,24 +1302,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesSearchFieldHint => 'Busque na base oficial ou local...';
 
   @override
-  String get speciesCustomHelper =>
-      'Não encontrou? Toque em + para cadastrar sua própria espécie.';
-
-  @override
   String get noSpeciesFound => 'Nenhuma espécie encontrada';
 
   @override
   String get noSpeciesRegistered => 'Nenhuma espécie cadastrada';
 
   @override
-  String get tapToAddSpecies => 'Toque em + para adicionar uma nova espécie.';
-
-  @override
   String get deleteSpeciesTitle => 'Deletar espécie?';
-
-  @override
-  String get deleteSpeciesBody =>
-      'Plantas vinculadas a esta espécie não serão afetadas.';
 
   @override
   String get floraBrasilBanner =>
@@ -1589,14 +1559,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noSoilsRegistered => 'Nenhum tipo de solo cadastrado';
 
   @override
-  String get tapToAddSoil => 'Toque em + para adicionar um tipo de solo.';
-
-  @override
   String get deleteSoilTitle => 'Deletar solo?';
-
-  @override
-  String get deleteSoilBody =>
-      'Plantas e espécies vinculadas a este solo não serão deletadas, mas a referência ao solo pode ser perdida.';
 
   @override
   String get editDefensivo => 'Editar defensivo';
@@ -1673,9 +1636,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noDefensivosRegistered => 'Nenhum defensivo cadastrado';
 
   @override
-  String get tapToAddDefensivo => 'Toque em + para adicionar um defensivo.';
-
-  @override
   String get deleteDefensivoTitle => 'Deletar defensivo?';
 
   @override
@@ -1713,9 +1673,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noLocationsRegistered => 'Nenhuma localização cadastrada';
-
-  @override
-  String get tapToAddLocation => 'Toque em + para adicionar uma localização.';
 
   @override
   String get deleteLocationTitle => 'Deletar localização?';
@@ -1768,10 +1725,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noRemoteWorkspaces =>
-      'Nenhum workspace remoto ainda. Para sincronizar entre aparelhos, adicione um com o endereço de um servidor Polypodium. Ainda não tem servidor? A documentação mostra como criar o seu.';
+      'Nenhum jardim em servidor ainda. Para usar o mesmo jardim em vários aparelhos, conecte-se ao endereço de um servidor Polypodium. Ainda não tem servidor? A documentação mostra como criar o seu.';
 
   @override
-  String get addRemoteWorkspace => 'Adicionar workspace remoto';
+  String get addRemoteWorkspace => 'Conectar a um servidor';
 
   @override
   String reconnectWorkspace(String name) {
@@ -1784,19 +1741,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String deleteWorkspaceTitle(String name) {
-    return 'Excluir \"$name\"?';
+    return 'Remover \"$name\" deste aparelho?';
   }
 
   @override
   String get deleteWorkspaceBody =>
-      'Isso apaga deste aparelho as plantas, registros e fotos deste workspace. Sua conta e os dados no servidor não são afetados: adicione o workspace de novo para baixá-los.\n\nAlterações que ainda não foram sincronizadas serão perdidas.';
+      'Isso apaga deste aparelho as plantas, registros e fotos deste jardim. Sua conta e os dados no servidor não são afetados: conecte-se de novo para baixá-los.\n\nAlterações que ainda não foram sincronizadas serão perdidas.';
 
   @override
   String get adminPermissionLost =>
       'Você não tem mais permissão de administrador.';
 
   @override
-  String get renameWorkspace => 'Renomear workspace';
+  String get renameWorkspace => 'Renomear jardim';
 
   @override
   String get localChip => 'Local';
@@ -1814,7 +1771,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String diskUsageTotal(String total) {
-    return 'Todos os workspaces neste aparelho: $total';
+    return 'Todos os jardins neste aparelho: $total';
   }
 
   @override
@@ -1831,20 +1788,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get migrateLocalDataBody =>
-      'Este aparelho tem dados salvos só no workspace local. Quer copiá-los agora para este servidor? Suas plantas, espécies, locais, registros e fotos são enviados, e o workspace local continua no aparelho como está.';
+      'Este aparelho tem um jardim salvo só nele. Quer copiá-lo agora para este servidor? Suas plantas, espécies, locais, registros e fotos são enviados, e o jardim deste aparelho continua como está.';
 
   @override
   String get serverUrlLabel => 'URL do servidor';
-
-  @override
-  String get mustStartWithHttp => 'Deve começar com http:// ou https://';
 
   @override
   String get firstAccountInfo =>
       'Este servidor ainda não tem nenhuma conta. A conta criada agora vira a administradora do servidor: é com ela que você entra aqui e cria as contas das outras pessoas.';
 
   @override
-  String get workspaceNameLabel => 'Nome deste workspace';
+  String get workspaceNameLabel => 'Nome do jardim';
 
   @override
   String get workspaceNameHint => 'Ex: Estufa de casa';
@@ -1859,7 +1813,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get confirmPasswordLabel => 'Confirmar senha';
 
   @override
-  String get passwordMinChars => 'Mínimo de 6 caracteres';
+  String get passwordMinChars => 'Mínimo de 8 caracteres';
 
   @override
   String get passwordsDontMatch => 'As senhas não coincidem';
@@ -2032,7 +1986,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String importDataBody(String fileName) {
-    return 'Os dados de \"$fileName\" serão mesclados aos dados deste workspace. Itens editados mais recentemente no aplicativo são mantidos.';
+    return 'Os dados de \"$fileName\" serão mesclados aos dados deste jardim. Itens editados mais recentemente no aplicativo são mantidos.';
   }
 
   @override
@@ -2459,7 +2413,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get labelScan => 'Escanear etiqueta';
 
   @override
-  String get labelScanHint => 'Aponte a câmera para a etiqueta de uma planta';
+  String get labelScanHint =>
+      'Aponte a câmera para a etiqueta de uma planta ou de um vaso';
 
   @override
   String get labelScanCameraError => 'Não foi possível abrir a câmera';
@@ -2540,7 +2495,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gardenLeaveBody =>
-      'Este workspace deixará de sincronizar com o jardim. Os dados continuam neste aparelho.';
+      'Você deixa de participar deste jardim, e este aparelho para de sincronizar com ele. Os dados já baixados continuam aqui.';
 
   @override
   String get gardenLeft => 'Você saiu do jardim.';
@@ -2550,7 +2505,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get newSharedGardenBody =>
-      'Cria um jardim vazio neste servidor e o abre em um novo workspace. Depois, convide pessoas em \"Membros do jardim\" para compartilhá-lo.';
+      'Cria um jardim vazio neste servidor e o abre aqui. Depois, convide pessoas em \"Membros do jardim\" para compartilhá-lo.';
 
   @override
   String get gardenNameLabel => 'Nome do jardim';
@@ -2563,7 +2518,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pickGardenBody =>
-      'Esta conta participa de jardins compartilhados neste servidor. Cada um sincroniza em seu próprio workspace.';
+      'Esta conta participa de jardins compartilhados neste servidor. Escolha qual abrir; os outros podem ser abertos depois.';
 
   @override
   String get errorGardenAccessDenied => 'Você não é mais membro deste jardim.';
@@ -3010,9 +2965,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noPotsRegistered => 'Nenhum vaso cadastrado';
 
   @override
-  String get tapToAddPot => 'Toque em + para adicionar um vaso';
-
-  @override
   String potPlantCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3256,7 +3208,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get locationExposedToRainHint =>
-      'As plantas aqui recebem chuva (ao ar livre, sem cobertura). Com a previsão do tempo ligada, a chuva pode adiar a rega delas.';
+      'As plantas aqui recebem chuva (ao ar livre, sem cobertura). Com a previsão do tempo ligada, a chuva pode adiar a rega delas e o painel avisa de frio e calor fortes.';
 
   @override
   String get wateringRulesTitle => 'Rega pelo clima';
@@ -3267,10 +3219,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get wateringRulesEnableSubtitle =>
       'Adia a rega quando chove nas plantas de locais expostos à chuva e adianta em dias quentes.';
-
-  @override
-  String get wateringRulesNeedsWeather =>
-      'Só funciona com a previsão do tempo ligada.';
 
   @override
   String get wateringRuleMinRain => 'Chuva mínima';
@@ -3351,7 +3299,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get workspacesIntro =>
-      'Um workspace é um conjunto separado de plantas e registros. O local guarda tudo só neste aparelho. Um workspace remoto sincroniza com um servidor Polypodium, seu ou de alguém que te convidou, para usar vários aparelhos, ter backup e compartilhar jardins.';
+      'Um jardim é um conjunto separado de plantas e registros. Ele pode ficar só neste aparelho ou em um servidor Polypodium, seu ou de alguém que te convidou, para usar em vários aparelhos, ter backup e compartilhar com outras pessoas.';
 
   @override
   String get serverStepBody =>
@@ -3359,7 +3307,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get serverUrlHelper =>
-      'Inclua http:// ou https:// e a porta, se houver';
+      'Por exemplo, meu-servidor.com ou http://192.168.0.10:8080';
 
   @override
   String get noServerYet => 'Ainda não tem servidor? Veja como criar o seu';
@@ -3375,28 +3323,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get renameWorkspaceHelper => 'O nome muda só neste aparelho.';
-
-  @override
-  String get introDiaryTitle => 'Um diário para cada planta';
-
-  @override
-  String get introDiaryBody =>
-      'Registre regas, adubações, podas, replantios, colheitas e observações, com fotos. A tela inicial mostra o que precisa de cuidado hoje e como vai o seu jardim.';
-
-  @override
-  String get introSyncOffline =>
-      'Só neste aparelho: sem conta, nada sai do seu celular ou computador.';
-
-  @override
-  String get introSyncServer =>
-      'Com um servidor: sincronize entre aparelhos, tenha backup e compartilhe jardins com outras pessoas.';
-
-  @override
-  String get introSyncLaterNote =>
-      'Você conecta um servidor quando quiser, em Gerenciar workspaces.';
-
-  @override
-  String get introPlatforms => 'Disponível para Android, Windows e Linux.';
 
   @override
   String get otherPlatformAndroidTitle => 'Polypodium no celular';
@@ -3471,7 +3397,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsWeatherOff => 'Desligada';
 
   @override
-  String get settingsWeatherServer => 'Pelo servidor do workspace';
+  String get settingsWeatherServer => 'Pelo servidor do jardim';
 
   @override
   String get weatherAnalysisTitle => 'Analisar a previsão do tempo';
@@ -3521,14 +3447,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get weatherRulesSectionHint =>
-      'Valem para o workspace local deste aparelho. Mudá-los recalcula as datas de rega na hora, sem nova busca.';
+      'Valem para o jardim que fica só neste aparelho. Mudá-los recalcula as datas de rega na hora, sem nova busca.';
 
   @override
   String get weatherRemoteTitle => 'Calculada pelo servidor';
 
   @override
   String get weatherRemoteBody =>
-      'Neste workspace a previsão e o ajuste da rega vêm do servidor, e este aparelho não envia nada ao Open-Meteo. O administrador do servidor liga e ajusta a análise em Administração do servidor.';
+      'Neste jardim a previsão e o ajuste da rega vêm do servidor, e este aparelho não envia nada ao Open-Meteo. O administrador do servidor liga e ajusta a análise em Administração do servidor.';
 
   @override
   String get weatherRemoteOn =>
@@ -3539,19 +3465,956 @@ class AppLocalizationsPt extends AppLocalizations {
       'O servidor está com a previsão do tempo desligada, ou não pôde ser consultado.';
 
   @override
-  String get introWeatherTitle => 'Rega conforme o clima';
+  String get remindersBlockedTitle => 'As notificações estão bloqueadas';
 
   @override
-  String get introWeatherBody =>
-      'Se quiser, o app analisa a previsão do tempo: adia a rega quando chove e adianta em dias quentes. Fica desligado até você ativar.';
+  String get remindersBlockedBody =>
+      'O sistema não deixa o Polypodium mostrar avisos. Permita as notificações para receber os lembretes.';
 
   @override
-  String get introWeatherEnable => 'Ativar a análise do clima';
+  String get remindersAllow => 'Permitir';
 
   @override
-  String get introWeatherEnabled => 'Análise do clima ativada!';
+  String get settingsRemindersBlocked => 'Bloqueados pelo sistema';
 
   @override
-  String get introWeatherLaterNote =>
-      'Funciona nos locais com coordenadas. Você liga, desliga e ajusta em Configurações › Previsão do tempo.';
+  String get remindersInexactTitle =>
+      'Os lembretes podem atrasar alguns minutos';
+
+  @override
+  String get remindersInexactBody =>
+      'Para recebê-los na hora certa, permita alarmes exatos nas configurações do sistema.';
+
+  @override
+  String get remindersWhileOpenSubtitle =>
+      'Neste computador funciona só com o Polypodium aberto: no horário escolhido, ou ao abrir o app depois dele, um aviso mostra os cuidados do dia.';
+
+  @override
+  String get dueCareTitle => 'Cuidados de hoje';
+
+  @override
+  String dueCareNames(String names) {
+    return 'Precisando de cuidado: $names.';
+  }
+
+  @override
+  String dueCareCount(int count) {
+    return '$count plantas precisam de cuidado hoje.';
+  }
+
+  @override
+  String get dueCareOpen => 'Ver agenda';
+
+  @override
+  String get dueCareDismiss => 'Dispensar por hoje';
+
+  @override
+  String sessionExpiredBanner(String workspace) {
+    return 'Sua sessão em \"$workspace\" expirou. Nada é sincronizado até você entrar de novo.';
+  }
+
+  @override
+  String get sessionSignInAgain => 'Entrar de novo';
+
+  @override
+  String gardenAccessBanner(String workspace) {
+    return 'Esta conta não tem mais acesso ao jardim \"$workspace\". Os dados deste aparelho continuam aqui, mas não são sincronizados.';
+  }
+
+  @override
+  String get gardenAccessOpenWorkspaces => 'Ver jardins';
+
+  @override
+  String get startupFailedTitle => 'O Polypodium não conseguiu abrir';
+
+  @override
+  String get startupFailedBody =>
+      'As configurações do app não puderam ser lidas. Suas plantas e fotos não foram apagadas.';
+
+  @override
+  String get startupRetry => 'Tentar de novo';
+
+  @override
+  String get exportDiagnostics => 'Exportar diagnóstico';
+
+  @override
+  String get exportDiagnosticsSubtitle =>
+      'Um arquivo com as versões e as falhas recentes do app, para pedir ajuda. Sem senhas, tokens nem anotações.';
+
+  @override
+  String diagnosticsSavedTo(String path) {
+    return 'Diagnóstico salvo em $path';
+  }
+
+  @override
+  String get diagnosticsFailed => 'Não foi possível exportar o diagnóstico.';
+
+  @override
+  String get errorNoConnection =>
+      'Não foi possível falar com o servidor. Confira a internet e o endereço.';
+
+  @override
+  String get errorTimeout =>
+      'O servidor demorou demais para responder. Tente de novo.';
+
+  @override
+  String get errorInsecureConnection =>
+      'A conexão segura com o servidor falhou. O certificado dele pode estar vencido ou ser inválido.';
+
+  @override
+  String get errorUnexpectedResponse =>
+      'A resposta não é a de um servidor Polypodium. Confira o endereço, ou o proxy que fica na frente do servidor.';
+
+  @override
+  String get errorConnectionInterrupted =>
+      'A conexão com o servidor foi interrompida. Tente de novo.';
+
+  @override
+  String get errorRegistrationTokenRequired =>
+      'Este servidor pede um token de registro para criar a primeira conta. É o valor de REGISTRATION_TOKEN na configuração dele.';
+
+  @override
+  String get errorRegistrationTokenWrong => 'Token de registro incorreto.';
+
+  @override
+  String get registrationTokenLabel => 'Token de registro';
+
+  @override
+  String get serverUrlInvalid => 'Endereço inválido';
+
+  @override
+  String get insecurePasswordTitle => 'Enviar a senha sem criptografia?';
+
+  @override
+  String insecurePasswordBody(String host) {
+    return 'O endereço $host usa http://, sem criptografia. Quem estiver na mesma rede, ou no caminho até o servidor, pode ler sua senha. Se puder, use https://.';
+  }
+
+  @override
+  String get insecurePasswordConfirm => 'Enviar assim mesmo';
+
+  @override
+  String get copyLocalToExistingBody =>
+      'Este aparelho tem um jardim salvo só nele. Quer copiá-lo para o jardim em que você entrou? Quem compartilha esse jardim também vai ver os dados. O que já está lá não muda, e o jardim deste aparelho continua como está.';
+
+  @override
+  String get copyLocalAction => 'Copiar';
+
+  @override
+  String get discardChangesTitle => 'Descartar alterações?';
+
+  @override
+  String get discardChangesBody => 'O que você preencheu ainda não foi salvo.';
+
+  @override
+  String get discardChangesConfirm => 'Descartar';
+
+  @override
+  String get discardChangesKeep => 'Continuar editando';
+
+  @override
+  String saveFailed(String reason) {
+    return 'Não foi possível salvar. $reason';
+  }
+
+  @override
+  String speciesUseTyped(String name) {
+    return 'Usar \"$name\"';
+  }
+
+  @override
+  String get speciesUseTypedHint => 'Cria uma espécie com esse nome';
+
+  @override
+  String get speciesFromGarden => 'Já cadastrada';
+
+  @override
+  String get speciesFromCommonPlants =>
+      'Planta comum, com sugestões de cuidado';
+
+  @override
+  String get speciesFromFlora => 'Flora do Brasil';
+
+  @override
+  String speciesSuggestionsFilled(String name) {
+    return 'Preenchemos sugestões gerais para $name. Confira e ajuste ao seu ambiente.';
+  }
+
+  @override
+  String get speciesFieldHelper => 'Não achou? Digite o nome e toque em Usar.';
+
+  @override
+  String get scientificNameHelper => 'Opcional';
+
+  @override
+  String speciesSuggestionsOnPlant(String name) {
+    return 'A espécie $name será criada com sugestões gerais de rega, luz e umidade. Você pode ajustar tudo depois.';
+  }
+
+  @override
+  String get dontKnow => 'Não sei';
+
+  @override
+  String get frequencyMissingNote =>
+      'Sem um intervalo, você não recebe lembretes para regar esta planta. Comece por uma sugestão e ajuste depois:';
+
+  @override
+  String frequencyFromSpeciesNote(String days) {
+    return 'Em branco, vale o intervalo da espécie: $days.';
+  }
+
+  @override
+  String get plantTypeSucculent => 'Suculenta ou cacto';
+
+  @override
+  String get plantTypeFoliage => 'Folhagem';
+
+  @override
+  String get plantTypeFlower => 'Flor';
+
+  @override
+  String get plantTypeVegetable => 'Horta';
+
+  @override
+  String frequencyQuickPick(String type, String days) {
+    return '$type: $days';
+  }
+
+  @override
+  String get lastWateringLabel => 'Última rega';
+
+  @override
+  String get dayToday => 'Hoje';
+
+  @override
+  String get dayYesterday => 'Ontem';
+
+  @override
+  String get otherDay => 'Outro dia';
+
+  @override
+  String daysAgoCount(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Há $days dias',
+      one: 'Há $days dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plantPhotoOptional => 'Foto (opcional)';
+
+  @override
+  String get plantPhotoHint => 'Vira a primeira foto do diário.';
+
+  @override
+  String get photoPickFailed =>
+      'Não foi possível abrir as fotos. Tente de novo.';
+
+  @override
+  String linkedPlantsTitle(String name) {
+    return '\"$name\" está em uso';
+  }
+
+  @override
+  String speciesInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas são desta espécie, então ela não pode ser deletada. Mude a espécie das plantas ou delete-as antes:',
+      one:
+          'Uma planta é desta espécie, então ela não pode ser deletada. Mude a espécie da planta ou delete-a antes:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String soilInUseBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plantas usam este solo, então ele não pode ser deletado. Mude o solo das plantas ou delete-as antes:',
+      one:
+          'Uma planta usa este solo, então ele não pode ser deletado. Mude o solo da planta ou delete-a antes:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteUnusedSpeciesBody =>
+      'Nenhuma planta é desta espécie. A ficha de cuidados dela será deletada.';
+
+  @override
+  String get deleteUnusedSoilBody =>
+      'Nenhuma planta usa este solo. As espécies que o recomendam ficam sem essa recomendação.';
+
+  @override
+  String get introDataTitle => 'Seus dados ficam com você';
+
+  @override
+  String get introDataBody =>
+      'Tudo funciona offline e sem conta. Plantas, fotos e diário ficam neste aparelho.';
+
+  @override
+  String get introDataBackup =>
+      'Faça um backup quando quiser, em Configurações.';
+
+  @override
+  String get introDataServer =>
+      'Quer usar em mais de um aparelho ou compartilhar o jardim? Conecte depois um servidor Polypodium, em Gerenciar jardins.';
+
+  @override
+  String get introRemindersDenied =>
+      'A permissão de notificações não foi concedida, então os lembretes estão desligados. Você pode permitir nas configurações do sistema e ligá-los em Configurações.';
+
+  @override
+  String get introRemindersUnsupported =>
+      'No computador, os lembretes aparecem enquanto o app está aberto. Veja na Agenda o que precisa de cuidado a cada dia.';
+
+  @override
+  String get introCareTitle => 'Saiba quando cuidar';
+
+  @override
+  String get locationWeatherHintTitle => 'Ajustar a rega pelo clima';
+
+  @override
+  String get locationWeatherHintBody =>
+      'Com as coordenadas, o app pode adiar a rega quando chove e adiantar em dias quentes. Dá para mudar depois em Configurações.';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get wateringUndone => 'Rega desfeita';
+
+  @override
+  String get undoFailed =>
+      'Não foi possível desfazer. Exclua o registro no diário da planta.';
+
+  @override
+  String get irrigationRecordFailed =>
+      'Não foi possível registrar a rega. Tente de novo.';
+
+  @override
+  String get waterMenuTooltip => 'Regar plantas';
+
+  @override
+  String waterDueCount(int count) {
+    return 'Regar só as que precisam ($count)';
+  }
+
+  @override
+  String get waterDueNone => 'Nenhuma planta precisa de água agora';
+
+  @override
+  String waterAllCount(int count) {
+    return 'Regar todas ($count)';
+  }
+
+  @override
+  String get entrySaveFailed =>
+      'Não foi possível salvar o registro. Seus dados continuam aqui: tente de novo.';
+
+  @override
+  String get productRequired => 'Informe o produto desta dose';
+
+  @override
+  String get numberInvalid => 'Número inválido';
+
+  @override
+  String get photoAccessDenied =>
+      'O Polypodium não tem acesso à câmera ou às fotos. Libere nas configurações do aparelho.';
+
+  @override
+  String get entryDateTitle => 'Quando';
+
+  @override
+  String get entryDateNow => 'Agora';
+
+  @override
+  String get entryDatePick => 'Escolher data';
+
+  @override
+  String get entryDateChange => 'Alterar data e hora';
+
+  @override
+  String get entryDateFuture =>
+      'Esse horário ainda não chegou. Escolha um que já passou.';
+
+  @override
+  String get repottingMovesLocked =>
+      'O solo e o vaso não mudam aqui: a planta já foi movida quando o registro foi criado. Para movê-la de novo, faça um novo replantio.';
+
+  @override
+  String plantMenuTooltip(String name) {
+    return 'Opções de $name';
+  }
+
+  @override
+  String get plantMenuWater => 'Regar';
+
+  @override
+  String get plantMenuAddEntry => 'Novo registro';
+
+  @override
+  String get plantMenuSelect => 'Selecionar';
+
+  @override
+  String get selectAllPlants => 'Selecionar todas';
+
+  @override
+  String get clearSearch => 'Limpar busca';
+
+  @override
+  String get clearSearchAndFilters => 'Limpar busca e filtros';
+
+  @override
+  String get noPlantsMatchFilters => 'Nenhuma planta com esses filtros';
+
+  @override
+  String get plantFilters => 'Filtros';
+
+  @override
+  String plantFiltersCount(int count) {
+    return 'Filtros ($count)';
+  }
+
+  @override
+  String plantFilterRemove(String name) {
+    return 'Remover filtro: $name';
+  }
+
+  @override
+  String get plantFilterGone => 'Não existe mais';
+
+  @override
+  String get plantFilterCondition => 'Situação';
+
+  @override
+  String get plantFilterNeedsWater => 'Precisa de água';
+
+  @override
+  String get plantFilterPest => 'Com pragas';
+
+  @override
+  String get plantFilterChlorosis => 'Com clorose';
+
+  @override
+  String get plantFilterLocation => 'Localização';
+
+  @override
+  String get plantFilterNoLocation => 'Sem localização';
+
+  @override
+  String get plantFilterPot => 'Vaso';
+
+  @override
+  String get plantFilterNoPot => 'Sem vaso';
+
+  @override
+  String get plantFilterClear => 'Limpar filtros';
+
+  @override
+  String get plantFilterDone => 'Pronto';
+
+  @override
+  String plantFilterShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count plantas',
+      one: 'Ver $count planta',
+      zero: 'Nenhuma planta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaGroupByLocation => 'Agrupar por local';
+
+  @override
+  String get agendaGroupByDay => 'Agrupar por dia';
+
+  @override
+  String agendaPostponeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Adiar $days dias',
+      one: 'Adiar 1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaSkip => 'Pular desta vez';
+
+  @override
+  String get agendaRestore => 'Voltar à data original';
+
+  @override
+  String agendaPostponed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados adiados',
+      one: 'Cuidado adiado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agendaSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados pulados desta vez',
+      one: 'Cuidado pulado desta vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaPostponedTag => 'Adiado';
+
+  @override
+  String agendaTaskOptions(String task, String plant) {
+    return 'Opções: $task, $plant';
+  }
+
+  @override
+  String get agendaPostponeSelected => 'Adiar selecionados';
+
+  @override
+  String get agendaMarkSelectedDone => 'Marcar como feitos';
+
+  @override
+  String agendaDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cuidados registrados',
+      one: 'Cuidado registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaDoneUndone => 'Registros desfeitos';
+
+  @override
+  String get agendaPesticideNeedsForm =>
+      'Registre a aplicação de defensivo uma a uma, para informar o produto.';
+
+  @override
+  String get entryTypeBloom => 'Floração';
+
+  @override
+  String get noteHintBloom => 'Cor, quantidade, perfume, há quanto tempo...';
+
+  @override
+  String get bloomHint => 'Em que fase estão as flores? (opcional)';
+
+  @override
+  String get bloomStageBuds => 'Botões';
+
+  @override
+  String get bloomStageOpen => 'Flores abertas';
+
+  @override
+  String get bloomStageFading => 'Murchando';
+
+  @override
+  String bloomSeenIn(String months) {
+    return 'Floresceu em: $months.';
+  }
+
+  @override
+  String bloomSpeciesIn(String months) {
+    return 'A espécie costuma florescer em: $months.';
+  }
+
+  @override
+  String get bloomOutOfSeason => 'Por aqui, a época foi outra.';
+
+  @override
+  String get temperatureAlertTitle => 'Frio e calor nas próximas 48 horas';
+
+  @override
+  String temperatureAlertCold(String day, int degrees) {
+    return '$day: mínima de $degrees °C';
+  }
+
+  @override
+  String temperatureAlertHeat(String day, int degrees) {
+    return '$day: máxima de $degrees °C';
+  }
+
+  @override
+  String get temperatureAlertScope =>
+      'Considera só os locais marcados como expostos à chuva.';
+
+  @override
+  String get temperatureAlertSettingTitle => 'Avisar de frio e calor no painel';
+
+  @override
+  String get temperatureAlertSettingSubtitle =>
+      'Mostra um aviso quando a previsão das próximas 48 horas passa dos limites em locais ao ar livre, que são os marcados como expostos à chuva e com coordenadas.';
+
+  @override
+  String get temperatureAlertColdAt => 'Frio: mínima igual ou abaixo de';
+
+  @override
+  String get temperatureAlertHeatAt => 'Calor: máxima igual ou acima de';
+
+  @override
+  String temperatureDegrees(int degrees) {
+    return '$degrees °C';
+  }
+
+  @override
+  String get navPlants => 'Plantas';
+
+  @override
+  String get navMore => 'Mais';
+
+  @override
+  String get navRegisters => 'Cadastros';
+
+  @override
+  String get navRegistersSubtitle =>
+      'O que as plantas têm em comum: a espécie, o lugar, o vaso, o solo e os produtos que você usa.';
+
+  @override
+  String get dashboardAdd => 'Registrar cuidado ou nova planta';
+
+  @override
+  String get dashboardRecordCare => 'Registrar cuidado';
+
+  @override
+  String get dashboardRecordCareSubtitle =>
+      'Rega, adubação, poda e outros, em uma ou mais plantas';
+
+  @override
+  String get dashboardNewPlantSubtitle => 'Cadastrar mais uma planta no jardim';
+
+  @override
+  String get dashboardPickPlants => 'Em quais plantas?';
+
+  @override
+  String dashboardContinueWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continuar com $count plantas',
+      one: 'Continuar com 1 planta',
+      zero: 'Escolha as plantas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAccountUnsupported =>
+      'Este servidor ainda não permite isso pelo app. Atualize o servidor e tente de novo.';
+
+  @override
+  String get errorWrongPassword => 'A senha atual não confere.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Muitas tentativas. Espere alguns minutos e tente de novo.';
+
+  @override
+  String get passwordTooLong =>
+      'Senha longa demais: o limite são 72 caracteres, e letras com acento e emojis contam mais.';
+
+  @override
+  String get myGarden => 'Meu jardim';
+
+  @override
+  String get gardenOpenThis => 'Abrir este jardim';
+
+  @override
+  String get gardenOpenNow => 'É o jardim aberto agora';
+
+  @override
+  String get gardenDetails => 'Ver detalhes';
+
+  @override
+  String get gardenLastSync => 'Última sincronização';
+
+  @override
+  String get gardenNeverSynced => 'Ainda não sincronizado neste aparelho';
+
+  @override
+  String get gardenStatus => 'Situação';
+
+  @override
+  String get gardenStatusConnected => 'Conectado ao servidor';
+
+  @override
+  String get gardenStatusDisconnected =>
+      'Desconectado: nada é sincronizado até você entrar de novo';
+
+  @override
+  String get gardenServerAddress => 'Servidor';
+
+  @override
+  String get gardenSpaceUsed => 'Espaço neste aparelho';
+
+  @override
+  String get gardenSectionGarden => 'Jardim';
+
+  @override
+  String get gardenSectionAccount => 'Conta';
+
+  @override
+  String get gardenSectionServer => 'Servidor';
+
+  @override
+  String get gardenRenameSubtitle => 'O nome muda só neste aparelho';
+
+  @override
+  String get gardenMembersSubtitle => 'Quem vê e cuida deste jardim';
+
+  @override
+  String get gardenMcpSubtitle => 'Conecte assistentes de IA a este jardim';
+
+  @override
+  String get gardenOpenOtherSubtitle => 'Jardins desta conta no mesmo servidor';
+
+  @override
+  String get gardenNewSubtitle => 'Cria um jardim vazio para compartilhar';
+
+  @override
+  String get gardenAdminSubtitle => 'Contas, permissões, clima e acesso por IA';
+
+  @override
+  String get gardenDisconnectSubtitle =>
+      'Sai da conta só neste aparelho; os dados ficam aqui';
+
+  @override
+  String get gardenRemoveFromDevice => 'Remover deste aparelho';
+
+  @override
+  String get gardenRemoveSubtitle =>
+      'Apaga daqui plantas, registros e fotos; o servidor não muda';
+
+  @override
+  String get changePassword => 'Trocar senha';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Os outros aparelhos vão precisar entrar de novo';
+
+  @override
+  String get currentPasswordLabel => 'Senha atual';
+
+  @override
+  String get newPasswordLabel => 'Nova senha';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repita a nova senha';
+
+  @override
+  String get passwordChanged =>
+      'Senha trocada. Entre com a nova nos outros aparelhos.';
+
+  @override
+  String get logoutEverywhere => 'Sair de todos os aparelhos';
+
+  @override
+  String get logoutEverywhereSubtitle =>
+      'Encerra todas as sessões da sua conta';
+
+  @override
+  String get logoutEverywhereTitle => 'Sair de todos os aparelhos?';
+
+  @override
+  String logoutEverywhereBody(String email) {
+    return 'Todos os aparelhos com a conta $email deixam de sincronizar, inclusive este, até você entrar de novo com a senha. Nada é apagado. Os acessos por IA (MCP) continuam valendo e são revogados à parte.';
+  }
+
+  @override
+  String get logoutEverywhereDone => 'Todas as sessões foram encerradas.';
+
+  @override
+  String get resetPassword => 'Redefinir senha';
+
+  @override
+  String resetPasswordTitle(String email) {
+    return 'Nova senha para $email';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'As sessões dessa conta são encerradas em todos os aparelhos. Informe a nova senha à pessoa, que pode trocá-la depois.';
+
+  @override
+  String resetPasswordDone(String email) {
+    return 'Senha de $email redefinida.';
+  }
+
+  @override
+  String entryAuthorBy(String name) {
+    return 'Por $name';
+  }
+
+  @override
+  String entryAuthorEditedBy(String name) {
+    return 'editado por $name';
+  }
+
+  @override
+  String get entryAuthorYou => 'você';
+
+  @override
+  String get entryAuthorGone => 'alguém que saiu do jardim';
+
+  @override
+  String get gardensTitle => 'Jardins';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get loadFailedTitle => 'Não foi possível carregar';
+
+  @override
+  String get emptyPlantsMessage =>
+      'Cadastre suas plantas para ser lembrado das regas e guardar a história de cada uma.';
+
+  @override
+  String get emptyPotsMessage =>
+      'Reúna as plantas que dividem um vaso para regar e replantar todas de uma vez.';
+
+  @override
+  String get emptySpeciesMessage =>
+      'A espécie guarda a frequência de rega e os cuidados que valem para todas as plantas dela.';
+
+  @override
+  String get emptySoilsMessage =>
+      'Guarde as misturas que você usa para saber em que solo cada planta está.';
+
+  @override
+  String get emptyLocationsMessage =>
+      'Separe as plantas por cômodo ou canto do jardim para cuidar de um lugar por vez.';
+
+  @override
+  String get emptyDefensivosMessage =>
+      'Guarde os produtos que você aplica, com a carência, para ser avisado antes de colher.';
+
+  @override
+  String get emptyActivityTitle => 'Nenhum registro ainda';
+
+  @override
+  String get emptyActivityMessage =>
+      'Regas, podas e observações aparecem aqui, dia a dia, conforme você registra.';
+
+  @override
+  String get emptyActivityAction => 'Ver minhas plantas';
+
+  @override
+  String get emptyAgendaTitle => 'Sua agenda começa com uma planta';
+
+  @override
+  String get emptyAgendaMessage =>
+      'Cadastre uma planta e os cuidados dela aparecem aqui no dia certo.';
+
+  @override
+  String get agendaNoRemindersTitle => 'Nenhum lembrete de rega ainda';
+
+  @override
+  String agendaNoSchedule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plantas estão sem lembrete de rega',
+      one: '$count planta está sem lembrete de rega',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaNoScheduleHint =>
+      'Defina de quantos em quantos dias regar, na planta ou na espécie.';
+
+  @override
+  String get agendaNoScheduleAction => 'Ver plantas sem lembrete';
+
+  @override
+  String get plantFilterNoSchedule => 'Sem lembrete de rega';
+
+  @override
+  String get floraBrasilMenu => 'Base de espécies (Flora do Brasil)';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get labelPotNotFound => 'Vaso não encontrado neste espaço';
+
+  @override
+  String backupLastDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Último backup há $days dias',
+      one: 'Último backup há $days dia',
+      zero: 'Último backup: hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupNever => 'Nenhum backup feito neste aparelho';
+
+  @override
+  String get backupReminderTitle => 'Faça um backup das suas plantas';
+
+  @override
+  String get backupReminderBody =>
+      'Seus dados estão só neste aparelho. Guarde um arquivo de backup em outro lugar para não perder nada se ele quebrar ou sumir.';
+
+  @override
+  String get backupReminderAction => 'Fazer backup';
+
+  @override
+  String get backupReminderLater => 'Lembrar depois';
+
+  @override
+  String get diaryExport => 'Exportar diário';
+
+  @override
+  String get diaryExportPdf => 'Diário em PDF';
+
+  @override
+  String get diaryExportCsv => 'Planilha (CSV)';
+
+  @override
+  String diarySavedTo(String path) {
+    return 'Diário salvo em $path';
+  }
+
+  @override
+  String get diaryFilePrefix => 'diario';
+
+  @override
+  String get diaryColumnDate => 'Data';
+
+  @override
+  String get diaryColumnType => 'Tipo';
+
+  @override
+  String get diaryColumnDetails => 'Detalhes';
+
+  @override
+  String get diaryColumnNote => 'Nota';
+
+  @override
+  String get diaryColumnPhotos => 'Fotos';
 }

@@ -190,7 +190,7 @@ void main() {
     expect(find.text('Franco'), findsOneWidget);
     expect(find.text('Areia e argila'), findsOneWidget);
     expect(find.text('Varanda'), findsOneWidget);
-    expect(find.text('Frequência de irrigação'), findsOneWidget);
+    expect(find.text('Frequência de rega'), findsOneWidget);
     expect(find.text('Praga'), findsOneWidget);
     expect(find.text('Moderada'), findsOneWidget);
     // Reminders card is offered to active plants only.
@@ -223,7 +223,7 @@ void main() {
       (tester) async {
     await pump(tester, plant(), size: const Size(1400, 900));
 
-    final info = tester.getTopLeft(find.text('Frequência de irrigação'));
+    final info = tester.getTopLeft(find.text('Frequência de rega'));
     final diary = tester.getTopLeft(find.text('Diário'));
     expect(diary.dx, greaterThan(info.dx + 300));
     expect(diary.dy, lessThan(info.dy));
@@ -650,6 +650,9 @@ void main() {
           isSelected: true,
           hasSelectedState: true,
           hasTapAction: true,
+          // Reachable from the keyboard.
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       semantics.dispose();

@@ -8,6 +8,10 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/services.dart';
 
 void main() {
+  test("Flora preserva IDs e separa LF e CRLF", () {
+    expect(floraRows("id\tname\r\n001\tRosa\n002\tFlor").last, ["002", "Flor"]);
+    expect(floraRows("id\n001").last.single, "001");
+  });
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ExternalSpeciesRepository', () {
@@ -75,6 +79,24 @@ void main() {
       expect(results.length, 1);
       expect(results.first.popularName, 'Rosa');
       expect(results.first.scientificName, 'Rosa gallica');
+    });
+
+    test('search ignores accents, case and hyphens, prefixes first', () async {
+      final db = sqlite3.open(dbFile.path);
+      db.execute("INSERT INTO external_species VALUES ('mini-costela-de-adão', 'Monstera adansonii Schott')");
+      db.execute("INSERT INTO external_species VALUES ('costela-de-adão', 'Monstera deliciosa Liebm.')");
+      db.close();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.listen(externalSpeciesRepositoryProvider, (_, __) {});
+      await container.read(externalSpeciesRepositoryProvider.future);
+      final repo = container.read(externalSpeciesRepositoryProvider.notifier);
+
+      final results = await repo.search('Costela de Adao');
+      expect(results.map((s) => s.popularName),
+          ['costela-de-adão', 'mini-costela-de-adão']);
+      // Not a wildcard.
+      expect(await repo.search('%'), isEmpty);
     });
 
     test('search finds species by scientific name', () async {

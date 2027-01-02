@@ -1,4 +1,9 @@
 class SoilModel {
+  /// Soil id of a plant whose soil the user doesn't know. There is no soil
+  /// with it: like for any id it can't find, the app shows "Not informed",
+  /// and app versions from before it do too.
+  static const notInformedId = 'not_informed';
+
   final String id;
   final String name;
   final String? composition;

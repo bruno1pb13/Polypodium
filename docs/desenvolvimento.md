@@ -7,15 +7,16 @@
 | Flutter ≥ 3.32 / Dart ≥ 3.5 | framework |
 | `drift` + `drift_dev` | banco de dados SQLite local |
 | `flutter_riverpod` + `riverpod_generator` | estado e DI |
-| `workmanager` | tarefa periódica de verificação de irrigação |
+| `workmanager` | tarefa periódica (lembretes, widget, sync e clima) no Android |
 | `flutter_local_notifications` | notificações locais |
 | `home_widget` | widget de tela inicial (Android) |
 | `pdf` + `printing` + `qr` | etiquetas com QR code (PDF, impressão) |
 | `mobile_scanner` | leitura das etiquetas pela câmera (Android/iOS/macOS) |
 | `app_links` | links `polypodium://` que abrem o app (widget, etiquetas) |
 | `http` | chamadas HTTP para o servidor de sync |
-| `shared_preferences` | token JWT e cursor de sync |
+| `shared_preferences` | preferências e lista de jardins, com a sessão de cada um |
 | `image_picker` | fotos das plantas |
+| `polypodium_core` | regras de sync e de rega pelo clima, comuns ao servidor |
 | `geolocator` | coordenadas para localizações |
 | `uuid` | geração de UUIDs no cliente |
 
@@ -55,7 +56,7 @@ O snapshot guarda o dia em que foi calculado. A atualização periódica do widg
 
 "Gerar etiquetas" (no detalhe da planta e no modo de seleção da Home) monta um PDF A4 com uma etiqueta por planta — QR code, apelido, nome popular e científico e, opcionalmente, localização e data de aquisição — em dois formatos de folha: 3 × 8 (70 × 37 mm) ou 2 × 5 (99 × 57 mm). O PDF é gerado em Dart puro (`buildLabelsPdf`, pacote `pdf`) com as fontes embutidas do PDF (Helvetica, Latin-1): acentos saem normalmente, emojis e outros alfabetos são omitidos. "Imprimir" abre o diálogo de impressão do sistema (`printing`); o PDF também pode ser compartilhado (Android/iOS) ou salvo (desktop).
 
-O QR code guarda `polypodium://plant/<id da planta>`. Todos os links `polypodium://` (do widget e das etiquetas) passam pelo mesmo parser, `AppLink.parse`.
+O QR code guarda `polypodium://plant/<id da planta>`. Vasos também têm etiqueta (no detalhe do vaso), com `polypodium://pot/<id do vaso>` e o código curto. Todos os links `polypodium://` (do widget e das etiquetas) passam pelo mesmo parser, `AppLink.parse`.
 
 "Escanear etiqueta", no topo da Home, abre a câmera (`mobile_scanner`, só Android, iOS e macOS — no Windows e no Linux a ação não aparece) e abre a planta lida. A planta é procurada no workspace ativo; se não existir ali (ou foi excluída), o app avisa "Planta não encontrada neste espaço".
 
@@ -63,9 +64,25 @@ A câmera do sistema também abre o app na planta: o Android registra o esquema 
 
 ## Sincronização
 
-Em **Configurações → Servidor** informe a URL de um [Polypodium Server](https://github.com/bruno1pb13/Polypodium_server) e faça login; o botão de sync aparece na mesma tela.
+Em **Mais → Gerenciar jardins → Conectar a um servidor** informe a URL de um [Polypodium Server](https://github.com/bruno1pb13/Polypodium_server) e faça login. O botão de sync fica no topo do **Início**. Na interface um workspace se chama "jardim"; no código e neste guia ele continua sendo `Workspace`.
+
+Navegação: no celular, a barra inferior tem **Início**, **Plantas**, **Agenda** e **Mais**; em telas largas, as mesmas telas ficam na barra lateral.
 
 Com o app aberto, o `AutoSyncController` sincroniza periodicamente (a cada 5 min; 30 min quando o Android reporta economia de bateria), além do sync ao abrir o app, no pull-to-refresh e pelo botão manual. No Android, a tarefa periódica do WorkManager (a cada 12 h, a mesma que reagenda os lembretes) também faz uma passada de sync (pull + push, incluindo fotos) antes de reagendar, se o workspace ativo for remoto com login e a sincronização automática estiver ligada; é pulada se houve sync nos últimos 35 min. A passada tem timeout de 60 s e qualquer falha (offline, sessão expirada) só é registrada no log — o reagendamento dos lembretes sempre roda. Os cursores de sync só avançam (`SyncCursorsDao.setCursor`), então uma passada em segundo plano concorrente com a do app não os regride; pull e push são idempotentes (last-write-wins). No iOS não há sync em segundo plano.
+
+### Cursores
+
+Ficam na tabela `sync_cursors`, no banco de cada jardim, com a chave (`peerId`, `direction`); hoje o único `peerId` é `server`.
+
+| `direction` | O que marca | Quando some |
+|---|---|---|
+| `pull` | maior `rev` do servidor já aplicado aqui | nunca |
+| `push` | maior `localRev` já entregue ao servidor | nunca |
+| `backfill:<tipos>` | até onde foi a busca, desde o `rev` 0, de tipos de registro que esta versão passou a conhecer | ao terminar |
+| `backfill-entities:<entidades>` | o mesmo, para entidades novas (vasos, fotos extras) | ao terminar |
+| `repush:<tipo>` | até onde foi o reenvio das linhas de um tipo que o servidor passou a guardar | ao terminar |
+
+### Conflitos e compatibilidade
 
 A resolução de conflitos é last-write-wins, com a mesma regra no app e no servidor: o `updatedAt` mais novo vence e, em empate exato, vence o maior `deviceId`; reenviar a mesma mudança não altera nada. Para isso cada linha sincronizada guarda o `deviceId` de quem escreveu a versão atual: as escritas locais (inclusive as dos isolates de notificação e do WorkManager) gravam o `deviceId` do workspace ativo, informado ao `AppDatabase` ao abri-lo, e uma linha recebida no pull guarda o do remetente. No workspace local, e nas linhas anteriores ao schema v15, o `deviceId` é nulo e conta como string vazia, perdendo qualquer empate contra um dispositivo conhecido. O backup exporta o `deviceId` e o usa no desempate ao importar; a linha importada é uma escrita local e recebe o `deviceId` deste aparelho. O comparador (`incomingWins`) e o modelo de mudança do sync (`SyncChange`) vêm do pacote compartilhado [`polypodium_core`](https://github.com/bruno1pb13/polypodium_core), usado também pelo servidor, que roda os mesmos vetores de teste contra o seu `ON CONFLICT`. Mudar a regra é mudar o pacote, gerar uma nova tag e atualizar o `ref` aqui e no servidor.
 
@@ -81,6 +98,15 @@ O mesmo vale no push para qualquer entidade que o servidor ainda não guarda (`e
 
 Um tipo que o servidor deixa de informar, ou que aparece em `ignoredEntityTypes` (servidor revertido para uma versão anterior), perde a confirmação e é reenviado quando voltar. Na prática, o primeiro sync de um aparelho existente com um servidor atualizado reenvia uma vez as linhas locais de `entry_photo`, `reminder` e `defensivo`.
 
+### Fotos
+
+O banco guarda só o caminho; os arquivos ficam na pasta do app e, no servidor, sob a chave `<id><ext>`. Cada arquivo sobe antes do registro que o usa e desce depois dele.
+
+- Uma foto que não dá para transferir (arquivo sumiu, 404, 413, outros 4xx) não para o sync: fica em `photo_records`, tabela só deste aparelho, e é tentada de novo uma vez por dia.
+- Falha de rede, 5xx e 401 interrompem a passada, que continua no próximo sync.
+- O registro enviado sem a foto leva `photoUnavailable: true`, e quem recebe mantém a foto que já tem.
+- Nada apaga fotos sem o usuário pedir: não existe limpeza de arquivos órfãos.
+
 ### Vasos
 
 Vários vasos podem guardar várias plantas (`pots`, schema v22; `plants.potId`, nulo = sem vaso). No app a entidade se chama vaso (`PotsTable`, `lib/features/pots/`), mas no sync ela trafega como **`bed`**: o servidor guarda linhas `bed` (`mat_beds`) desde as primeiras tabelas por entidade, então não precisou de mudança no servidor nem de reenvio (`bed` está em `originalServerEntityTypes`). Como versões anteriores ignoravam `bed` no pull, um aparelho existente faz uma vez o backfill da entidade desde `rev` 0, como no `entry_photo`. O payload da planta ganhou `potId`; clientes antigos não o mandam e a planta fica sem vaso (mesma troca aceita para `coverPhotoId`). O backup exporta a seção `pots` e o `potId` das plantas.
@@ -91,6 +117,27 @@ Mover uma planta de vaso (`PotsRepository.movePlantsToPot`) é uma escrita local
 
 No servidor os dados pertencem a **jardins**: cada conta tem um jardim pessoal e pode criar outros e compartilhá-los com outras contas do mesmo servidor (dono adiciona e remove membros pelo e-mail; membro pode sair). No app, cada jardim é um workspace remoto à parte, com o próprio banco: o `Workspace` guarda `gardenId`/`gardenName` (nulos = jardim pessoal), e o `SyncHttpClient`/`PhotoSyncClient` desse workspace mandam `X-Polypodium-Garden: <gardenId>` em todas as requisições de sync e de fotos. Sem `gardenId` o header não vai, e o servidor usa o jardim pessoal — o mesmo que versões anteriores do app (e workspaces criados antes desta) sempre sincronizaram; servidores anteriores aos jardins ignoram o header. Como cada jardim tem o seu banco, os cursores (`sync_cursors`, por peer) já ficam separados; no servidor o cursor é por aparelho e jardim.
 
-Ao adicionar um workspace remoto, depois do login o app lista os jardins da conta (`GET /gardens`); se houver mais de um, pergunta qual sincronizar (o pessoal fica sem `gardenId`). No menu de cada workspace remoto com login: **Membros do jardim** (`GardenMembersScreen`: lista; o dono adiciona por e-mail e remove, o membro pode sair), **Abrir outro jardim** e **Novo jardim compartilhado** — estes dois criam (ou reaproveitam, se já existir) um workspace para o jardim, com a mesma sessão (token e `deviceId`) do workspace de origem, e o ativam; o novo jardim começa vazio (não há migração dos dados locais para ele). Um sync recusado com `403` num workspace com `gardenId` vira `GardenAccessDeniedException` ("você não é mais membro deste jardim"). Os conflitos seguem o mesmo LWW: aparelhos de contas diferentes escrevendo no mesmo jardim são tratados como aparelhos quaisquer.
+Ao adicionar um workspace remoto, depois do login o app lista os jardins da conta (`GET /gardens`); se houver mais de um, pergunta qual sincronizar (o pessoal fica sem `gardenId`). Na tela de cada jardim com servidor e login: **Membros do jardim** (`GardenMembersScreen`: lista; o dono adiciona por e-mail e remove, o membro pode sair), **Abrir outro jardim** e **Novo jardim compartilhado** — estes dois criam (ou reaproveitam, se já existir) um workspace para o jardim, com a mesma sessão (token e `deviceId`) do workspace de origem, e o ativam; o novo jardim começa vazio (não há migração dos dados locais para ele). Um sync recusado com `403` num workspace com `gardenId` vira `GardenAccessDeniedException` ("você não é mais membro deste jardim"). Os conflitos seguem o mesmo LWW: aparelhos de contas diferentes escrevendo no mesmo jardim são tratados como aparelhos quaisquer.
 
 A capa da planta (`plants.coverPhotoId`, schema v19) guarda o id da foto escolhida — o id do registro para a primeira foto ou o da linha da `entry_photos` — e não o caminho, que é diferente em cada aparelho. Sem escolha, ou se a foto foi apagada, a capa é a foto mais recente.
+
+## Clima
+
+Dois caminhos, nunca misturados:
+
+- **jardim só do aparelho**: o app busca a previsão no Open-Meteo, se o usuário ligar a opção em **Configurações → Previsão do tempo**, e calcula o ajuste da rega;
+- **jardim com servidor**: previsão e ajuste vêm do servidor. O aparelho não consulta o Open-Meteo nem calcula nada, mesmo com a previsão desligada no servidor.
+
+O cálculo é o mesmo, do `polypodium_core`. O aviso de frio e calor do painel (`temperatureAlertsProvider`) só compara a previsão que já existe com os limites do usuário.
+
+## Acesso por IA e Home Assistant
+
+Os dois usam o servidor MCP do backend com um token por jardim, criado na tela do jardim em **Acesso por IA (MCP)**. O administrador precisa ligar o MCP no servidor. O app só gerencia os tokens; a integração do Home Assistant fica em repositório próprio.
+
+## Plantas comuns
+
+`assets/data/starter_species.json` tem os cuidados sugeridos. A toxicidade só é preenchida com fonte, registrada em [toxicidade-plantas.md](toxicidade-plantas.md); um teste confere se os dois arquivos batem.
+
+## Versão
+
+O `version` do `pubspec.yaml` é só um marcador: o workflow de release o troca pela versão da tag. Não o altere ao lançar. O passo a passo está em [build.md](build.md#lançar-uma-versão).

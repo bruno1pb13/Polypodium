@@ -12,6 +12,8 @@ import 'package:polypodium/features/settings/presentation/providers/settings_pro
 import 'package:polypodium/features/weather/domain/location_weather.dart';
 import 'package:polypodium/features/weather/domain/season.dart';
 import 'package:polypodium/features/weather/presentation/providers/weather_providers.dart';
+import 'package:polypodium/features/workspaces/domain/workspace_model.dart';
+import 'package:polypodium/features/workspaces/presentation/providers/workspace_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
 
 class _FakeTransparencyNotifier extends TransparencyEnabledNotifier {
@@ -35,6 +37,17 @@ class _FakeLocationsNotifier extends LocationsNotifier {
   Future<void> delete(String locationId) async => deleted.add(locationId);
 }
 
+class _FakeWeatherEnabledNotifier extends LocalWeatherEnabledNotifier {
+  _FakeWeatherEnabledNotifier(this.changes);
+  final List<bool> changes;
+
+  @override
+  bool build() => false;
+
+  @override
+  Future<void> setEnabled(bool enabled) async => changes.add(enabled);
+}
+
 class _FakeLocationService implements ILocationService {
   @override
   Future<DeviceCoordinates> getCurrentPosition() async =>
@@ -54,9 +67,11 @@ void main() {
 
   late List<LocationModel> saved;
   late List<String> deleted;
+  late List<bool> weatherChanges;
 
   Future<void> pump(WidgetTester tester, List<LocationModel> locations,
-      {Map<String, LocationWeather?> weather = const {}}) async {
+      {Map<String, LocationWeather?> weather = const {},
+      Workspace? workspace}) async {
     // Phone width: one column, so the order reads top to bottom.
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
@@ -64,6 +79,7 @@ void main() {
 
     saved = [];
     deleted = [];
+    weatherChanges = [];
     await tester.pumpWidget(ProviderScope(
       overrides: [
         transparencyEnabledNotifierProvider
@@ -71,6 +87,10 @@ void main() {
         locationsNotifierProvider.overrideWith(
             () => _FakeLocationsNotifier(locations, saved, deleted)),
         pushCursorToServerProvider.overrideWith((ref) async => null),
+        activeWorkspaceProvider
+            .overrideWithValue(workspace ?? Workspace.newLocal()),
+        localWeatherEnabledNotifierProvider
+            .overrideWith(() => _FakeWeatherEnabledNotifier(weatherChanges)),
         locationServiceProvider.overrideWithValue(_FakeLocationService()),
         locationWeatherProvider
             .overrideWith((ref, id) async => weather[id]),
@@ -146,6 +166,86 @@ void main() {
     expect(location.latitude, -23.5505);
     expect(location.longitude, -46.6333);
     expect(find.byType(AddEditLocationScreen), findsNothing);
+  });
+
+  testWidgets('offers the weather analysis with the first coordinates',
+      (tester) async {
+    await pump(tester, []);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome *'), 'Varanda');
+    expect(find.text('Ajustar a rega pelo clima'), findsNothing);
+    await tester.tap(find.text('Usar localização atual'));
+    await tester.pumpAndSettle();
+
+    // Says what is sent before agreeing, and waits for the save.
+    await tester.tap(find.text('Ajustar a rega pelo clima'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('endereço IP'), findsOneWidget);
+    await tester.tap(find.text('Ligar e enviar'));
+    await tester.pumpAndSettle();
+    expect(weatherChanges, isEmpty);
+
+    await tester.tap(find.text('Adicionar localização'));
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(1));
+    expect(weatherChanges, [true]);
+  });
+
+  testWidgets('does not offer the weather analysis in a server workspace',
+      (tester) async {
+    await pump(tester, [],
+        workspace: Workspace(
+          id: 'w1',
+          name: 'Servidor',
+          type: WorkspaceType.remote,
+          createdAt: DateTime(2024, 1, 1),
+        ));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Usar localização atual'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ajustar a rega pelo clima'), findsNothing);
+  });
+
+  testWidgets('the location itself shows its forecast', (tester) async {
+    await pump(tester, [
+      LocationModel(
+        id: 'l3',
+        name: 'Quintal',
+        latitude: -23.5,
+        longitude: -46.6,
+        createdAt: DateTime(2024, 1, 3),
+      ),
+    ], weather: {
+      'l3': LocationWeather(daily: [
+        DailyWeather(
+          date: DailyWeather.dateKey(DateTime.now()),
+          weatherCode: 0,
+          temperatureMax: 27,
+          temperatureMin: 18,
+        ),
+      ]),
+    });
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddEditLocationScreen), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(AddEditLocationScreen),
+            matching: find.text('Hoje 27°/18°')),
+        findsOneWidget);
+  });
+
+  testWidgets('leaving an edited location asks first', (tester) async {
+    await pump(tester, locations);
+    await tester.tap(find.byIcon(Icons.edit_outlined).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Nome *'), 'Outro');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
   });
 
   testWidgets('edits a location from its edit button', (tester) async {

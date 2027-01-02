@@ -1,18 +1,19 @@
 import '../../../core/links/app_link.dart';
 import '../../locations/domain/location_model.dart';
 import '../../plants/domain/plant_model.dart';
+import '../../pots/domain/pot_model.dart';
 import '../../species/domain/species_model.dart';
 
-/// What goes on a plant's printed label.
+/// What goes on the printed label of a plant or of a pot.
 class PlantLabel {
   const PlantLabel({
-    required this.plantId,
+    required this.link,
     required this.shortCode,
     required this.nickname,
     this.popularName,
     this.scientificName,
     this.location,
-    required this.acquisitionDate,
+    this.acquisitionDate,
   });
 
   factory PlantLabel.of(
@@ -21,7 +22,7 @@ class PlantLabel {
     LocationModel? location,
   }) =>
       PlantLabel(
-        plantId: plant.id,
+        link: AppLink.plantUri(plant.id).toString(),
         shortCode: plant.shortCode,
         nickname: plant.nickname,
         popularName: species?.popularName,
@@ -30,18 +31,32 @@ class PlantLabel {
         acquisitionDate: plant.acquisitionDate,
       );
 
-  final String plantId;
+  /// The label of [pot]; [details] words its kind, size and material.
+  factory PlantLabel.ofPot(
+    PotModel pot, {
+    required String details,
+    LocationModel? location,
+  }) =>
+      PlantLabel(
+        link: AppLink.potUri(pot.id).toString(),
+        shortCode: pot.shortCode,
+        nickname: pot.name,
+        popularName: details,
+        location: location?.name,
+      );
 
-  /// Printed under the names, for finding the plant without the QR code.
+  /// Encoded in the label's QR code.
+  final String link;
+
+  /// Printed under the QR code, for finding the plant without scanning it.
   final String shortCode;
   final String nickname;
   final String? popularName;
   final String? scientificName;
   final String? location;
-  final DateTime acquisitionDate;
 
-  /// Encoded in the label's QR code.
-  String get link => AppLink.plantUri(plantId).toString();
+  /// Null on a pot's label.
+  final DateTime? acquisitionDate;
 }
 
 /// Sheet layouts offered for printing: A4 pages split into a grid of

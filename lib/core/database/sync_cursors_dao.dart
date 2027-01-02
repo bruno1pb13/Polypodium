@@ -19,6 +19,11 @@ const syncDirectionEntityBackfillPrefix = 'backfill-entities:';
 /// row of an entity type the peer may have dropped, keyed by that type.
 const syncDirectionRepushPrefix = 'repush:';
 
+/// Cursor of the pull that fetches the authors of entries already here, and
+/// the mark (1) left once it is over.
+const syncDirectionEntryAuthors = 'entry-authors';
+const syncDirectionEntryAuthorsDone = 'entry-authors-done';
+
 /// Peer id for the (today, only) remote peer a workspace can sync with.
 /// Cursor rows are already scoped per-workspace (each remote workspace is
 /// its own SQLite file), so a single constant peer id is enough -- see

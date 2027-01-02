@@ -31,6 +31,16 @@ void main() {
       expect(AppLink.parse(Uri.parse('polypodium://plant/$id/'))!.plantId, id);
     });
 
+    test('reads the link printed on pot labels', () {
+      final uri = AppLink.potUri('v1');
+      expect(uri.toString(), 'polypodium://pot/v1');
+      final link = AppLink.parse(uri)!;
+      expect(link.type, AppLinkType.pot);
+      expect(link.potId, 'v1');
+      expect(link.plantId, isNull);
+      expect(AppLink.parse(Uri.parse('polypodium://pot')), isNull);
+    });
+
     test('round-trips ids that need escaping', () {
       for (final id in ['a b', 'x/y', 'ç?#&']) {
         expect(AppLink.parse(AppLink.plantUri(id))!.plantId, id);

@@ -6,6 +6,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/settings/presentation/providers/settings_providers.dart';
 import '../../features/workspaces/presentation/providers/workspace_providers.dart';
+import '../diagnostics/app_log.dart';
+import 'session_problem.dart';
 import 'sync_banner_controller.dart';
 import 'sync_providers.dart';
 
@@ -62,7 +64,8 @@ class AutoSyncController extends _$AutoSyncController {
   }
 
   /// Silent sync: no loading state, feedback is limited to the top banner
-  /// (new content downloaded, or offline) so it never blocks the UI.
+  /// (new content downloaded, or offline) so it never blocks the UI. What
+  /// only the user can solve (an expired session) stays on top instead.
   Future<void> syncNow() async {
     _elapsedMinutes = 0;
 
@@ -72,13 +75,34 @@ class AutoSyncController extends _$AutoSyncController {
     try {
       final result = await ref.read(syncServiceProvider).sync();
       ref.invalidate(pendingSyncCountProvider);
+      _reportProblem(workspace.id, null);
       if (result.pulled > 0) {
         ref
             .read(syncBannerControllerProvider.notifier)
             .showDownloaded(result.pulled);
       }
-    } catch (_) {
-      ref.read(syncBannerControllerProvider.notifier).showOffline();
+    } catch (e) {
+      AppLog.instance.write('Sync', 'automatic sync failed', error: e);
+      final problem = SessionProblem.of(e);
+      final token = ref
+          .read(workspacesNotifierProvider.notifier)
+          .getById(workspace.id)
+          .token;
+      if (problem == SessionProblem.expired && token != workspace.token) {
+        // The password changed while it ran: only the old session is over.
+        if (token != null) return syncNow();
+      } else if (problem != null) {
+        _reportProblem(workspace.id, problem);
+      } else {
+        ref.read(syncBannerControllerProvider.notifier).showOffline();
+      }
     }
+  }
+
+  /// A sync that ends after the user moved to another workspace says nothing
+  /// about the one now open.
+  void _reportProblem(String workspaceId, SessionProblem? problem) {
+    if (ref.read(activeWorkspaceIdNotifierProvider) != workspaceId) return;
+    ref.read(sessionProblemNotifierProvider.notifier).report(problem);
   }
 }

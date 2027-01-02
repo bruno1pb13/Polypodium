@@ -742,6 +742,36 @@ void main() {
     expect(version.read<int>('user_version'), db.schemaVersion);
   });
 
+  test('migration from v25 creates the author tables, keeping the entries',
+      () async {
+    final dir = await Directory.systemTemp.createTemp();
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/ws.db');
+    await db.close();
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    await db.entriesDao.insert(EntriesTableCompanion.insert(
+      id: 'e1',
+      plantId: 'p1',
+      date: DateTime(2026, 1, 1),
+      type: EntryType.irrigation,
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+      localRev: const Value(7),
+    ));
+    await db.customStatement('DROP TABLE entry_authors');
+    await db.customStatement('DROP TABLE garden_members');
+    await db.customStatement('PRAGMA user_version = 25');
+    await db.close();
+
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    final entry = (await db.entriesDao.getByPlant('p1')).single;
+    expect((entry.id, entry.localRev), ('e1', 7));
+    expect(await db.select(db.entryAuthorsTable).get(), isEmpty);
+    expect(await db.select(db.gardenMembersTable).get(), isEmpty);
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 26);
+  });
+
   group('indexes', () {
     Future<Set<String>> indexNames() async => {
           for (final row in await db

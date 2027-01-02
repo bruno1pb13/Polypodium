@@ -7,14 +7,19 @@ import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
-import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
+import '../../../data_transfer/presentation/widgets/backup_reminder_card.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
 import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
+import '../../../weather/presentation/widgets/temperature_alert_card.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/garden_overview.dart';
 import '../providers/dashboard_providers.dart';
+import '../widgets/dashboard_add_actions.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/dashboard_care_cards.dart';
 import '../widgets/dashboard_garden_cards.dart';
@@ -52,7 +57,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final code = await ref.read(labelScannerProvider).scan(context);
     if (code == null || !mounted) return;
     await openScannedLabel(
-        navigator, code, ref.read(plantsRepositoryProvider).getById);
+        navigator,
+        code,
+        ref.read(plantsRepositoryProvider).getById,
+        ref.read(potsRepositoryProvider).getById);
   }
 
   Future<void> _manualSync() async {
@@ -68,11 +76,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
     }
   }
-
-  void _push(Widget screen) => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => screen),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +138,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
         ],
       ),
-      drawer: wide ? null : const AppDrawer(),
       body: Stack(
         children: [
           Positioned.fill(
@@ -169,11 +171,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 loading: () => Center(
                   child: CircularProgressIndicator(color: context.glass.fg),
                 ),
-                error: (e, _) => Center(
-                  child: Text(
-                    context.l10n.errorGeneric('$e'),
-                    style: TextStyle(color: context.glass.fg),
-                  ),
+                error: (e, _) => ErrorState(
+                  error: e,
+                  onRetry: () {
+                    reloadGarden(ref);
+                    ref.invalidate(gardenOverviewProvider);
+                  },
                 ),
                 data: (overview) => _DashboardBody(
                   overview: overview,
@@ -185,8 +188,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.addPlant,
-        onPressed: () => _push(const AddEditPlantScreen()),
+        tooltip: hasAnyPlant ? context.l10n.dashboardAdd : context.l10n.addPlant,
+        onPressed: () => showDashboardAddActions(context, ref),
         child: const Icon(Icons.add),
       ),
     );
@@ -226,6 +229,7 @@ class _DashboardBody extends StatelessWidget {
       final children = <Widget>[
         DashboardGreeting(overview: overview, now: DateTime.now()),
         gap,
+        const TemperatureAlertCard(),
         if (!hasAnyPlant)
           const _WelcomeCard()
         else ...[
@@ -241,6 +245,7 @@ class _DashboardBody extends StatelessWidget {
           ],
         ],
         gap,
+        const BackupReminderCard(),
         const DashboardOtherPlatformCard(),
       ];
 

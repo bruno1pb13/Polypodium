@@ -8,9 +8,11 @@ import 'package:polypodium/features/agenda/domain/agenda_task.dart';
 import 'package:polypodium/features/dashboard/domain/garden_overview.dart';
 import 'package:polypodium/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:polypodium/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:polypodium/features/dashboard/presentation/widgets/dashboard_add_actions.dart';
 import 'package:polypodium/features/dashboard/presentation/widgets/dashboard_card.dart';
 import 'package:polypodium/features/dashboard/presentation/widgets/dashboard_other_platform_card.dart';
 import 'package:polypodium/features/entries/presentation/providers/entries_providers.dart';
+import 'package:polypodium/features/entries/presentation/screens/add_entry_screen.dart';
 import 'package:polypodium/features/locations/domain/location_model.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
@@ -33,8 +35,10 @@ class _FakeEntryMutations implements EntryMutations {
   final irrigated = <List<String>>[];
 
   @override
-  Future<void> recordIrrigation(Iterable<String> plantIds) async =>
-      irrigated.add(plantIds.toList());
+  Future<CreatedEntries> recordIrrigation(Iterable<String> plantIds) async {
+    irrigated.add(plantIds.toList());
+    return const CreatedEntries();
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -118,6 +122,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWith((ref) => prefs),
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
@@ -146,7 +151,7 @@ void main() {
     expect(find.text('Por local'), findsNothing);
     expect(find.text('Atividade recente'), findsNothing);
     expect(find.text('Cuidados de hoje'), findsOneWidget);
-    expect(find.text('Irrigação • Atrasado há 2 dias'), findsOneWidget);
+    expect(find.text('Rega • Atrasado há 2 dias'), findsOneWidget);
     expect(find.text('Saúde do jardim'), findsOneWidget);
     expect(find.text('33%'), findsOneWidget);
     expect(find.text('Precisam de água'), findsOneWidget);
@@ -165,6 +170,9 @@ void main() {
       ['Samambaia'],
     ]);
 
+    // Past the window in which a repeated tap is ignored.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2100)));
     await tester.tap(find.text('Regar todas (2)'));
     await tester.pumpAndSettle();
     expect(mutations.irrigated.last, ['Samambaia', 'Jiboia']);
@@ -176,6 +184,27 @@ void main() {
     expect(find.text('Tudo em dia por aqui 🌿'), findsOneWidget);
     expect(find.text('Boas-vindas ao seu jardim'), findsOneWidget);
     expect(find.text('Cuidados de hoje'), findsNothing);
+  });
+
+  testWidgets('"+" records care for the picked plants', (tester) async {
+    await pump(tester, overview);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Nova planta'), findsOneWidget);
+    await tester.tap(find.text('Registrar cuidado'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(PlantsForCareSheet);
+    Finder inSheet(String text) =>
+        find.descendant(of: sheet, matching: find.text(text));
+    expect(inSheet('Escolha as plantas'), findsOneWidget);
+    await tester.tap(inSheet('Jiboia'));
+    await tester.tap(inSheet('Hera'));
+    await tester.pumpAndSettle();
+    await tester.tap(inSheet('Continuar com 2 plantas'));
+    await tester.pumpAndSettle();
+    final form = tester.widget<AddEntryScreen>(find.byType(AddEntryScreen));
+    expect(form.plantIds, ['Jiboia', 'Hera']);
   });
 
   testWidgets('the plant strip scrolls with a mouse drag', (tester) async {

@@ -391,7 +391,7 @@ final class LocalWateringRulesNotifierProvider
 }
 
 String _$localWateringRulesNotifierHash() =>
-    r'b76a8c0e70f48631bdc595b78270de34f6df1bfc';
+    r'1f7ed40b0c7b8183f1019ec8028960ad60ea7dfe';
 
 /// The watering rules of the local workspace's weather advice, tuned in
 /// the weather settings (see SettingsRepository.getLocalWateringRules).
@@ -455,6 +455,119 @@ final class LocalWeatherServiceProvider extends $FunctionalProvider<
 
 String _$localWeatherServiceHash() =>
     r'ae229613ecc3c07b4d5cdaa8d2678c2ce7f3d944';
+
+/// The cold and heat alert settings (see
+/// SettingsRepository.getTemperatureAlertSettings).
+
+@ProviderFor(TemperatureAlertSettingsNotifier)
+final temperatureAlertSettingsNotifierProvider =
+    TemperatureAlertSettingsNotifierProvider._();
+
+/// The cold and heat alert settings (see
+/// SettingsRepository.getTemperatureAlertSettings).
+final class TemperatureAlertSettingsNotifierProvider extends $NotifierProvider<
+    TemperatureAlertSettingsNotifier, TemperatureAlertSettings> {
+  /// The cold and heat alert settings (see
+  /// SettingsRepository.getTemperatureAlertSettings).
+  TemperatureAlertSettingsNotifierProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'temperatureAlertSettingsNotifierProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$temperatureAlertSettingsNotifierHash();
+
+  @$internal
+  @override
+  TemperatureAlertSettingsNotifier create() =>
+      TemperatureAlertSettingsNotifier();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TemperatureAlertSettings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TemperatureAlertSettings>(value),
+    );
+  }
+}
+
+String _$temperatureAlertSettingsNotifierHash() =>
+    r'0da1468202a7424295e05b75279e762d63dba299';
+
+/// The cold and heat alert settings (see
+/// SettingsRepository.getTemperatureAlertSettings).
+
+abstract class _$TemperatureAlertSettingsNotifier
+    extends $Notifier<TemperatureAlertSettings> {
+  TemperatureAlertSettings build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<TemperatureAlertSettings, TemperatureAlertSettings>;
+    final element = ref.element as $ClassProviderElement<
+        AnyNotifier<TemperatureAlertSettings, TemperatureAlertSettings>,
+        TemperatureAlertSettings,
+        Object?,
+        Object?>;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The cold and heat expected outdoors in the next 48 hours, from the same
+/// forecasts [locationWeather] shows: this device's own in the local
+/// workspace, the server's in any other. Empty while the weather is off.
+
+@ProviderFor(temperatureAlerts)
+final temperatureAlertsProvider = TemperatureAlertsProvider._();
+
+/// The cold and heat expected outdoors in the next 48 hours, from the same
+/// forecasts [locationWeather] shows: this device's own in the local
+/// workspace, the server's in any other. Empty while the weather is off.
+
+final class TemperatureAlertsProvider extends $FunctionalProvider<
+        AsyncValue<List<TemperatureAlert>>,
+        List<TemperatureAlert>,
+        FutureOr<List<TemperatureAlert>>>
+    with
+        $FutureModifier<List<TemperatureAlert>>,
+        $FutureProvider<List<TemperatureAlert>> {
+  /// The cold and heat expected outdoors in the next 48 hours, from the same
+  /// forecasts [locationWeather] shows: this device's own in the local
+  /// workspace, the server's in any other. Empty while the weather is off.
+  TemperatureAlertsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'temperatureAlertsProvider',
+          isAutoDispose: true,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$temperatureAlertsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<TemperatureAlert>> $createElement(
+          $ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<TemperatureAlert>> create(Ref ref) {
+    return temperatureAlerts(ref);
+  }
+}
+
+String _$temperatureAlertsHash() => r'6346f3718f6581d5a50b62050a722fd7d66baa3f';
 
 /// Keeps the local workspace's weather current while the app is open: on
 /// start, hourly, and shortly after plants, species or locations change

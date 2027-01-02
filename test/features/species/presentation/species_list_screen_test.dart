@@ -13,6 +13,9 @@ import 'package:polypodium/features/species/presentation/providers/species_provi
 import 'package:polypodium/features/species/presentation/screens/add_species_screen.dart';
 import 'package:polypodium/features/species/presentation/screens/species_list_screen.dart';
 import 'package:polypodium/features/species/presentation/widgets/species_autocomplete.dart';
+import 'package:polypodium/features/plants/data/plants_repository.dart';
+import 'package:polypodium/features/plants/domain/plant_model.dart';
+import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
 
 import '../../../helpers/accessibility.dart';
@@ -67,6 +70,17 @@ class _FakeExternalSpeciesRepository extends ExternalSpeciesRepository {
       ];
 }
 
+class _FakePlantsRepository implements PlantsRepository {
+  _FakePlantsRepository(this.plants);
+  final List<PlantModel> plants;
+
+  @override
+  Future<List<PlantModel>> getAll() async => plants;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   final species = [
     SpeciesModel(
@@ -96,7 +110,8 @@ void main() {
   late List<String> deleted;
 
   Future<void> pump(WidgetTester tester, List<SpeciesModel> species,
-      {ThemeData? theme}) async {
+      {List<PlantModel> plants = const [],
+      ThemeData? theme}) async {
     // Phone width: one column, so the order reads top to bottom.
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
@@ -106,6 +121,8 @@ void main() {
     deleted = [];
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        plantsRepositoryProvider
+            .overrideWithValue(_FakePlantsRepository(plants)),
         transparencyEnabledNotifierProvider
             .overrideWith(_FakeTransparencyNotifier.new),
         speciesNotifierProvider
@@ -149,8 +166,6 @@ void main() {
   testWidgets('lists the species and searches them', (tester) async {
     await pump(tester, species);
 
-    expect(find.text('Total de espécies disponíveis: 1234'), findsOneWidget);
-    expect(find.text('Última atualização: 2026-05-01'), findsOneWidget);
     expect(find.text('Samambaia'), findsOneWidget);
     expect(find.text('Polypodium vulgare'), findsOneWidget);
     expect(find.text('Jiboia'), findsOneWidget);
@@ -189,7 +204,7 @@ void main() {
 
     await tester.tap(find.text('Adicionar espécie'));
     await tester.pumpAndSettle();
-    expect(find.text('Campo obrigatório'), findsNWidgets(2));
+    expect(find.text('Campo obrigatório'), findsOneWidget);
     expect(saved, isEmpty);
 
     await tester.enterText(
@@ -203,11 +218,11 @@ void main() {
     await tester.tap(find.text('Monstera deliciosa'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<TextFormField>(field('Nome científico *')).controller!.text,
+      tester.widget<TextFormField>(field('Nome científico')).controller!.text,
       'Monstera deliciosa',
     );
 
-    await tester.enterText(field('Frequência de irrigação padrão (dias)'), '5');
+    await tester.enterText(field('Frequência de rega padrão (dias)'), '5');
     await tester.tap(find.text('Franco'));
     await tester.pump();
     await tester.tap(find.text('Adicionar espécie'));
@@ -219,6 +234,50 @@ void main() {
     expect(created.defaultIrrigationFrequencyDays, 5);
     expect(created.recommendedSoilIds, ['loamy']);
     expect(find.byType(AddSpeciesScreen), findsNothing);
+  });
+
+  testWidgets('suggests the care of a common plant, keeping what was typed',
+      (tester) async {
+    await pump(tester, species);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Frequência de rega padrão (dias)'), '9');
+
+    // Found by its English name, offered under the Portuguese one.
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(SpeciesAutocomplete),
+            matching: find.byType(TextFormField)),
+        'peace lily');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lírio-da-paz'));
+    await tester.pumpAndSettle();
+    expect(
+        find.textContaining('sugestões gerais para Lírio-da-paz'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Adicionar espécie'));
+    await tester.pumpAndSettle();
+    final created = saved.single;
+    expect(created.popularName, 'Lírio-da-paz');
+    expect(created.scientificName, 'Spathiphyllum wallisii');
+    expect(created.defaultIrrigationFrequencyDays, 9);
+    expect(created.light, LightRequirement.indirectBright);
+    expect(created.petToxicity, PetToxicity.toxic);
+  });
+
+  testWidgets('creates a species without a scientific name', (tester) async {
+    await pump(tester, species);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(SpeciesAutocomplete),
+            matching: find.byType(TextFormField)),
+        'Planta da vovó');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Adicionar espécie'));
+    await tester.pumpAndSettle();
+    expect(saved.single.scientificName, isEmpty);
   });
 
   testWidgets('edits a species from its edit button', (tester) async {
@@ -272,7 +331,7 @@ void main() {
             of: find.byType(SpeciesAutocomplete),
             matching: find.byType(TextFormField)),
         'Espada-de-são-jorge');
-    await tester.enterText(field('Nome científico *'), 'Dracaena trifasciata');
+    await tester.enterText(field('Nome científico'), 'Dracaena trifasciata');
     await tapVisible(tester, careChip('Sol pleno'));
     await tapVisible(tester, careChip('Baixa'));
     await tapVisible(tester, careChip('Tóxica'));
@@ -381,5 +440,59 @@ void main() {
     await tester.tap(find.text('Deletar'));
     await tester.pumpAndSettle();
     expect(deleted, ['s2']);
+  });
+
+  testWidgets('a species in use lists its plants instead of asking',
+      (tester) async {
+    PlantModel plant(String id, String nickname,
+            {PlantStatus status = PlantStatus.active, bool linked = true}) =>
+        PlantModel(
+          id: id,
+          speciesId: linked ? 's2' : 's1',
+          nickname: nickname,
+          soilId: 'x',
+          status: status,
+          acquisitionDate: DateTime(2024, 1, 10),
+          createdAt: DateTime(2024, 1, 10),
+        );
+    await pump(tester, species, plants: [
+      plant('p1', 'Da sala'),
+      plant('p2', 'Antiga', status: PlantStatus.archived),
+      plant('p3', 'Alheia', linked: false),
+    ]);
+
+    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.pumpAndSettle();
+    expect(find.text('"Jiboia" está em uso'), findsOneWidget);
+    expect(find.textContaining('2 plantas'), findsOneWidget);
+    expect(find.text('• Da sala'), findsOneWidget);
+    expect(find.text('• Antiga · Arquivada'), findsOneWidget);
+    expect(find.textContaining('Alheia'), findsNothing);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(deleted, isEmpty);
+  });
+
+  testWidgets('the Flora do Brasil data is in the menu', (tester) async {
+    await pump(tester, species);
+    expect(find.textContaining('Flora'), findsNothing);
+
+    await tester.tap(find.byTooltip('Mais opções'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Base de espécies (Flora do Brasil)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total de espécies disponíveis: 1234'), findsOneWidget);
+    expect(find.text('Última atualização: 2026-05-01'), findsOneWidget);
+    expect(find.text('Baixar versão atualizada (JBRJ)'), findsOneWidget);
+  });
+
+  testWidgets('without species it says what they are for and adds one',
+      (tester) async {
+    await pump(tester, const []);
+    expect(find.textContaining('guarda a frequência de rega'), findsOneWidget);
+    await tester
+        .tap(find.widgetWithText(FilledButton, 'Adicionar espécie'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddSpeciesScreen), findsOneWidget);
   });
 }

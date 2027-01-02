@@ -13,6 +13,8 @@ import '../../features/defensivos/data/defensivos_dao.dart';
 import '../../features/defensivos/data/defensivos_table.dart';
 import '../../features/entries/data/entries_dao.dart';
 import '../../features/entries/data/entries_table.dart';
+import '../../features/entries/data/entry_authors_dao.dart';
+import '../../features/entries/data/entry_authors_table.dart';
 import '../../features/entries/data/entry_photos_dao.dart';
 import '../../features/entries/data/entry_photos_table.dart';
 import '../../features/locations/data/locations_dao.dart';
@@ -40,6 +42,7 @@ import 'sync_meta_table.dart';
 
 export '../../features/defensivos/data/defensivos_table.dart';
 export '../../features/entries/data/entries_table.dart';
+export '../../features/entries/data/entry_authors_table.dart';
 export '../../features/entries/data/entry_photos_table.dart';
 export '../../features/locations/data/locations_table.dart';
 export '../../features/plants/data/plants_table.dart';
@@ -74,6 +77,8 @@ part 'app_database.g.dart';
     WateringAdjustmentsTable,
     LocalWeatherRegionsTable,
     PhotoRecordsTable,
+    EntryAuthorsTable,
+    GardenMembersTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -90,12 +95,13 @@ class AppDatabase extends _$AppDatabase {
   final String? deviceId;
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   late final SpeciesDao speciesDao = SpeciesDao(this);
   late final PlantsDao plantsDao = PlantsDao(this);
   late final EntriesDao entriesDao = EntriesDao(this);
   late final EntryPhotosDao entryPhotosDao = EntryPhotosDao(this);
+  late final EntryAuthorsDao entryAuthorsDao = EntryAuthorsDao(this);
   late final LocationsDao locationsDao = LocationsDao(this);
   late final SoilsDao soilsDao = SoilsDao(this);
   late final PotsDao potsDao = PotsDao(this);
@@ -298,6 +304,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 25) {
             await m.createTable(photoRecordsTable);
             await _createIndexes();
+          }
+          if (from < 26) {
+            // Who recorded each entry of a shared garden (local only).
+            await m.createTable(entryAuthorsTable);
+            await m.createTable(gardenMembersTable);
           }
         },
       );

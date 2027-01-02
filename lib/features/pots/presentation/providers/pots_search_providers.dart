@@ -37,12 +37,13 @@ class PotSortOptionNotifier extends _$PotSortOptionNotifier {
 }
 
 /// Whether [pot] matches the normalized [query]: its name, notes, location
-/// or the nickname or short code of a plant in it.
+/// or short code, or the nickname or short code of a plant in it.
 bool potMatchesQuery(PotWithPlants pot, String query) {
   if (query.isEmpty) return true;
   return pot.pot.name.normalize().contains(query) ||
       (pot.pot.notes?.normalize().contains(query) ?? false) ||
       (pot.location?.name.normalize().contains(query) ?? false) ||
+      matchesPlantShortCode(query, pot.pot.shortCode) ||
       pot.plants.any((p) =>
           p.plant.nickname.normalize().contains(query) ||
           matchesPlantShortCode(query, p.plant.shortCode));

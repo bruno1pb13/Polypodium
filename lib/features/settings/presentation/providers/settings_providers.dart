@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/notifications/notification_service.dart';
+import '../../../../core/notifications/reminder_availability.dart';
 import '../../data/settings_repository.dart';
 
 part 'settings_providers.g.dart';
@@ -26,13 +26,25 @@ class NotificationsEnabledNotifier extends _$NotificationsEnabledNotifier {
   }
 
   Future<void> setEnabled(bool enabled) async {
+    // Leaving the screen while the OS asks must not lose the change.
+    final link = ref.keepAlive();
+    try {
+      await _setEnabled(enabled);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<void> _setEnabled(bool enabled) async {
     // Permissions are only requested on an explicit opt-in, never at app
     // startup; turning the switch on is that opt-in.
     if (enabled) {
-      await NotificationService.requestPermissions();
+      await ref.read(reminderPermissionsProvider).request();
     }
     await ref.read(settingsRepositoryProvider).setNotificationsEnabled(enabled);
     state = enabled;
+    // The permission may have changed even when the setting didn't.
+    ref.invalidate(reminderPermissionStateProvider);
 
     // Reschedule all notifications based on the new setting
     await ref.read(settingsRepositoryProvider).rescheduleAllNotifications(ref);

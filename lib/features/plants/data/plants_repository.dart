@@ -90,10 +90,15 @@ class PlantsRepository {
 
   /// Recalculates lastIrrigatedAt based on the most recent irrigation entry.
   /// Pass `reschedule: false` when refreshing several plants in a row and
-  /// call [rescheduleNotifications] once at the end.
+  /// call [rescheduleNotifications] once at the end. [notBefore] is a
+  /// watering known to have happened even if its entry no longer exists.
   Future<void> refreshPlantStatus(String plantId,
-      {bool reschedule = true}) async {
-    final lastDate = await _db.entriesDao.getLastIrrigationDate(plantId);
+      {bool reschedule = true, DateTime? notBefore}) async {
+    var lastDate = await _db.entriesDao.getLastIrrigationDate(plantId);
+    if (notBefore != null &&
+        (lastDate == null || notBefore.isAfter(lastDate))) {
+      lastDate = notBefore;
+    }
     await _db.transaction(() async {
       final rev = await _db.syncMetaDao.nextRev();
       await _dao.updateLastIrrigated(plantId, lastDate,

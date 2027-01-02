@@ -6,7 +6,12 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../dashboard/presentation/widgets/dashboard_card.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
+import '../../../plants/presentation/screens/home_screen.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../domain/garden_activity.dart';
 import '../providers/activity_providers.dart';
@@ -24,89 +29,58 @@ class ActivityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final activityAsync = ref.watch(gardenActivityProvider);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          context.l10n.navActivity,
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
+    return GlassScaffold(
+      title: context.l10n.navActivity,
+      body: activityAsync.when(
+        skipLoadingOnReload: true,
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.glass.fg),
         ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
-                ),
+        error: (e, _) => ErrorState(
+          error: e,
+          onRetry: () {
+            reloadGarden(ref);
+            ref.invalidate(gardenEntriesInRangeProvider);
+            ref.invalidate(gardenEntryDatesProvider);
+          },
+        ),
+        data: (activity) {
+          if (activity.totalEntries == 0 && activity.days.isEmpty) {
+            return EmptyState(
+              icon: Icons.timeline,
+              title: context.l10n.emptyActivityTitle,
+              message: context.l10n.emptyActivityMessage,
+              actionLabel: context.l10n.emptyActivityAction,
+              actionIcon: Icons.local_florist_outlined,
+              onAction: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HomeScreen()),
               ),
+            );
+          }
+          final items = <Widget>[
+            ActivityHeatmapCard(activity: activity),
+            // Filters only the list below; the heatmap is always a year.
+            const _RangeSelector(),
+            if (activity.days.isEmpty)
+              const _EmptyRange()
+            else
+              for (final day in activity.days) _DayCard(day: day),
+          ];
+          return LayoutBuilder(
+            builder: (context, constraints) => ListView.separated(
+              padding: EdgeInsets.symmetric(
+                horizontal:
+                    ((constraints.maxWidth - _maxContentWidth) / 2)
+                            .clamp(0, double.infinity) +
+                        16,
+              ).copyWith(top: 8, bottom: 32),
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (_, i) => items[i],
             ),
-          ),
-          SafeArea(
-            child: activityAsync.when(
-              loading: () => Center(
-                child: CircularProgressIndicator(color: context.glass.fg),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  context.l10n.errorGeneric('$e'),
-                  style: TextStyle(color: context.glass.fg),
-                ),
-              ),
-              data: (activity) {
-                final items = <Widget>[
-                  ActivityHeatmapCard(activity: activity),
-                  // Filters only the list below; the heatmap is always a year.
-                  const _RangeSelector(),
-                  if (activity.days.isEmpty)
-                    const _EmptyRange()
-                  else
-                    for (final day in activity.days) _DayCard(day: day),
-                ];
-                return LayoutBuilder(
-                  builder: (context, constraints) => ListView.separated(
-                    padding: EdgeInsets.symmetric(
-                      horizontal:
-                          ((constraints.maxWidth - _maxContentWidth) / 2)
-                                  .clamp(0, double.infinity) +
-                              16,
-                    ).copyWith(top: 8, bottom: 32),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (_, i) => items[i],
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -256,6 +230,7 @@ class _EntryTypeIcon extends ConsumerWidget {
         EntryType.history => Icons.history,
         EntryType.repotting => Icons.yard_outlined,
         EntryType.harvest => Icons.shopping_basket_outlined,
+        EntryType.bloom => Icons.filter_vintage_outlined,
       };
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/utils/photo_cache_width.dart';
 import '../../../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../../entries/presentation/providers/entries_providers.dart';
 import '../../../domain/plant_model.dart';
@@ -59,14 +60,15 @@ class PlantDetailHeader extends ConsumerWidget {
                       color: context.glass.fgMuted,
                     ),
                   ),
-                  Text(
-                    pws!.species.scientificName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontStyle: FontStyle.italic,
-                      color: context.glass.fgFaint,
+                  if (pws!.species.scientificName.isNotEmpty)
+                    Text(
+                      pws!.species.scientificName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontStyle: FontStyle.italic,
+                        color: context.glass.fgFaint,
+                      ),
                     ),
-                  ),
                 ],
                 const SizedBox(height: 4),
                 Semantics(
@@ -130,6 +132,7 @@ class _PlantPhoto extends StatelessWidget {
                   child: Image.file(
                     File(photoPath),
                     fit: BoxFit.cover,
+                    cacheWidth: photoCacheWidth(context, 120),
                     excludeFromSemantics: true,
                     errorBuilder: (_, __, ___) => _PhotoPlaceholder(),
                   ),

@@ -7,6 +7,13 @@ abstract interface class ISyncCursorStore {
   Future<int> getPushCursor(String peerId);
   Future<void> setPushCursor(String peerId, int cursor);
 
+  /// Cursor of the pull fetching the authors of entries that came before
+  /// this device kept them (0 if none yet), and whether it is over.
+  Future<int> getEntryAuthorsCursor(String peerId);
+  Future<void> setEntryAuthorsCursor(String peerId, int cursor);
+  Future<bool> hasEntryAuthors(String peerId);
+  Future<void> completeEntryAuthors(String peerId);
+
   /// Entry types already declared to [peerId] on pull, or null when this
   /// device never recorded any.
   Future<Set<String>?> getDeclaredEntryTypes(String peerId);

@@ -6,6 +6,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/utils/string_utils.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
 import '../../domain/pot_model.dart';
 import '../../domain/pot_with_plants.dart';
 import '../providers/pots_providers.dart';
@@ -101,12 +103,13 @@ class _PotPickerSheetState extends ConsumerState<PotPickerSheet> {
           ),
           Expanded(
             child: potsAsync.when(
+              skipLoadingOnReload: true,
               loading: () => Center(
                 child: CircularProgressIndicator(color: context.glass.fg),
               ),
-              error: (e, _) => Center(
-                child: Text(l10n.errorGeneric('$e'),
-                    style: TextStyle(color: context.glass.fg)),
+              error: (e, _) => ErrorState(
+                error: e,
+                onRetry: () => reloadGarden(ref),
               ),
               data: (all) {
                 final pots = sortPots(

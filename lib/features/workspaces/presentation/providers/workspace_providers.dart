@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -10,6 +11,7 @@ import '../../data/garden_client.dart';
 import '../../data/workspace_auth_client.dart';
 import '../../data/workspace_disk_usage.dart';
 import '../../domain/garden.dart';
+import '../../domain/server_address.dart';
 import '../../data/workspace_repository.dart';
 import '../../domain/workspace_model.dart';
 import '../../domain/workspace_paths.dart';
@@ -58,11 +60,13 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
   /// When the account belongs to more than its personal garden, [pickGarden]
   /// chooses which one the workspace syncs (null: the personal one). A
   /// server predating gardens, or any failure listing them, means the
-  /// personal garden, as before.
+  /// personal garden, as before. [defaultName] names a workspace whose
+  /// garden has no name of its own (see [defaultGardenName]).
   Future<Workspace> createAndLoginRemote({
     required String serverUrl,
     required String email,
     required String password,
+    String? defaultName,
     Future<GardenChoice?> Function(List<Garden> gardens)? pickGarden,
     GardenClient gardenClient = const GardenClient(),
   }) async {
@@ -86,7 +90,7 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
     }
     final workspace = Workspace(
       id: const Uuid().v4(),
-      name: garden?.name ?? serverUrl,
+      name: garden?.name ?? _nameFor(serverUrl, defaultName),
       gardenId: garden?.id,
       gardenName: garden?.name,
       type: WorkspaceType.remote,
@@ -109,12 +113,14 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
     required String name,
     required String email,
     required String password,
+    String? registrationToken,
   }) async {
     const authClient = WorkspaceAuthClient();
     final result = await authClient.register(
       serverUrl: serverUrl,
       email: email,
       password: password,
+      registrationToken: registrationToken,
     );
     final workspace = Workspace(
       id: const Uuid().v4(),
@@ -135,8 +141,8 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
   /// (same account and device), and makes it active. A workspace already
   /// syncing that garden is reused instead of duplicated; its database starts
   /// empty otherwise and fills on the first sync.
-  Future<Workspace> openGardenWorkspace(
-      Workspace from, GardenChoice? garden) async {
+  Future<Workspace> openGardenWorkspace(Workspace from, GardenChoice? garden,
+      {String? defaultName}) async {
     final existing = state.where((w) =>
         w.type == WorkspaceType.remote &&
         w.serverUrl == from.serverUrl &&
@@ -146,7 +152,7 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
         ? existing.first
         : Workspace(
             id: const Uuid().v4(),
-            name: garden?.name ?? from.serverUrl ?? from.name,
+            name: garden?.name ?? _nameFor(from.serverUrl!, defaultName),
             type: WorkspaceType.remote,
             serverUrl: from.serverUrl,
             userEmail: from.userEmail,
@@ -166,23 +172,93 @@ class WorkspacesNotifier extends _$WorkspacesNotifier {
 
   /// Re-authenticates a previously disconnected remote workspace, keeping its
   /// existing id/name/serverUrl/deviceId (and therefore its database file).
-  Future<void> reconnectRemote(String id, String password) async {
+  ///
+  /// [email] is the account to use when the workspace doesn't remember its
+  /// own, which disconnecting forgets; otherwise it always stays the same,
+  /// since the data on this device belongs to it.
+  Future<void> reconnectRemote(String id, String password,
+      {String? email}) async {
     final ws = getById(id);
-    if (ws.serverUrl == null || ws.userEmail == null) {
+    final account = ws.userEmail ?? email;
+    if (ws.serverUrl == null || account == null) {
       throw StateError('Workspace sem servidor ou e-mail configurado');
     }
     const authClient = WorkspaceAuthClient();
     final result = await authClient.login(
       serverUrl: ws.serverUrl!,
-      email: ws.userEmail!,
+      email: account,
       password: password,
       deviceId: ws.deviceId ?? const Uuid().v4(),
     );
     await upsert(ws.copyWith(
       token: result.token,
+      userEmail: account,
       deviceId: result.deviceId,
       role: result.role,
     ));
+  }
+
+  String _nameFor(String serverUrl, String? defaultName) => defaultGardenName(
+        serverUrl: serverUrl,
+        base: defaultName,
+        taken: state.map((w) => w.name),
+      );
+
+  /// The workspaces signed in to the same server account as [workspace],
+  /// itself included: its session is one for all of them.
+  Iterable<Workspace> _sameAccount(Workspace workspace) => state.where((w) =>
+      w.isLoggedIn &&
+      w.serverUrl == workspace.serverUrl &&
+      w.userEmail?.toLowerCase() == workspace.userEmail?.toLowerCase());
+
+  /// Changes the password of [id]'s account. The server ends every session
+  /// and answers with a new one, stored here for the workspaces sharing it.
+  Future<void> changePassword(
+    String id, {
+    required String currentPassword,
+    required String newPassword,
+    WorkspaceAuthClient authClient = const WorkspaceAuthClient(),
+  }) async {
+    final workspace = getById(id);
+    final result = await authClient.changePassword(
+      serverUrl: workspace.serverUrl!,
+      token: workspace.token!,
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    final account = [for (final w in _sameAccount(workspace)) w.id];
+    await _persist([
+      for (final w in state)
+        account.contains(w.id) && w.deviceId == workspace.deviceId
+            ? w.copyWith(
+                token: result.token,
+                deviceId: result.deviceId,
+                role: result.role ?? w.role)
+            : w,
+    ]);
+    // The same account added twice has a session, and a device id, for each.
+    for (final other in account.map(getById).toList()) {
+      if (other.deviceId == result.deviceId) continue;
+      try {
+        await reconnectRemote(other.id, newPassword);
+      } catch (_) {
+        // It asks for the password on its next sync.
+      }
+    }
+  }
+
+  /// Ends every session of [id]'s account, on this device and the others.
+  Future<void> logoutEverywhere(
+    String id, {
+    WorkspaceAuthClient authClient = const WorkspaceAuthClient(),
+  }) async {
+    final workspace = getById(id);
+    await authClient.logoutEverywhere(
+        serverUrl: workspace.serverUrl!, token: workspace.token!);
+    final account = {for (final w in _sameAccount(workspace)) w.id};
+    await _persist([
+      for (final w in state) account.contains(w.id) ? w.disconnected() : w,
+    ]);
   }
 
   /// Clears session credentials but keeps the workspace (and its data) —
@@ -257,9 +333,16 @@ class ActiveWorkspaceIdNotifier extends _$ActiveWorkspaceIdNotifier {
   }
 }
 
+/// The active workspace. Follows a rename, a login or a logout, but not its
+/// [Workspace.lastSyncAt], which changes at every sync: whoever shows that
+/// watches the list.
 @riverpod
 Workspace activeWorkspace(Ref ref) {
   final id = ref.watch(activeWorkspaceIdNotifierProvider);
+  ref.watch(workspacesNotifierProvider.select((all) {
+    final w = all.where((w) => w.id == id).firstOrNull;
+    return (w?.name, w?.token, w?.userEmail, w?.deviceId, w?.role);
+  }));
   return ref.watch(workspacesNotifierProvider.notifier).getById(id);
 }
 

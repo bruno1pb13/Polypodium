@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/notifications/notification_service.dart';
+import 'package:polypodium/features/agenda/presentation/providers/agenda_providers.dart';
 import 'package:polypodium/features/dashboard/domain/garden_overview.dart';
 import 'package:polypodium/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:polypodium/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -20,9 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   late SharedPreferences prefs;
 
-  Future<void> pump(WidgetTester tester) async {
-    // Below the wide breakpoint, so the app shell opened at the end is just
-    // the dashboard.
+  Future<void> pump(WidgetTester tester, {bool granted = true}) async {
+    // Below the wide breakpoint, so the app shell opened at the end is the
+    // dashboard over the bottom bar.
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -33,9 +34,13 @@ void main() {
       overrides: [
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         activeWorkspaceProvider.overrideWithValue(Workspace.newLocal()),
+        notificationPermissionRequestProvider
+            .overrideWithValue(() async => granted),
         plantsWithSpeciesProvider.overrideWith((ref) async => const []),
         gardenOverviewProvider.overrideWith((ref) async => buildGardenOverview(
             plants: const [], tasks: const [], conditionEntries: const [])),
+        // The badge in the bottom bar.
+        agendaDueCountProvider.overrideWithValue(0),
       ],
       child: const MaterialApp(
         locale: Locale('pt'),
@@ -76,48 +81,60 @@ void main() {
     expect(find.text('Bem-vindo ao Polypodium'), findsOneWidget);
 
     await next(tester);
-    expect(find.text('Organize seu jardim'), findsOneWidget);
-    await next(tester);
-    expect(find.text('Um diário para cada planta'), findsOneWidget);
+    expect(find.text('Seus dados ficam com você'), findsOneWidget);
+    expect(find.textContaining('servidor Polypodium'), findsOneWidget);
 
     // Going back returns to the previous page.
     await tester.tap(find.text('Voltar'));
     await tester.pumpAndSettle();
-    expect(find.text('Organize seu jardim'), findsOneWidget);
+    expect(find.text('Bem-vindo ao Polypodium'), findsOneWidget);
     await next(tester);
 
     await next(tester);
     expect(find.text('Lembretes de rega'), findsOneWidget);
     expect(find.text('09:00'), findsOneWidget);
-
     await tester.tap(find.text('Ativar lembretes'));
     await tester.pumpAndSettle();
     expect(prefs.getBool('notifications_enabled'), isTrue);
+    expect(find.text('Lembretes ativados!'), findsOneWidget);
 
-    await next(tester);
-    expect(find.text('Rega conforme o clima'), findsOneWidget);
-    // What turning it on sends, and to whom, is on the page itself.
-    expect(find.text('Envia dados a um serviço de terceiros'), findsOneWidget);
-    expect(find.textContaining('endereço IP'), findsOneWidget);
-    expect(prefs.getBool('local_weather_enabled'), isNull);
-    await tester.tap(find.text('Ativar a análise do clima'));
-    await tester.pumpAndSettle();
-    expect(prefs.getBool('local_weather_enabled'), isTrue);
-    expect(find.text('Análise do clima ativada!'), findsOneWidget);
-
-    await next(tester);
-    expect(find.text('Seus dados, do seu jeito'), findsOneWidget);
-    expect(find.text('Ver documentação'), findsOneWidget);
     expect(find.text('Próximo'), findsNothing);
     expect(prefs.getBool('intro_seen'), isNull);
 
     await tester.tap(find.text('Começar'));
     await tester.pumpAndSettle();
     expect(prefs.getBool('intro_seen'), isTrue);
+    expect(prefs.getBool('local_weather_enabled'), isNull);
     expect(find.byType(IntroScreen), findsNothing);
     expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.text('Boas-vindas ao seu jardim'), findsOneWidget);
   });
+
+  testWidgets('does not say reminders are on when the permission is denied',
+      (tester) async {
+    await pump(tester, granted: false);
+    await next(tester);
+    await next(tester);
+    await tester.tap(find.text('Ativar lembretes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lembretes ativados!'), findsNothing);
+    expect(find.textContaining('não foi concedida'), findsOneWidget);
+    // Asking again is still possible.
+    expect(find.text('Ativar lembretes'), findsOneWidget);
+    expect(prefs.getBool('notifications_enabled'), isFalse);
+  });
+
+  testWidgets('does not offer reminders on a desktop without them',
+      (tester) async {
+    await pump(tester);
+    await next(tester);
+    await next(tester);
+    expect(find.text('Ativar lembretes'), findsNothing);
+    expect(find.textContaining('enquanto o app está aberto'), findsOneWidget);
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.linux, TargetPlatform.windows}));
 
   testWidgets('skipping marks the intro as seen', (tester) async {
     await pump(tester);

@@ -66,7 +66,7 @@ final class AutoSyncControllerProvider
 }
 
 String _$autoSyncControllerHash() =>
-    r'1ed49c580c97deec6bb46ea31822ded31c1dcdff';
+    r'062b802538a5cd2c02460d97f57a7e790e52806d';
 
 /// Drives periodic background sync while the app is open. Ticks every
 /// minute and syncs once the elapsed time reaches the current interval --

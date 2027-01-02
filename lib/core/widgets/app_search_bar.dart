@@ -1,9 +1,13 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../theme/glass_colors.dart';
+import 'screen_shortcuts.dart';
 
-class AppSearchBar<T> extends StatelessWidget {
+/// Search field at the top of a list, with an optional sort menu. Ctrl+F
+/// goes to it.
+class AppSearchBar<T> extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String hintText;
@@ -20,8 +24,25 @@ class AppSearchBar<T> extends StatelessWidget {
   });
 
   @override
+  State<AppSearchBar<T>> createState() => _AppSearchBarState<T>();
+}
+
+class _AppSearchBarState<T> extends State<AppSearchBar<T>> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Padding(
+    return ScreenShortcuts(
+      bindings: {
+        commandShortcut(LogicalKeyboardKey.keyF): _focus.requestFocus,
+      },
+      child: Padding(
       padding: const EdgeInsets.all(16.0),
       child: Row(
         children: [
@@ -39,25 +60,41 @@ class AppSearchBar<T> extends StatelessWidget {
                     ),
                   ),
                   child: TextField(
-                    controller: controller,
+                    controller: widget.controller,
+                    focusNode: _focus,
                     style: TextStyle(color: context.glass.fg),
                     decoration: InputDecoration(
-                      hintText: hintText,
+                      hintText: widget.hintText,
                       hintStyle: TextStyle(
                         color: context.glass.fgAlpha(0.6),
                       ),
                       prefixIcon:
                           Icon(Icons.search, color: context.glass.fgMuted),
+                      // Only there when there is something to clear.
+                      suffixIcon: ValueListenableBuilder(
+                        valueListenable: widget.controller,
+                        builder: (context, value, _) => value.text.isEmpty
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                icon: Icon(Icons.close,
+                                    color: context.glass.fgMuted),
+                                tooltip: context.l10n.clearSearch,
+                                onPressed: () {
+                                  widget.controller.clear();
+                                  widget.onChanged('');
+                                },
+                              ),
+                      ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 15),
                     ),
-                    onChanged: onChanged,
+                    onChanged: widget.onChanged,
                   ),
                 ),
               ),
             ),
           ),
-          if (sortOptions != null && onSortSelected != null) ...[
+          if (widget.sortOptions != null && widget.onSortSelected != null) ...[
             const SizedBox(width: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -74,8 +111,8 @@ class AppSearchBar<T> extends StatelessWidget {
                   child: PopupMenuButton<T>(
                     icon: Icon(Icons.tune, color: context.glass.fg),
                     tooltip: context.l10n.sortTooltip,
-                    onSelected: onSortSelected,
-                    itemBuilder: (context) => sortOptions!,
+                    onSelected: widget.onSortSelected,
+                    itemBuilder: (context) => widget.sortOptions!,
                   ),
                 ),
               ),
@@ -83,6 +120,7 @@ class AppSearchBar<T> extends StatelessWidget {
           ],
         ],
       ),
+    ),
     );
   }
 }

@@ -368,18 +368,6 @@ abstract class AppLocalizations {
   /// **'A care journal for your plant collection: what each one needs, everything you\'ve done for it and when it\'s time to water, all in one place. Getting started takes less than a minute.'**
   String get introWelcomeBody;
 
-  /// No description provided for @introPlantsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Organize your garden'**
-  String get introPlantsTitle;
-
-  /// No description provided for @introPlantsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add each plant with its species, photos, location, pot and soil. Print labels with a QR code and find any plant with a single scan.'**
-  String get introPlantsBody;
-
   /// No description provided for @introRemindersTitle.
   ///
   /// In en, this message translates to:
@@ -415,18 +403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can change this anytime in Settings.'**
   String get introRemindersLaterNote;
-
-  /// No description provided for @introSyncTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your data, your way'**
-  String get introSyncTitle;
-
-  /// No description provided for @introSyncBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Everything works offline, right away. When you want more, connect to a Polypodium server.'**
-  String get introSyncBody;
 
   /// Date pattern used for dates embedded in persisted history notes
   ///
@@ -533,13 +509,13 @@ abstract class AppLocalizations {
   /// No description provided for @localWorkspaceNoSync.
   ///
   /// In en, this message translates to:
-  /// **'Local workspace — does not sync'**
+  /// **'Garden on this device only, no syncing'**
   String get localWorkspaceNoSync;
 
   /// No description provided for @manageWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'Manage workspaces'**
+  /// **'Manage gardens'**
   String get manageWorkspaces;
 
   /// No description provided for @errorSessionExpired.
@@ -1148,12 +1124,6 @@ abstract class AppLocalizations {
   /// **'Turn on \"Show archived\" in the menu to see them, or tap + to add a new plant.'**
   String get allPlantsArchivedHint;
 
-  /// No description provided for @tapToAddFirstPlant.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add your first plant.'**
-  String get tapToAddFirstPlant;
-
   /// No description provided for @deletePlantsTitle.
   ///
   /// In en, this message translates to:
@@ -1289,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} selected'**
+  /// **'{count, plural, other{{count} selected}}'**
   String selectedCount(int count);
 
   /// No description provided for @deleteSelected.
@@ -1430,12 +1400,6 @@ abstract class AppLocalizations {
   /// **'Select a species from the list'**
   String get selectSpeciesFromList;
 
-  /// No description provided for @selectSoilType.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a soil type'**
-  String get selectSoilType;
-
   /// No description provided for @newSoilType.
   ///
   /// In en, this message translates to:
@@ -1531,12 +1495,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watering recorded!'**
   String get irrigationRecorded;
-
-  /// No description provided for @irrigationRecordError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error recording watering: {error}'**
-  String irrigationRecordError(String error);
 
   /// No description provided for @entriesTitle.
   ///
@@ -2306,12 +2264,6 @@ abstract class AppLocalizations {
   /// **'Search the official or local database...'**
   String get speciesSearchFieldHint;
 
-  /// No description provided for @speciesCustomHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t find it? Tap + to add your own species.'**
-  String get speciesCustomHelper;
-
   /// No description provided for @noSpeciesFound.
   ///
   /// In en, this message translates to:
@@ -2324,23 +2276,11 @@ abstract class AppLocalizations {
   /// **'No species registered'**
   String get noSpeciesRegistered;
 
-  /// No description provided for @tapToAddSpecies.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a new species.'**
-  String get tapToAddSpecies;
-
   /// No description provided for @deleteSpeciesTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete species?'**
   String get deleteSpeciesTitle;
-
-  /// No description provided for @deleteSpeciesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants linked to this species will not be affected.'**
-  String get deleteSpeciesBody;
 
   /// No description provided for @floraBrasilBanner.
   ///
@@ -2792,23 +2732,11 @@ abstract class AppLocalizations {
   /// **'No soil types registered'**
   String get noSoilsRegistered;
 
-  /// No description provided for @tapToAddSoil.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a soil type.'**
-  String get tapToAddSoil;
-
   /// No description provided for @deleteSoilTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete soil?'**
   String get deleteSoilTitle;
-
-  /// No description provided for @deleteSoilBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Plants and species linked to this soil will not be deleted, but the reference to the soil may be lost.'**
-  String get deleteSoilBody;
 
   /// No description provided for @editDefensivo.
   ///
@@ -2954,12 +2882,6 @@ abstract class AppLocalizations {
   /// **'No pesticides registered'**
   String get noDefensivosRegistered;
 
-  /// No description provided for @tapToAddDefensivo.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a pesticide.'**
-  String get tapToAddDefensivo;
-
   /// No description provided for @deleteDefensivoTitle.
   ///
   /// In en, this message translates to:
@@ -3031,12 +2953,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No locations registered'**
   String get noLocationsRegistered;
-
-  /// No description provided for @tapToAddLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a location.'**
-  String get tapToAddLocation;
 
   /// No description provided for @deleteLocationTitle.
   ///
@@ -3131,13 +3047,13 @@ abstract class AppLocalizations {
   /// No description provided for @noRemoteWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'No remote workspace yet. To sync between devices, add one with the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.'**
+  /// **'No garden on a server yet. To use the same garden on several devices, connect to the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.'**
   String get noRemoteWorkspaces;
 
   /// No description provided for @addRemoteWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Add remote workspace'**
+  /// **'Connect to a server'**
   String get addRemoteWorkspace;
 
   /// No description provided for @reconnectWorkspace.
@@ -3155,13 +3071,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWorkspaceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete \"{name}\"?'**
+  /// **'Remove \"{name}\" from this device?'**
   String deleteWorkspaceTitle(String name);
 
   /// No description provided for @deleteWorkspaceBody.
   ///
   /// In en, this message translates to:
-  /// **'This erases this workspace\'s plants, records and photos from this device. Your account and the data on the server are not affected: add the workspace again to download them.\n\nChanges that haven\'t synced yet will be lost.'**
+  /// **'This erases this garden\'s plants, records and photos from this device. Your account and the data on the server are not affected: connect again to download them.\n\nChanges that haven\'t synced yet will be lost.'**
   String get deleteWorkspaceBody;
 
   /// No description provided for @adminPermissionLost.
@@ -3173,7 +3089,7 @@ abstract class AppLocalizations {
   /// No description provided for @renameWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Rename workspace'**
+  /// **'Rename garden'**
   String get renameWorkspace;
 
   /// No description provided for @localChip.
@@ -3203,7 +3119,7 @@ abstract class AppLocalizations {
   /// No description provided for @diskUsageTotal.
   ///
   /// In en, this message translates to:
-  /// **'All workspaces on this device: {total}'**
+  /// **'All gardens on this device: {total}'**
   String diskUsageTotal(String total);
 
   /// No description provided for @serverAdministration.
@@ -3233,7 +3149,7 @@ abstract class AppLocalizations {
   /// No description provided for @migrateLocalDataBody.
   ///
   /// In en, this message translates to:
-  /// **'This device has data saved only in the local workspace. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the local workspace stays on this device as it is.'**
+  /// **'This device has a garden saved only on it. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the garden on this device stays as it is.'**
   String get migrateLocalDataBody;
 
   /// No description provided for @serverUrlLabel.
@@ -3241,12 +3157,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server URL'**
   String get serverUrlLabel;
-
-  /// No description provided for @mustStartWithHttp.
-  ///
-  /// In en, this message translates to:
-  /// **'Must start with http:// or https://'**
-  String get mustStartWithHttp;
 
   /// No description provided for @firstAccountInfo.
   ///
@@ -3257,7 +3167,7 @@ abstract class AppLocalizations {
   /// No description provided for @workspaceNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Name of this workspace'**
+  /// **'Garden name'**
   String get workspaceNameLabel;
 
   /// No description provided for @workspaceNameHint.
@@ -3287,7 +3197,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordMinChars.
   ///
   /// In en, this message translates to:
-  /// **'At least 6 characters'**
+  /// **'At least 8 characters'**
   String get passwordMinChars;
 
   /// No description provided for @passwordsDontMatch.
@@ -3575,7 +3485,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDataBody.
   ///
   /// In en, this message translates to:
-  /// **'The data from \"{fileName}\" will be merged into this workspace\'s data. Items edited more recently in the app are kept.'**
+  /// **'The data from \"{fileName}\" will be merged into this garden\'s data. Items edited more recently in the app are kept.'**
   String importDataBody(String fileName);
 
   /// No description provided for @importAction.
@@ -4199,7 +4109,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Point the camera at a plant label'**
+  /// **'Point the camera at a plant or pot label'**
   String get labelScanHint;
 
   /// No description provided for @labelScanCameraError.
@@ -4331,7 +4241,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'This workspace will stop syncing with the garden. Its data stays on this device.'**
+  /// **'You stop taking part in this garden, and this device stops syncing with it. The data already downloaded stays here.'**
   String get gardenLeaveBody;
 
   /// No description provided for @gardenLeft.
@@ -4349,7 +4259,7 @@ abstract class AppLocalizations {
   /// No description provided for @newSharedGardenBody.
   ///
   /// In en, this message translates to:
-  /// **'Creates an empty garden on this server and opens it in a new workspace. Then invite people under \"Garden members\" to share it.'**
+  /// **'Creates an empty garden on this server and opens it here. Then invite people under \"Garden members\" to share it.'**
   String get newSharedGardenBody;
 
   /// No description provided for @gardenNameLabel.
@@ -4373,7 +4283,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickGardenBody.
   ///
   /// In en, this message translates to:
-  /// **'This account takes part in shared gardens on this server. Each one syncs in its own workspace.'**
+  /// **'This account takes part in shared gardens on this server. Pick the one to open; you can open the others later.'**
   String get pickGardenBody;
 
   /// No description provided for @errorGardenAccessDenied.
@@ -5060,12 +4970,6 @@ abstract class AppLocalizations {
   /// **'No pots registered'**
   String get noPotsRegistered;
 
-  /// No description provided for @tapToAddPot.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap + to add a pot'**
-  String get tapToAddPot;
-
   /// No description provided for @potPlantCount.
   ///
   /// In en, this message translates to:
@@ -5369,7 +5273,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationExposedToRainHint.
   ///
   /// In en, this message translates to:
-  /// **'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering.'**
+  /// **'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering and the dashboard warns about strong cold and heat.'**
   String get locationExposedToRainHint;
 
   /// No description provided for @wateringRulesTitle.
@@ -5389,12 +5293,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.'**
   String get wateringRulesEnableSubtitle;
-
-  /// No description provided for @wateringRulesNeedsWeather.
-  ///
-  /// In en, this message translates to:
-  /// **'Only works with weather forecasts on.'**
-  String get wateringRulesNeedsWeather;
 
   /// No description provided for @wateringRuleMinRain.
   ///
@@ -5513,7 +5411,7 @@ abstract class AppLocalizations {
   /// No description provided for @workspacesIntro.
   ///
   /// In en, this message translates to:
-  /// **'A workspace is a separate set of plants and records. The local one keeps everything on this device only. A remote workspace syncs with a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share gardens.'**
+  /// **'A garden is a separate set of plants and records. It can live on this device only or on a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share it with other people.'**
   String get workspacesIntro;
 
   /// No description provided for @serverStepBody.
@@ -5525,7 +5423,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverUrlHelper.
   ///
   /// In en, this message translates to:
-  /// **'Include http:// or https:// and the port, if any'**
+  /// **'For example, my-server.com or http://192.168.0.10:8080'**
   String get serverUrlHelper;
 
   /// No description provided for @noServerYet.
@@ -5551,42 +5449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The name only changes on this device.'**
   String get renameWorkspaceHelper;
-
-  /// No description provided for @introDiaryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A diary for every plant'**
-  String get introDiaryTitle;
-
-  /// No description provided for @introDiaryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Record watering, fertilizing, pruning, repotting, harvests and observations, with photos. The home screen shows what needs care today and how your garden is doing.'**
-  String get introDiaryBody;
-
-  /// No description provided for @introSyncOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device only: no account, nothing leaves your phone or computer.'**
-  String get introSyncOffline;
-
-  /// No description provided for @introSyncServer.
-  ///
-  /// In en, this message translates to:
-  /// **'With a server: sync between devices, keep a backup and share gardens with other people.'**
-  String get introSyncServer;
-
-  /// No description provided for @introSyncLaterNote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can connect a server whenever you like, under Manage workspaces.'**
-  String get introSyncLaterNote;
-
-  /// No description provided for @introPlatforms.
-  ///
-  /// In en, this message translates to:
-  /// **'Available for Android, Windows and Linux.'**
-  String get introPlatforms;
 
   /// No description provided for @otherPlatformAndroidTitle.
   ///
@@ -5717,7 +5579,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWeatherServer.
   ///
   /// In en, this message translates to:
-  /// **'From the workspace\'s server'**
+  /// **'From the garden\'s server'**
   String get settingsWeatherServer;
 
   /// No description provided for @weatherAnalysisTitle.
@@ -5801,7 +5663,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherRulesSectionHint.
   ///
   /// In en, this message translates to:
-  /// **'They apply to this device\'s local workspace. Changing them recomputes the watering dates right away, without a new fetch.'**
+  /// **'They apply to the garden that lives on this device only. Changing them recomputes the watering dates right away, without a new fetch.'**
   String get weatherRulesSectionHint;
 
   /// No description provided for @weatherRemoteTitle.
@@ -5813,7 +5675,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherRemoteBody.
   ///
   /// In en, this message translates to:
-  /// **'In this workspace the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.'**
+  /// **'In this garden the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.'**
   String get weatherRemoteBody;
 
   /// No description provided for @weatherRemoteOn.
@@ -5828,35 +5690,1493 @@ abstract class AppLocalizations {
   /// **'The server has the weather forecast off, or couldn\'t be reached.'**
   String get weatherRemoteOff;
 
-  /// No description provided for @introWeatherTitle.
+  /// No description provided for @remindersBlockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Watering that follows the weather'**
-  String get introWeatherTitle;
+  /// **'Notifications are blocked'**
+  String get remindersBlockedTitle;
 
-  /// No description provided for @introWeatherBody.
+  /// No description provided for @remindersBlockedBody.
   ///
   /// In en, this message translates to:
-  /// **'If you like, the app analyzes the weather forecast: it postpones watering when it rains and brings it forward on hot days. It stays off until you turn it on.'**
-  String get introWeatherBody;
+  /// **'The system doesn\'t let Polypodium show notifications. Allow them to get your reminders.'**
+  String get remindersBlockedBody;
 
-  /// No description provided for @introWeatherEnable.
+  /// No description provided for @remindersAllow.
   ///
   /// In en, this message translates to:
-  /// **'Turn on the weather analysis'**
-  String get introWeatherEnable;
+  /// **'Allow'**
+  String get remindersAllow;
 
-  /// No description provided for @introWeatherEnabled.
+  /// No description provided for @settingsRemindersBlocked.
   ///
   /// In en, this message translates to:
-  /// **'Weather analysis on!'**
-  String get introWeatherEnabled;
+  /// **'Blocked by the system'**
+  String get settingsRemindersBlocked;
 
-  /// No description provided for @introWeatherLaterNote.
+  /// No description provided for @remindersInexactTitle.
   ///
   /// In en, this message translates to:
-  /// **'Works for locations with coordinates. Turn it on, off and tune it in Settings › Weather forecast.'**
-  String get introWeatherLaterNote;
+  /// **'Reminders can be a few minutes late'**
+  String get remindersInexactTitle;
+
+  /// No description provided for @remindersInexactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To get them right on time, allow exact alarms in the system settings.'**
+  String get remindersInexactBody;
+
+  /// No description provided for @remindersWhileOpenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer they only work while Polypodium is open: at the chosen time, or when you open the app after it, a notice lists the day\'s care.'**
+  String get remindersWhileOpenSubtitle;
+
+  /// No description provided for @dueCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s care'**
+  String get dueCareTitle;
+
+  /// No description provided for @dueCareNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Needing care: {names}.'**
+  String dueCareNames(String names);
+
+  /// No description provided for @dueCareCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} plants need care today.'**
+  String dueCareCount(int count);
+
+  /// No description provided for @dueCareOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open agenda'**
+  String get dueCareOpen;
+
+  /// No description provided for @dueCareDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss for today'**
+  String get dueCareDismiss;
+
+  /// No description provided for @sessionExpiredBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session in \"{workspace}\" has expired. Nothing syncs until you sign in again.'**
+  String sessionExpiredBanner(String workspace);
+
+  /// No description provided for @sessionSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get sessionSignInAgain;
+
+  /// No description provided for @gardenAccessBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This account no longer has access to the garden \"{workspace}\". The data on this device is still here, but it no longer syncs.'**
+  String gardenAccessBanner(String workspace);
+
+  /// No description provided for @gardenAccessOpenWorkspaces.
+  ///
+  /// In en, this message translates to:
+  /// **'See gardens'**
+  String get gardenAccessOpenWorkspaces;
+
+  /// No description provided for @startupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium couldn\'t start'**
+  String get startupFailedTitle;
+
+  /// No description provided for @startupFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s settings couldn\'t be read. Your plants and photos were not deleted.'**
+  String get startupFailedBody;
+
+  /// No description provided for @startupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get startupRetry;
+
+  /// No description provided for @exportDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diagnostics'**
+  String get exportDiagnostics;
+
+  /// No description provided for @exportDiagnosticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with versions and the app\'s recent failures, to ask for help. No passwords, tokens or notes.'**
+  String get exportDiagnosticsSubtitle;
+
+  /// No description provided for @diagnosticsSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics saved to {path}'**
+  String diagnosticsSavedTo(String path);
+
+  /// No description provided for @diagnosticsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the diagnostics.'**
+  String get diagnosticsFailed;
+
+  /// No description provided for @errorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Check your internet connection and the address.'**
+  String get errorNoConnection;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to answer. Try again.'**
+  String get errorTimeout;
+
+  /// No description provided for @errorInsecureConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure connection to the server failed. Its certificate may be expired or invalid.'**
+  String get errorInsecureConnection;
+
+  /// No description provided for @errorUnexpectedResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The response isn\'t from a Polypodium server. Check the address, or the proxy in front of the server.'**
+  String get errorUnexpectedResponse;
+
+  /// No description provided for @errorConnectionInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the server was interrupted. Try again.'**
+  String get errorConnectionInterrupted;
+
+  /// No description provided for @errorRegistrationTokenRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This server asks for a registration token to create the first account. It\'s the value of REGISTRATION_TOKEN in its configuration.'**
+  String get errorRegistrationTokenRequired;
+
+  /// No description provided for @errorRegistrationTokenWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong registration token.'**
+  String get errorRegistrationTokenWrong;
+
+  /// No description provided for @registrationTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration token'**
+  String get registrationTokenLabel;
+
+  /// No description provided for @serverUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid address'**
+  String get serverUrlInvalid;
+
+  /// No description provided for @insecurePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the password unencrypted?'**
+  String get insecurePasswordTitle;
+
+  /// No description provided for @insecurePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The address {host} uses http://, without encryption. Anyone on the same network, or on the way to the server, can read your password. If you can, use https://.'**
+  String insecurePasswordBody(String host);
+
+  /// No description provided for @insecurePasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get insecurePasswordConfirm;
+
+  /// No description provided for @copyLocalToExistingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has a garden saved only on it. Do you want to copy it to the garden you signed in to? People sharing that garden will see the data too. What is already there doesn\'t change, and the garden on this device stays as it is.'**
+  String get copyLocalToExistingBody;
+
+  /// No description provided for @copyLocalAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLocalAction;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you filled in hasn\'t been saved yet.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardChangesConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChangesConfirm;
+
+  /// No description provided for @discardChangesKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardChangesKeep;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. {reason}'**
+  String saveFailed(String reason);
+
+  /// No description provided for @speciesUseTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"{name}\"'**
+  String speciesUseTyped(String name);
+
+  /// No description provided for @speciesUseTypedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a species with this name'**
+  String get speciesUseTypedHint;
+
+  /// No description provided for @speciesFromGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Already registered'**
+  String get speciesFromGarden;
+
+  /// No description provided for @speciesFromCommonPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Common plant, with care suggestions'**
+  String get speciesFromCommonPlants;
+
+  /// No description provided for @speciesFromFlora.
+  ///
+  /// In en, this message translates to:
+  /// **'Flora do Brasil'**
+  String get speciesFromFlora;
+
+  /// No description provided for @speciesSuggestionsFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'We filled in general suggestions for {name}. Check them and adjust to your home.'**
+  String speciesSuggestionsFilled(String name);
+
+  /// No description provided for @speciesFieldHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed? Type the name and tap Use.'**
+  String get speciesFieldHelper;
+
+  /// No description provided for @scientificNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get scientificNameHelper;
+
+  /// No description provided for @speciesSuggestionsOnPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'The species {name} will be created with general suggestions for watering, light and humidity. You can adjust everything later.'**
+  String speciesSuggestionsOnPlant(String name);
+
+  /// No description provided for @dontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get dontKnow;
+
+  /// No description provided for @frequencyMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an interval you get no reminders to water this plant. Start from a suggestion and adjust it later:'**
+  String get frequencyMissingNote;
+
+  /// No description provided for @frequencyFromSpeciesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Left blank, the species\' interval applies: {days}.'**
+  String frequencyFromSpeciesNote(String days);
+
+  /// No description provided for @plantTypeSucculent.
+  ///
+  /// In en, this message translates to:
+  /// **'Succulent or cactus'**
+  String get plantTypeSucculent;
+
+  /// No description provided for @plantTypeFoliage.
+  ///
+  /// In en, this message translates to:
+  /// **'Foliage'**
+  String get plantTypeFoliage;
+
+  /// No description provided for @plantTypeFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get plantTypeFlower;
+
+  /// No description provided for @plantTypeVegetable.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetables and herbs'**
+  String get plantTypeVegetable;
+
+  /// No description provided for @frequencyQuickPick.
+  ///
+  /// In en, this message translates to:
+  /// **'{type}: {days}'**
+  String frequencyQuickPick(String type, String days);
+
+  /// No description provided for @lastWateringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last watering'**
+  String get lastWateringLabel;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get otherDay;
+
+  /// No description provided for @daysAgoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{{days} day ago} other{{days} days ago}}'**
+  String daysAgoCount(int days);
+
+  /// No description provided for @plantPhotoOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo (optional)'**
+  String get plantPhotoOptional;
+
+  /// No description provided for @plantPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It becomes the first photo in the diary.'**
+  String get plantPhotoHint;
+
+  /// No description provided for @photoPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the photos. Try again.'**
+  String get photoPickFailed;
+
+  /// No description provided for @linkedPlantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is in use'**
+  String linkedPlantsTitle(String name);
+
+  /// No description provided for @speciesInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant is of this species, so it can\'t be deleted. Change the plant\'s species or delete the plant first:} other{{count} plants are of this species, so it can\'t be deleted. Change their species or delete them first:}}'**
+  String speciesInUseBody(int count);
+
+  /// No description provided for @soilInUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{One plant uses this soil, so it can\'t be deleted. Change the plant\'s soil or delete the plant first:} other{{count} plants use this soil, so it can\'t be deleted. Change their soil or delete them first:}}'**
+  String soilInUseBody(int count);
+
+  /// No description provided for @deleteUnusedSpeciesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant is of this species. Its care sheet will be deleted.'**
+  String get deleteUnusedSpeciesBody;
+
+  /// No description provided for @deleteUnusedSoilBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant uses this soil. Species that recommend it lose that recommendation.'**
+  String get deleteUnusedSoilBody;
+
+  /// No description provided for @introDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays with you'**
+  String get introDataTitle;
+
+  /// No description provided for @introDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works offline, with no account. Plants, photos and diary stay on this device.'**
+  String get introDataBody;
+
+  /// No description provided for @introDataBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a backup whenever you want, in Settings.'**
+  String get introDataBackup;
+
+  /// No description provided for @introDataServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage gardens.'**
+  String get introDataServer;
+
+  /// No description provided for @introRemindersDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification permission wasn\'t granted, so reminders are off. You can allow it in the system settings and turn them on in Settings.'**
+  String get introRemindersDenied;
+
+  /// No description provided for @introRemindersUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer, reminders show up while the app is open. See the Agenda for what needs care each day.'**
+  String get introRemindersUnsupported;
+
+  /// No description provided for @introCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Know when to care'**
+  String get introCareTitle;
+
+  /// No description provided for @locationWeatherHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust watering to the weather'**
+  String get locationWeatherHintTitle;
+
+  /// No description provided for @locationWeatherHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With the coordinates, the app can delay watering when it rains and bring it forward on hot days. You can change this later in Settings.'**
+  String get locationWeatherHintBody;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @wateringUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering undone'**
+  String get wateringUndone;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo. Delete the entry from the plant\'s diary.'**
+  String get undoFailed;
+
+  /// No description provided for @irrigationRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record the watering. Try again.'**
+  String get irrigationRecordFailed;
+
+  /// No description provided for @waterMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Water plants'**
+  String get waterMenuTooltip;
+
+  /// No description provided for @waterDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water only the ones due ({count})'**
+  String waterDueCount(int count);
+
+  /// No description provided for @waterDueNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No plant needs water right now'**
+  String get waterDueNone;
+
+  /// No description provided for @waterAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Water all ({count})'**
+  String waterAllCount(int count);
+
+  /// No description provided for @entrySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the entry. Your data is still here: try again.'**
+  String get entrySaveFailed;
+
+  /// No description provided for @productRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the product for this dose'**
+  String get productRequired;
+
+  /// No description provided for @numberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number'**
+  String get numberInvalid;
+
+  /// No description provided for @photoAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Polypodium can\'t access the camera or photos. Allow it in the device settings.'**
+  String get photoAccessDenied;
+
+  /// No description provided for @entryDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get entryDateTitle;
+
+  /// No description provided for @entryDateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get entryDateNow;
+
+  /// No description provided for @entryDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get entryDatePick;
+
+  /// No description provided for @entryDateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date and time'**
+  String get entryDateChange;
+
+  /// No description provided for @entryDateFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'That time hasn\'t come yet. Pick one in the past.'**
+  String get entryDateFuture;
+
+  /// No description provided for @repottingMovesLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The soil and pot can\'t be changed here: the plant was already moved when the entry was created. To move it again, record a new repotting.'**
+  String get repottingMovesLocked;
+
+  /// No description provided for @plantMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String plantMenuTooltip(String name);
+
+  /// No description provided for @plantMenuWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get plantMenuWater;
+
+  /// No description provided for @plantMenuAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get plantMenuAddEntry;
+
+  /// No description provided for @plantMenuSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get plantMenuSelect;
+
+  /// No description provided for @selectAllPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAllPlants;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearSearchAndFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search and filters'**
+  String get clearSearchAndFilters;
+
+  /// No description provided for @noPlantsMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No plants match these filters'**
+  String get noPlantsMatchFilters;
+
+  /// No description provided for @plantFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get plantFilters;
+
+  /// No description provided for @plantFiltersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters ({count})'**
+  String plantFiltersCount(int count);
+
+  /// No description provided for @plantFilterRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String plantFilterRemove(String name);
+
+  /// No description provided for @plantFilterGone.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer exists'**
+  String get plantFilterGone;
+
+  /// No description provided for @plantFilterCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get plantFilterCondition;
+
+  /// No description provided for @plantFilterNeedsWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs water'**
+  String get plantFilterNeedsWater;
+
+  /// No description provided for @plantFilterPest.
+  ///
+  /// In en, this message translates to:
+  /// **'With pests'**
+  String get plantFilterPest;
+
+  /// No description provided for @plantFilterChlorosis.
+  ///
+  /// In en, this message translates to:
+  /// **'With chlorosis'**
+  String get plantFilterChlorosis;
+
+  /// No description provided for @plantFilterLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get plantFilterLocation;
+
+  /// No description provided for @plantFilterNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get plantFilterNoLocation;
+
+  /// No description provided for @plantFilterPot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot'**
+  String get plantFilterPot;
+
+  /// No description provided for @plantFilterNoPot.
+  ///
+  /// In en, this message translates to:
+  /// **'No pot'**
+  String get plantFilterNoPot;
+
+  /// No description provided for @plantFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get plantFilterClear;
+
+  /// No description provided for @plantFilterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get plantFilterDone;
+
+  /// No description provided for @plantFilterShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No plants} one{Show {count} plant} other{Show {count} plants}}'**
+  String plantFilterShow(int count);
+
+  /// No description provided for @agendaGroupByLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by location'**
+  String get agendaGroupByLocation;
+
+  /// No description provided for @agendaGroupByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by day'**
+  String get agendaGroupByDay;
+
+  /// No description provided for @agendaPostponeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Postpone 1 day} other{Postpone {days} days}}'**
+  String agendaPostponeDays(int days);
+
+  /// No description provided for @agendaSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this time'**
+  String get agendaSkip;
+
+  /// No description provided for @agendaRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the original date'**
+  String get agendaRestore;
+
+  /// No description provided for @agendaPostponed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task postponed} other{{count} tasks postponed}}'**
+  String agendaPostponed(int count);
+
+  /// No description provided for @agendaSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task skipped this time} other{{count} tasks skipped this time}}'**
+  String agendaSkipped(int count);
+
+  /// No description provided for @agendaPostponedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Postponed'**
+  String get agendaPostponedTag;
+
+  /// No description provided for @agendaTaskOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options: {task}, {plant}'**
+  String agendaTaskOptions(String task, String plant);
+
+  /// No description provided for @agendaPostponeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone selected'**
+  String get agendaPostponeSelected;
+
+  /// No description provided for @agendaMarkSelectedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as done'**
+  String get agendaMarkSelectedDone;
+
+  /// No description provided for @agendaDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Task recorded} other{{count} tasks recorded}}'**
+  String agendaDoneCount(int count);
+
+  /// No description provided for @agendaDoneUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries undone'**
+  String get agendaDoneUndone;
+
+  /// No description provided for @agendaPesticideNeedsForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Record pesticide applications one by one, so you can tell which product was used.'**
+  String get agendaPesticideNeedsForm;
+
+  /// No description provided for @entryTypeBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowering'**
+  String get entryTypeBloom;
+
+  /// No description provided for @noteHintBloom.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour, how many, scent, for how long...'**
+  String get noteHintBloom;
+
+  /// No description provided for @bloomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How far along are the flowers? (optional)'**
+  String get bloomHint;
+
+  /// No description provided for @bloomStageBuds.
+  ///
+  /// In en, this message translates to:
+  /// **'Buds'**
+  String get bloomStageBuds;
+
+  /// No description provided for @bloomStageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'In bloom'**
+  String get bloomStageOpen;
+
+  /// No description provided for @bloomStageFading.
+  ///
+  /// In en, this message translates to:
+  /// **'Fading'**
+  String get bloomStageFading;
+
+  /// No description provided for @bloomSeenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowered in: {months}.'**
+  String bloomSeenIn(String months);
+
+  /// No description provided for @bloomSpeciesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The species usually flowers in: {months}.'**
+  String bloomSpeciesIn(String months);
+
+  /// No description provided for @bloomOutOfSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Here it happened at another time of year.'**
+  String get bloomOutOfSeason;
+
+  /// No description provided for @temperatureAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold and heat in the next 48 hours'**
+  String get temperatureAlertTitle;
+
+  /// No description provided for @temperatureAlertCold.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: low of {degrees} °C'**
+  String temperatureAlertCold(String day, int degrees);
+
+  /// No description provided for @temperatureAlertHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: high of {degrees} °C'**
+  String temperatureAlertHeat(String day, int degrees);
+
+  /// No description provided for @temperatureAlertScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Only covers locations marked as exposed to rain.'**
+  String get temperatureAlertScope;
+
+  /// No description provided for @temperatureAlertSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn about cold and heat on the dashboard'**
+  String get temperatureAlertSettingTitle;
+
+  /// No description provided for @temperatureAlertSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a warning when the forecast for the next 48 hours goes past the limits in outdoor locations: the ones marked as exposed to rain and with coordinates.'**
+  String get temperatureAlertSettingSubtitle;
+
+  /// No description provided for @temperatureAlertColdAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold: low of this or below'**
+  String get temperatureAlertColdAt;
+
+  /// No description provided for @temperatureAlertHeatAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat: high of this or above'**
+  String get temperatureAlertHeatAt;
+
+  /// No description provided for @temperatureDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees} °C'**
+  String temperatureDegrees(int degrees);
+
+  /// No description provided for @navPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Plants'**
+  String get navPlants;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @navRegisters.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get navRegisters;
+
+  /// No description provided for @navRegistersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What your plants share: species, places, pots, soils and the products you use.'**
+  String get navRegistersSubtitle;
+
+  /// No description provided for @dashboardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record care or add a plant'**
+  String get dashboardAdd;
+
+  /// No description provided for @dashboardRecordCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Record care'**
+  String get dashboardRecordCare;
+
+  /// No description provided for @dashboardRecordCareSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering, fertilizing, pruning and more, for one or more plants'**
+  String get dashboardRecordCareSubtitle;
+
+  /// No description provided for @dashboardNewPlantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one more plant to the garden'**
+  String get dashboardNewPlantSubtitle;
+
+  /// No description provided for @dashboardPickPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Which plants?'**
+  String get dashboardPickPlants;
+
+  /// No description provided for @dashboardContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Pick the plants} =1{Continue with 1 plant} other{Continue with {count} plants}}'**
+  String dashboardContinueWith(int count);
+
+  /// No description provided for @errorAccountUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server can\'t do that from the app yet. Update the server and try again.'**
+  String get errorAccountUnsupported;
+
+  /// No description provided for @errorWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is wrong.'**
+  String get errorWrongPassword;
+
+  /// No description provided for @errorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get errorTooManyAttempts;
+
+  /// No description provided for @passwordTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Password too long: the limit is 72 characters, and accented letters and emoji count for more.'**
+  String get passwordTooLong;
+
+  /// No description provided for @myGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'My garden'**
+  String get myGarden;
+
+  /// No description provided for @gardenOpenThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this garden'**
+  String get gardenOpenThis;
+
+  /// No description provided for @gardenOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the garden open now'**
+  String get gardenOpenNow;
+
+  /// No description provided for @gardenDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get gardenDetails;
+
+  /// No description provided for @gardenLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get gardenLastSync;
+
+  /// No description provided for @gardenNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced on this device yet'**
+  String get gardenNeverSynced;
+
+  /// No description provided for @gardenStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get gardenStatus;
+
+  /// No description provided for @gardenStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the server'**
+  String get gardenStatusConnected;
+
+  /// No description provided for @gardenStatusDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected: nothing syncs until you sign in again'**
+  String get gardenStatusDisconnected;
+
+  /// No description provided for @gardenServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get gardenServerAddress;
+
+  /// No description provided for @gardenSpaceUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Space on this device'**
+  String get gardenSpaceUsed;
+
+  /// No description provided for @gardenSectionGarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden'**
+  String get gardenSectionGarden;
+
+  /// No description provided for @gardenSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get gardenSectionAccount;
+
+  /// No description provided for @gardenSectionServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get gardenSectionServer;
+
+  /// No description provided for @gardenRenameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The name changes only on this device'**
+  String get gardenRenameSubtitle;
+
+  /// No description provided for @gardenMembersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sees and cares for this garden'**
+  String get gardenMembersSubtitle;
+
+  /// No description provided for @gardenMcpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect AI assistants to this garden'**
+  String get gardenMcpSubtitle;
+
+  /// No description provided for @gardenOpenOtherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s gardens on the same server'**
+  String get gardenOpenOtherSubtitle;
+
+  /// No description provided for @gardenNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates an empty garden to share'**
+  String get gardenNewSubtitle;
+
+  /// No description provided for @gardenAdminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts, permissions, weather and AI access'**
+  String get gardenAdminSubtitle;
+
+  /// No description provided for @gardenDisconnectSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs out on this device only; the data stays here'**
+  String get gardenDisconnectSubtitle;
+
+  /// No description provided for @gardenRemoveFromDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this device'**
+  String get gardenRemoveFromDevice;
+
+  /// No description provided for @gardenRemoveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes plants, entries and photos from here; the server doesn\'t change'**
+  String get gardenRemoveSubtitle;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other devices will have to sign in again'**
+  String get changePasswordSubtitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get confirmNewPasswordLabel;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new one on your other devices.'**
+  String get passwordChanged;
+
+  /// No description provided for @logoutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get logoutEverywhere;
+
+  /// No description provided for @logoutEverywhereSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends every session of your account'**
+  String get logoutEverywhereSubtitle;
+
+  /// No description provided for @logoutEverywhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere?'**
+  String get logoutEverywhereTitle;
+
+  /// No description provided for @logoutEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every device using the account {email} stops syncing, this one included, until you sign in again with the password. Nothing is deleted. AI (MCP) access keeps working and is revoked separately.'**
+  String logoutEverywhereBody(String email);
+
+  /// No description provided for @logoutEverywhereDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every session has ended.'**
+  String get logoutEverywhereDone;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New password for {email}'**
+  String resetPasswordTitle(String email);
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account\'s sessions end on every device. Give the person the new password; they can change it later.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password of {email} reset.'**
+  String resetPasswordDone(String email);
+
+  /// No description provided for @entryAuthorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String entryAuthorBy(String name);
+
+  /// No description provided for @entryAuthorEditedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'edited by {name}'**
+  String entryAuthorEditedBy(String name);
+
+  /// No description provided for @entryAuthorYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get entryAuthorYou;
+
+  /// No description provided for @entryAuthorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'someone who left the garden'**
+  String get entryAuthorGone;
+
+  /// No description provided for @gardensTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gardens'**
+  String get gardensTitle;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @loadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this'**
+  String get loadFailedTitle;
+
+  /// No description provided for @emptyPlantsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your plants to be reminded to water them and keep each one\'s history.'**
+  String get emptyPlantsMessage;
+
+  /// No description provided for @emptyPotsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Group the plants that share a pot to water and repot them together.'**
+  String get emptyPotsMessage;
+
+  /// No description provided for @emptySpeciesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A species holds the watering frequency and care that apply to all of its plants.'**
+  String get emptySpeciesMessage;
+
+  /// No description provided for @emptySoilsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the mixes you use to know which soil each plant is in.'**
+  String get emptySoilsMessage;
+
+  /// No description provided for @emptyLocationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort your plants by room or garden spot to care for one place at a time.'**
+  String get emptyLocationsMessage;
+
+  /// No description provided for @emptyDefensivosMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the products you apply, with their waiting period, to be warned before harvesting.'**
+  String get emptyDefensivosMessage;
+
+  /// No description provided for @emptyActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get emptyActivityTitle;
+
+  /// No description provided for @emptyActivityMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Waterings, prunings and notes show up here, day by day, as you log them.'**
+  String get emptyActivityMessage;
+
+  /// No description provided for @emptyActivityAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See my plants'**
+  String get emptyActivityAction;
+
+  /// No description provided for @emptyAgendaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agenda starts with a plant'**
+  String get emptyAgendaTitle;
+
+  /// No description provided for @emptyAgendaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a plant and its care shows up here on the right day.'**
+  String get emptyAgendaMessage;
+
+  /// No description provided for @agendaNoRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering reminders yet'**
+  String get agendaNoRemindersTitle;
+
+  /// No description provided for @agendaNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} plant has no watering reminder} other{{count} plants have no watering reminder}}'**
+  String agendaNoSchedule(int count);
+
+  /// No description provided for @agendaNoScheduleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how many days apart to water, on the plant or its species.'**
+  String get agendaNoScheduleHint;
+
+  /// No description provided for @agendaNoScheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See plants without a reminder'**
+  String get agendaNoScheduleAction;
+
+  /// No description provided for @plantFilterNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No watering reminder'**
+  String get plantFilterNoSchedule;
+
+  /// No description provided for @floraBrasilMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Species database (Flora do Brasil)'**
+  String get floraBrasilMenu;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// No description provided for @labelPotNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot not found in this space'**
+  String get labelPotNotFound;
+
+  /// No description provided for @backupLastDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Last backup: today} one{Last backup {days} day ago} other{Last backup {days} days ago}}'**
+  String backupLastDaysAgo(int days);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup made on this device'**
+  String get backupNever;
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your plants'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is only on this device. Keep a backup file somewhere else so nothing is lost if it breaks or goes missing.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up'**
+  String get backupReminderAction;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me later'**
+  String get backupReminderLater;
+
+  /// No description provided for @diaryExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diary'**
+  String get diaryExport;
+
+  /// No description provided for @diaryExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary as PDF'**
+  String get diaryExportPdf;
+
+  /// No description provided for @diaryExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet (CSV)'**
+  String get diaryExportCsv;
+
+  /// No description provided for @diarySavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Diary saved to {path}'**
+  String diarySavedTo(String path);
+
+  /// No description provided for @diaryFilePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'diary'**
+  String get diaryFilePrefix;
+
+  /// No description provided for @diaryColumnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get diaryColumnDate;
+
+  /// No description provided for @diaryColumnType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get diaryColumnType;
+
+  /// No description provided for @diaryColumnDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get diaryColumnDetails;
+
+  /// No description provided for @diaryColumnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get diaryColumnNote;
+
+  /// No description provided for @diaryColumnPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diaryColumnPhotos;
 }
 
 class _AppLocalizationsDelegate

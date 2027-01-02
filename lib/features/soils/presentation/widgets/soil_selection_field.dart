@@ -11,8 +11,12 @@ class SoilSelectionField extends StatelessWidget {
   final bool isRecommended;
   final ValueChanged<SoilModel?> onSoilSelected;
 
-  /// Field label; defaults to the plant form's required "Soil type *".
+  /// Field label; defaults to the plant form's "Soil type".
   final String? label;
+
+  /// Shown when no soil is picked. When given, a picked soil can also be
+  /// cleared back to it; otherwise the field asks for a soil.
+  final String? emptyLabel;
 
   const SoilSelectionField({
     super.key,
@@ -21,6 +25,7 @@ class SoilSelectionField extends StatelessWidget {
     this.isRecommended = false,
     required this.onSoilSelected,
     this.label,
+    this.emptyLabel,
   });
 
   @override
@@ -84,7 +89,7 @@ class SoilSelectionField extends StatelessWidget {
                     children: [
                       Text(
                         label ??
-                            '${context.l10n.soilTypeLabel} *${isRecommended ? ' ${context.l10n.recommendedSuffix}' : ''}',
+                            '${context.l10n.soilTypeLabel}${isRecommended ? ' ${context.l10n.recommendedSuffix}' : ''}',
                         style: TextStyle(
                           color: context.glass.fgMuted,
                           fontSize: 12,
@@ -92,11 +97,15 @@ class SoilSelectionField extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        selectedSoil?.name ?? context.l10n.selectSoilTitle,
+                        selectedSoil?.name ??
+                            emptyLabel ??
+                            context.l10n.selectSoilTitle,
                         style: TextStyle(
                           color: selectedSoil != null
                               ? context.glass.fg
-                              : context.glass.fgAlpha(0.4),
+                              : emptyLabel != null
+                                  ? context.glass.fgMuted
+                                  : context.glass.fgAlpha(0.4),
                           fontSize: 15,
                           fontWeight: selectedSoil != null
                               ? FontWeight.w600
@@ -106,7 +115,15 @@ class SoilSelectionField extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.keyboard_arrow_down, color: context.glass.fgFaint),
+                if (selectedSoil != null && emptyLabel != null)
+                  IconButton(
+                    onPressed: () => onSoilSelected(null),
+                    tooltip: emptyLabel,
+                    icon: Icon(Icons.close, color: context.glass.fgFaint),
+                  )
+                else
+                  Icon(Icons.keyboard_arrow_down,
+                      color: context.glass.fgFaint),
               ],
             ),
           ),

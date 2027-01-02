@@ -24,10 +24,9 @@ class PlantDetailViewSelector extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: BackdropFilter(
-          filter: transparencyEnabled
-              ? ImageFilter.blur(sigmaX: 10, sigmaY: 10)
-              : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+        child: BackdropFilter.grouped(
+          enabled: transparencyEnabled,
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
@@ -41,21 +40,24 @@ class PlantDetailViewSelector extends ConsumerWidget {
                     : Colors.transparent,
               ),
             ),
-            child: Row(
-              children: [
-                for (final view in PlantDetailView.values)
-                  Expanded(
-                    child: _Segment(
-                      view: view,
-                      selected: view == active,
-                      transparent: transparencyEnabled,
-                      onTap: () => ref
-                          .read(
-                              plantDetailViewNotifierProvider(plantId).notifier)
-                          .setView(view),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Row(
+                children: [
+                  for (final view in PlantDetailView.values)
+                    Expanded(
+                      child: _Segment(
+                        view: view,
+                        selected: view == active,
+                        transparent: transparencyEnabled,
+                        onTap: () => ref
+                            .read(
+                                plantDetailViewNotifierProvider(plantId).notifier)
+                            .setView(view),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -93,9 +95,9 @@ class _Segment extends StatelessWidget {
       container: true,
       button: true,
       selected: selected,
-      child: GestureDetector(
+      child: InkWell(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
+        borderRadius: BorderRadius.circular(10),
         // The vertical padding of the selector lives here so it counts
         // towards the 48 dp tap target.
         child: ConstrainedBox(

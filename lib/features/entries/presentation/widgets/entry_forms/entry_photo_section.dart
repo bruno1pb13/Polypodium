@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/utils/photo_cache_width.dart';
+import '../../../../../core/storage/photo_picker.dart';
 import '../../../../../core/theme/glass_colors.dart';
 
 /// Most photos one entry takes.
@@ -69,14 +71,16 @@ class EntryPhotoSection extends StatelessWidget {
         if (count < maxEntryPhotos)
           Row(
             children: [
-              Expanded(
-                child: _PhotoButton(
-                  icon: Icons.photo_camera_outlined,
-                  label: context.l10n.camera,
-                  onTap: () => onPick(ImageSource.camera),
+              if (isCameraPickerSupported) ...[
+                Expanded(
+                  child: _PhotoButton(
+                    icon: Icons.photo_camera_outlined,
+                    label: context.l10n.camera,
+                    onTap: () => onPick(ImageSource.camera),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: _PhotoButton(
                   icon: Icons.photo_library_outlined,
@@ -116,6 +120,7 @@ class _PhotoPreview extends StatelessWidget {
             child: Image.file(
               File(path),
               fit: BoxFit.cover,
+              cacheWidth: photoCacheWidth(context, 120),
               semanticLabel: label,
               errorBuilder: (_, __, ___) => Semantics(
                 image: true,

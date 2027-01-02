@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/notifications/reminder_availability.dart';
 import '../../../../core/updates/update_controller.dart';
 import '../../../../core/widgets/adaptive_layout.dart';
 import '../../../weather/presentation/providers/weather_providers.dart';
@@ -154,6 +155,10 @@ class _CategoryTile extends ConsumerWidget {
     final l10n = context.l10n;
     switch (category) {
       case SettingsCategory.reminders:
+        final availability = ref.watch(reminderAvailabilityProvider).value;
+        if (availability?.isBlocked ?? false) {
+          return l10n.settingsRemindersBlocked;
+        }
         return ref.watch(notificationsEnabledNotifierProvider)
             ? l10n.settingsRemindersOn(
                 ref.watch(notificationTimeNotifierProvider).format(context))

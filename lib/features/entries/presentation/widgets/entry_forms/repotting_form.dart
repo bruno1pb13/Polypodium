@@ -19,10 +19,15 @@ import 'entry_form_widgets.dart';
 /// saved.
 class RepottingForm extends StatelessWidget {
   final TextEditingController diameterController;
+  final String? diameterError;
+  final ValueChanged<String>? onDiameterChanged;
   final PotMaterial? material;
   final ValueChanged<PotMaterial?> onMaterialChanged;
   final SoilModel? newSoil;
-  final ValueChanged<SoilModel?> onSoilChanged;
+
+  /// Null locks the soil and the pot: the entry is already recorded and the
+  /// plant was moved back then.
+  final ValueChanged<SoilModel?>? onSoilChanged;
 
   /// The pot the plant goes into; null keeps its current pot.
   final PotModel? pot;
@@ -31,6 +36,8 @@ class RepottingForm extends StatelessWidget {
   const RepottingForm({
     super.key,
     required this.diameterController,
+    this.diameterError,
+    this.onDiameterChanged,
     required this.material,
     required this.onMaterialChanged,
     required this.newSoil,
@@ -55,6 +62,9 @@ class RepottingForm extends StatelessWidget {
           label: l10n.potDiameterLabel,
           suffix: 'cm',
           hint: '15',
+          hasError: diameterError != null,
+          errorText: diameterError,
+          onChanged: onDiameterChanged,
         ),
         const SizedBox(height: 16),
         Text(
@@ -91,32 +101,34 @@ class RepottingForm extends StatelessWidget {
             );
           }).toList(),
         ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: SoilSelectionField(
-                label: l10n.newSoilLabel,
-                selectedSoil: newSoil,
-                onSoilSelected: onSoilChanged,
-              ),
-            ),
-            if (newSoil != null) ...[
-              const SizedBox(width: 4),
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: IconButton(
-                  onPressed: () => onSoilChanged(null),
-                  tooltip: l10n.keepCurrentSoil,
-                  icon: Icon(Icons.close, color: context.glass.fgFaint),
+        if (onSoilChanged != null) ...[
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SoilSelectionField(
+                  label: l10n.newSoilLabel,
+                  selectedSoil: newSoil,
+                  onSoilSelected: onSoilChanged!,
                 ),
               ),
+              if (newSoil != null) ...[
+                const SizedBox(width: 4),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: IconButton(
+                    onPressed: () => onSoilChanged!(null),
+                    tooltip: l10n.keepCurrentSoil,
+                    icon: Icon(Icons.close, color: context.glass.fgFaint),
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
-        const SizedBox(height: 4),
-        EntryHintText(l10n.newSoilHint),
+          ),
+          const SizedBox(height: 4),
+          EntryHintText(l10n.newSoilHint),
+        ],
         if (onPotChanged != null) ...[
           const SizedBox(height: 16),
           PotSelectionField(

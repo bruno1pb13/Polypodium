@@ -1,9 +1,7 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -11,15 +9,26 @@ import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
 import '../../../../core/theme/glass_colors.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
+import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../data/entries_repository.dart';
+import '../../domain/entry_details.dart';
 import '../../domain/entry_model.dart';
+import '../providers/carencia_providers.dart';
 import '../providers/entries_providers.dart';
+import '../widgets/entry_forms/entry_date_section.dart';
+import '../widgets/entry_forms/entry_form_data.dart';
 import '../widgets/entry_forms/entry_form_widgets.dart';
 import '../widgets/entry_forms/entry_note_section.dart';
+import '../widgets/entry_forms/entry_photo_picking.dart';
 import '../widgets/entry_forms/entry_photo_section.dart';
+import '../widgets/entry_forms/entry_type_fields.dart';
+import '../widgets/harvest_carencia_dialog.dart';
 
-/// Edits the note and photos of an existing entry. Its type and data stay
-/// as recorded: they drive plant status, reminders and moves done when the
-/// entry was created.
+/// Edits the date, data, note and photos of an existing entry. Its type
+/// stays as recorded, and so does what it moved when it was created (the
+/// soil and pot of a repotting): undoing that is a new repotting.
 class EditEntryScreen extends ConsumerStatefulWidget {
   final EntryModel entry;
 
@@ -31,6 +40,15 @@ class EditEntryScreen extends ConsumerStatefulWidget {
 
 class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   late final _noteCtrl = TextEditingController(text: widget.entry.note);
+
+  late DateTime _date = widget.entry.date;
+  late final _data = EntryFormData.of(widget.entry);
+
+  // The fields as they were opened: untouched ones aren't written back.
+  late final _initialDetails = _data.details(widget.entry.type);
+  late final _initialValue = _data.numericValue(widget.entry.type);
+  late final String _initialData = _data.snapshot();
+  bool _showFieldErrors = false;
 
   // The entry's photos as edited, in order: kept ones by their current
   // path, picked ones by their saved copy.
@@ -49,11 +67,22 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   void initState() {
     super.initState();
     _photoStorage = ref.read(photoStorageProvider);
+    _initialDetails;
+    _initialValue;
+    _initialData;
   }
+
+  bool get _hasChanges =>
+      _date != widget.entry.date ||
+      _noteCtrl.text != (widget.entry.note ?? '') ||
+      !listEquals(
+          _photoPaths, [for (final p in widget.entry.photos) p.path]) ||
+      _data.snapshot() != _initialData;
 
   @override
   void dispose() {
     _noteCtrl.dispose();
+    _data.dispose();
     if (!_submitted) {
       for (final path in _newPhotoPaths) {
         _photoStorage.deletePhoto(path);
@@ -63,131 +92,108 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedChangesGuard(
+        hasChanges: () => _hasChanges,
+        listenable:
+            Listenable.merge([_noteCtrl, _data.typing]),
+        saving: _saving,
+        onSave: _submit,
+        child: _buildScreen(context),
+      );
+
+  Widget _buildScreen(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final entry = widget.entry;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          context.l10n.editEntry,
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-      ),
-      body: Stack(
+    return GlassScaffold(
+      title: context.l10n.editEntry,
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
-                ),
+          if (!hasEntryTypeFields(entry.type)) ...[
+            GlassCard(
+              child: EntrySectionTitle(
+                emoji: entry.type.emoji,
+                label: entry.type.label(context.l10n),
               ),
             ),
+            const SizedBox(height: 16),
+          ],
+          GlassCard(
+            child: EntryDateSection(
+              date: _date,
+              quickChoices: false,
+              onChanged: (d) => setState(() => _date = d ?? _date),
+            ),
           ),
-          SafeArea(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
-              children: [
-                EntryGlassCard(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      Text(
-                        entry.type.label(context.l10n),
-                        style: TextStyle(
-                          color: context.glass.fg,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        DateFormat.yMd(context.l10n.localeName)
-                            .add_Hm()
-                            .format(entry.date),
-                        style: TextStyle(color: context.glass.fgMuted),
-                      ),
-                    ],
+          if (hasEntryTypeFields(entry.type)) ...[
+            const SizedBox(height: 16),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  EntryTypeFields(
+                    type: entry.type,
+                    data: _data,
+                    showErrors: _showFieldErrors,
+                    onChanged: () => setState(() {}),
+                    recorded: true,
                   ),
+                  if (entry.type == EntryType.repotting) ...[
+                    const SizedBox(height: 16),
+                    _RecordedMoves(
+                        details: entry.details as RepottingDetails?),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          GlassCard(
+            child:
+                EntryNoteSection(controller: _noteCtrl, type: entry.type),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: EntryPhotoSection(
+              photoPaths: _photoPaths,
+              onRemove: (i) {
+                final path = _photoPaths[i];
+                setState(() => _photoPaths.removeAt(i));
+                // A kept photo goes only once the edit is saved.
+                if (_newPhotoPaths.remove(path)) {
+                  _photoStorage.deletePhoto(path);
+                }
+              },
+              onPick: _pickPhotos,
+            ),
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            height: 56,
+            child: FilledButton(
+              onPressed: _saving ? null : _submit,
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child:
-                      EntryNoteSection(controller: _noteCtrl, type: entry.type),
-                ),
-                const SizedBox(height: 16),
-                EntryGlassCard(
-                  child: EntryPhotoSection(
-                    photoPaths: _photoPaths,
-                    onRemove: (i) {
-                      final path = _photoPaths[i];
-                      setState(() => _photoPaths.removeAt(i));
-                      // A kept photo goes only once the edit is saved.
-                      if (_newPhotoPaths.remove(path)) {
-                        _photoStorage.deletePhoto(path);
-                      }
-                    },
-                    onPick: _pickPhotos,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    onPressed: _saving ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+              ),
+              child: _saving
+                  ? SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: context.glass.fg,
+                      ),
+                    )
+                  : Text(
+                      context.l10n.saveChanges,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    child: _saving
-                        ? SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.glass.fg,
-                            ),
-                          )
-                        : Text(
-                            context.l10n.saveChanges,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -196,14 +202,17 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
   }
 
   Future<void> _pickPhotos(ImageSource source) async {
-    final room = maxEntryPhotos - _photoPaths.length;
-    if (room <= 0) return;
-    final picked =
-        await ref.read(photoPickerProvider).pick(source, limit: room);
-    final saved = [
-      for (final path in picked.take(room))
-        await _photoStorage.savePhoto(File(path)),
-    ];
+    final messenger = ScaffoldMessenger.of(context);
+    final (paths: saved, :error) = await pickEntryPhotos(
+      picker: ref.read(photoPickerProvider),
+      storage: _photoStorage,
+      source: source,
+      room: maxEntryPhotos - _photoPaths.length,
+      l10n: context.l10n,
+    );
+    if (error != null && messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
     if (!mounted) {
       // The screen is gone, along with the chance to save them.
       for (final path in saved) {
@@ -217,20 +226,114 @@ class _EditEntryScreenState extends ConsumerState<EditEntryScreen> {
     });
   }
 
+  /// The type-specific columns to write, or null when left as they were.
+  EntryData? _editedData({bool? duringCarencia}) {
+    final type = widget.entry.type;
+    var details = _data.details(type);
+    if (details is HarvestDetails && duringCarencia != null) {
+      details = details.copyWith(duringCarencia: duringCarencia);
+    }
+    final value = _data.numericValue(type);
+    if (details == _initialDetails && value == _initialValue) return null;
+    return (
+      numericValue: value,
+      extraData:
+          EntryDetails.rewrite(widget.entry.extraData, _initialDetails, details),
+    );
+  }
+
   Future<void> _submit() async {
+    final entry = widget.entry;
+    if (_data.hasError(entry.type)) {
+      setState(() => _showFieldErrors = true);
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final errorColor = Theme.of(context).colorScheme.error;
     setState(() => _saving = true);
     try {
+      final moved = _date != entry.date;
+      // On another day, the harvest may be in or out of a carência.
+      bool? duringCarencia;
+      if (moved && entry.type == EntryType.harvest) {
+        final affected = await ref
+            .read(carenciaCheckerProvider)
+            .plantsInCarencia([entry.plantId], _date);
+        duringCarencia = affected.isNotEmpty;
+        if (duringCarencia) {
+          if (!mounted) return;
+          setState(() => _saving = false);
+          final confirmed = await confirmHarvestDuringCarencia(
+              context, affected,
+              bulk: false);
+          if (!confirmed || !mounted) return;
+          setState(() => _saving = true);
+        }
+      }
       final note = _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim();
       await ref.read(entryMutationsProvider).edit(
             widget.entry.id,
             note: note,
             photoPaths: _photoPaths,
             newPhotoPaths: _newPhotoPaths,
+            date: moved ? _date : null,
+            data: _editedData(duringCarencia: duringCarencia),
           );
       _submitted = true;
       if (mounted) Navigator.pop(context);
+    } catch (e) {
+      debugPrint('[EditEntryScreen] $e');
+      if (messenger.mounted) {
+        messenger.showSnackBar(SnackBar(
+          content: Text(l10n.entrySaveFailed),
+          backgroundColor: errorColor,
+        ));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+}
+
+/// What a repotting moved, read-only, and why it can't be edited.
+class _RecordedMoves extends StatelessWidget {
+  const _RecordedMoves({required this.details});
+
+  final RepottingDetails? details;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final soil = details?.newSoilName;
+    final pot = details?.toPotName;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (icon, label, value) in [
+          (Icons.terrain_outlined, l10n.newSoilLabel, soil),
+          (Icons.move_down_outlined, l10n.potLabel, pot),
+        ])
+          if (value != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: context.glass.fgMuted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '$label: $value',
+                      style: TextStyle(color: context.glass.fg),
+                    ),
+                  ),
+                  Icon(Icons.lock_outline,
+                      size: 18, color: context.glass.fgMuted),
+                ],
+              ),
+            ),
+        EntryHintText(l10n.repottingMovesLocked),
+      ],
+    );
   }
 }

@@ -53,7 +53,7 @@ final class AgendaTasksProvider extends $FunctionalProvider<
   }
 }
 
-String _$agendaTasksHash() => r'4ac703b3d481ce0a9bd87cbfaaf8223506b4f1f0';
+String _$agendaTasksHash() => r'480ad2597b75c3f697dc1f92af70354d4078e98e';
 
 /// Number of overdue and due-today tasks, for the navigation badge.
 

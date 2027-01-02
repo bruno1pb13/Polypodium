@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/entries/presentation/providers/entries_providers.dart';
 import '../../features/plants/presentation/providers/plants_providers.dart';
 import '../../features/plants/presentation/screens/plant_detail_screen.dart';
+import '../diagnostics/app_log.dart';
+import '../widgets/app_shell.dart';
 import 'notification_service.dart';
 import 'reminder_payload.dart';
 
@@ -22,6 +24,11 @@ class NotificationResponseHandler {
   final GlobalKey<NavigatorState> navigatorKey;
 
   Future<void> handle(NotificationResponse response) async {
+    if (response.payload == NotificationService.agendaPayload) {
+      final navigator = navigatorKey.currentState;
+      if (navigator != null) AppShell.openFrom(navigator, AppSection.agenda);
+      return;
+    }
     final payload = ReminderPayload.decode(response.payload);
     if (payload == null) return;
     try {
@@ -50,8 +57,8 @@ class NotificationResponseHandler {
           }
       }
     } catch (e) {
-      // ignore: avoid_print
-      print('[NotificationResponseHandler] Failed to handle response: $e');
+      AppLog.instance
+          .write('Notifications', 'response not handled', error: e);
     }
   }
 
@@ -68,7 +75,7 @@ class NotificationResponseHandler {
       }
       return;
     }
-    navigator.push(MaterialPageRoute(
+    AppShell.contentNavigator(navigator).push(MaterialPageRoute(
       builder: (_) => PlantDetailScreen(plantId: payload.plantIds.single),
     ));
   }

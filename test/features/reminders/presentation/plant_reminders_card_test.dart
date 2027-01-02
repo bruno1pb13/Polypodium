@@ -160,4 +160,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets('closing the dialog with an interval typed asks first',
+      (tester) async {
+    await pump(tester, const []);
+    await tester.tap(find.byTooltip('Adicionar lembrete'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '15');
+    await tester.pump();
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReminderDialog), findsNothing);
+  });
 }

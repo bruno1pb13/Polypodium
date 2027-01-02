@@ -104,6 +104,41 @@ class AuthFailedException implements Exception {
   String toString() => serverMessage ?? 'AuthFailedException';
 }
 
+/// The server only creates its first account for who knows its registration
+/// token. [tokenSent] tells a wrong token from a missing one.
+class RegistrationTokenRequiredException implements Exception {
+  const RegistrationTokenRequiredException({this.tokenSent = false});
+
+  final bool tokenSent;
+
+  @override
+  String toString() => 'RegistrationTokenRequiredException';
+}
+
+/// The server predates changing passwords and signing out everywhere.
+class AccountUnsupportedException implements Exception {
+  const AccountUnsupportedException();
+
+  @override
+  String toString() => 'AccountUnsupportedException';
+}
+
+/// The current password typed to change it is not the account's.
+class WrongPasswordException implements Exception {
+  const WrongPasswordException();
+
+  @override
+  String toString() => 'WrongPasswordException';
+}
+
+/// The server refuses further tries for now.
+class TooManyAttemptsException implements Exception {
+  const TooManyAttemptsException();
+
+  @override
+  String toString() => 'TooManyAttemptsException';
+}
+
 /// Any other non-2xx server response. [serverMessage] carries the
 /// server-provided reason when there is one.
 class ServerErrorException implements Exception {

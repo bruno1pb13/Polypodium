@@ -254,6 +254,7 @@ void main() {
     expect(EntryType.values.where((t) => !t.isPotCompatible).toSet(), {
       EntryType.height,
       EntryType.harvest,
+      EntryType.bloom,
       EntryType.history,
       EntryType.repotting,
     });

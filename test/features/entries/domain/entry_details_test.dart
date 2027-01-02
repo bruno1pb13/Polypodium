@@ -93,6 +93,11 @@ void main() {
       RepottingDetails(fromPotId: 'pot1'),
     ),
     (
+      EntryType.bloom,
+      '{"stage":"open"}',
+      BloomDetails(stage: BloomStage.open),
+    ),
+    (
       EntryType.harvest,
       '{"quantity":1.5,"unit":"kg"}',
       HarvestDetails(quantity: 1.5, unit: HarvestUnit.kg),
@@ -261,9 +266,21 @@ void main() {
     });
   });
 
+  test('a bloom stage from a newer version reads as none', () {
+    expect(EntryDetails.decode(EntryType.bloom, '{"stage":"seeds"}'),
+        const BloomDetails());
+  });
+
+  test('new entry types go last, so notification ids stay put', () {
+    expect(EntryType.harvest.index, 11);
+    expect(EntryType.bloom.index, 12);
+  });
+
   test('PesticideDetails.recurrenceDaysOf reads the raw column', () {
     expect(PesticideDetails.recurrenceDaysOf('{"recurrenceDays":21}'), 21);
     expect(PesticideDetails.recurrenceDaysOf('{"products":[]}'), isNull);
+    // Saved by older versions; would be due forever.
+    expect(PesticideDetails.recurrenceDaysOf('{"recurrenceDays":0}'), isNull);
     expect(PesticideDetails.recurrenceDaysOf(null), isNull);
     expect(PesticideDetails.recurrenceDaysOf('garbage'), isNull);
   });

@@ -1,5 +1,6 @@
 import '../../../core/enums.dart';
 import '../../agenda/domain/agenda_task.dart';
+import '../../entries/domain/active_conditions.dart';
 import '../../entries/domain/entry_model.dart';
 import '../../plants/domain/plant_model.dart';
 
@@ -61,18 +62,25 @@ GardenOverview buildGardenOverview({
   ];
   final activeIds = {for (final p in active) p.plant.id};
 
-  final pests = _activeConditions(conditionEntries, EntryType.pest);
-  final chlorosis = _activeConditions(conditionEntries, EntryType.chlorosis);
-  bool hasIssue(PlantWithSpecies p) =>
-      p.needsWatering ||
-      p.needsPesticideReapplication ||
-      pests.contains(p.plant.id) ||
-      chlorosis.contains(p.plant.id);
+  final pests = plantsWithActiveCondition(conditionEntries, EntryType.pest);
+  final chlorosis = plantsWithActiveCondition(conditionEntries, EntryType.chlorosis);
 
   final dueTasks = [
     for (final t in tasks)
       if (t.isDue) t,
   ];
+  // From the agenda, so a task put off there doesn't count here either.
+  Set<String> dueOf(AgendaTaskKind kind) => {
+        for (final t in dueTasks)
+          if (t.kind == kind) t.plant.plant.id,
+      };
+  final thirsty = dueOf(AgendaTaskKind.irrigation);
+  final pesticideDue = dueOf(AgendaTaskKind.pesticide);
+  bool hasIssue(PlantWithSpecies p) =>
+      thirsty.contains(p.plant.id) ||
+      pesticideDue.contains(p.plant.id) ||
+      pests.contains(p.plant.id) ||
+      chlorosis.contains(p.plant.id);
 
   final spotlight = [...active]..sort((a, b) {
       final byIssue = (hasIssue(b) ? 1 : 0).compareTo(hasIssue(a) ? 1 : 0);
@@ -90,25 +98,13 @@ GardenOverview buildGardenOverview({
     activePlants: active,
     dueTasks: dueTasks,
     upcomingCount: tasks.length - dueTasks.length,
-    needsWaterCount: active.where((p) => p.needsWatering).length,
+    needsWaterCount: thirsty.where(activeIds.contains).length,
     pestCount: pests.where(activeIds.contains).length,
     chlorosisCount: chlorosis.where(activeIds.contains).length,
-    pesticideDueCount:
-        active.where((p) => p.needsPesticideReapplication).length,
+    pesticideDueCount: pesticideDue.where(activeIds.contains).length,
     healthyCount: active.where((p) => !hasIssue(p)).length,
     spotlight: spotlight,
   );
 }
 
 const _unscheduled = -1 << 30;
-
-/// Plants whose latest [type] entry (newest first in [entries]) is active.
-Set<String> _activeConditions(List<EntryModel> entries, EntryType type) {
-  final seen = <String>{};
-  final active = <String>{};
-  for (final e in entries) {
-    if (e.type != type || !seen.add(e.plantId)) continue;
-    if ((e.numericValue ?? 1) > 0) active.add(e.plantId);
-  }
-  return active;
-}

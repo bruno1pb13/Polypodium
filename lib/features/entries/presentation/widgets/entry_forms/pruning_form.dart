@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/l10n.dart';
 import 'entry_form_widgets.dart';
-import '../../../../../core/theme/glass_colors.dart';
+import 'entry_choice_chip.dart';
 
 // ---------------------------------------------------------------------------
 // Pruning — reason chips
@@ -39,26 +39,10 @@ class PruningForm extends StatelessWidget {
           runSpacing: 8,
           children: _pruningReasons(context.l10n).map((r) {
             final selected = reason == r.key;
-            return ChoiceChip(
+            return EntryChoiceChip(
               label: Text(r.label),
               selected: selected,
-              onSelected: (_) => onReasonChanged(selected ? null : r.key),
-              backgroundColor: context.glass.scrim(0.2),
-              selectedColor: Theme.of(context).colorScheme.primary,
-              showCheckmark: false,
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : context.glass.fgMuted,
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: selected
-                      ? context.glass.tint(0.3)
-                      : context.glass.tint(0.12),
-                ),
-              ),
+              onSelected: () => onReasonChanged(selected ? null : r.key),
             );
           }).toList(),
         ),

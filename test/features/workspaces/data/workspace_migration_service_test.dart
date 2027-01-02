@@ -458,4 +458,57 @@ void main() {
       expect((await target.soilsDao.getSoilById('sandy'))!.name, 'Areia minha');
     });
   });
+
+  group('into a garden that already has data', () {
+    Future<PotsTableData> addPot(AppDatabase db, String id, String name) async {
+      await db.potsDao.upsert(PotsTableCompanion.insert(
+        id: id,
+        name: name,
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      ));
+      return (await db.potsDao.getAll()).firstWhere((p) => p.id == id);
+    }
+
+    final photos = FakePhotoStorage(Directory.systemTemp);
+
+    test('copies the pots, and which one each plant is in', () async {
+      await addPot(source, 'pot1', 'Jardineira');
+      await source.customStatement('PRAGMA foreign_keys = OFF');
+      await target.customStatement('PRAGMA foreign_keys = OFF');
+      await source.plantsDao.upsert(PlantsTableCompanion.insert(
+        id: 'p1',
+        speciesId: 's1',
+        nickname: 'Jade',
+        soilType: 'x',
+        acquisitionDate: DateTime(2026),
+        potId: const Value('pot1'),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ));
+      expect(await service.hasPendingData(source), isTrue);
+      await service.migrateData(
+          sourceDb: source, targetDb: target, targetPhotos: photos);
+      expect((await target.potsDao.getAll()).single.name, 'Jardineira');
+      expect((await target.plantsDao.getAll()).single.potId, 'pot1');
+    });
+
+    test('a row copied before keeps its later edits and deletion', () async {
+      for (final id in ['edited', 'deleted']) {
+        await addLocation(source, id);
+        await addLocation(target, id);
+      }
+      await (target.update(target.locationsTable)
+            ..where((t) => t.id.equals('edited')))
+          .write(const LocationsTableCompanion(name: Value('Varanda nova')));
+      await (target.update(target.locationsTable)
+            ..where((t) => t.id.equals('deleted')))
+          .write(LocationsTableCompanion(deletedAt: Value(DateTime(2026))));
+
+      await service.migrateData(
+          sourceDb: source, targetDb: target, targetPhotos: photos);
+      expect((await target.locationsDao.getAll()).single.name, 'Varanda nova');
+      expect(await source.locationsDao.getAll(), hasLength(2));
+    });
+  });
 }
