@@ -86,7 +86,7 @@ final class WorkspacesNotifierProvider
 }
 
 String _$workspacesNotifierHash() =>
-    r'd10daf2825adac300a33967d86aea066c8c5445b';
+    r'04bc1c75a94a50edcfd97cd140668758cd1823d6';
 
 abstract class _$WorkspacesNotifier extends $Notifier<List<Workspace>> {
   List<Workspace> build();
@@ -150,12 +150,23 @@ abstract class _$ActiveWorkspaceIdNotifier extends $Notifier<String> {
   }
 }
 
+/// The active workspace. Follows a rename, a login or a logout, but not its
+/// [Workspace.lastSyncAt], which changes at every sync: whoever shows that
+/// watches the list.
+
 @ProviderFor(activeWorkspace)
 final activeWorkspaceProvider = ActiveWorkspaceProvider._();
+
+/// The active workspace. Follows a rename, a login or a logout, but not its
+/// [Workspace.lastSyncAt], which changes at every sync: whoever shows that
+/// watches the list.
 
 final class ActiveWorkspaceProvider
     extends $FunctionalProvider<Workspace, Workspace, Workspace>
     with $Provider<Workspace> {
+  /// The active workspace. Follows a rename, a login or a logout, but not its
+  /// [Workspace.lastSyncAt], which changes at every sync: whoever shows that
+  /// watches the list.
   ActiveWorkspaceProvider._()
       : super(
           from: null,
@@ -189,7 +200,7 @@ final class ActiveWorkspaceProvider
   }
 }
 
-String _$activeWorkspaceHash() => r'b25fd7253aaac449fc6987be914674dc83b55efb';
+String _$activeWorkspaceHash() => r'5722bf9d196101804bd565d728b383986a14f2c3';
 
 /// What [workspaceId] takes on this device, measured afresh whenever a
 /// screen starts watching it.

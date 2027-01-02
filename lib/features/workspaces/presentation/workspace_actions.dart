@@ -145,7 +145,7 @@ Future<bool> removeWorkspace(
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(ctx.l10n.deleteAction,
+          child: Text(ctx.l10n.gardenRemove,
               style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
         ),
       ],

@@ -56,7 +56,7 @@ class WorkspacesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Workspaces'),
+        title: Text(context.l10n.gardensTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.help_outline),

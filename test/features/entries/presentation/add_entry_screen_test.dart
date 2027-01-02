@@ -166,7 +166,7 @@ void main() {
   testWidgets('irrigation stores the intensity as numericValue',
       (tester) async {
     await pump(tester, AddEntryScreen(plantId: 'p1'));
-    await selectType(tester, EntryType.irrigation, 'Irrigação');
+    await selectType(tester, EntryType.irrigation, 'Rega');
     await tester.tap(find.text('Intensa'));
     await tester.pump();
     await tester.enterText(find.byType(TextField).last, '  Regada à tarde  ');
@@ -355,9 +355,9 @@ void main() {
 
   testWidgets('pest stores the type and the severity', (tester) async {
     await pump(tester, AddEntryScreen(plantId: 'p1'));
-    await selectType(tester, EntryType.pest, 'Parasitas');
+    await selectType(tester, EntryType.pest, 'Pragas');
 
-    await tester.enterText(field('Tipo de parasita *'), ' Cochonilha ');
+    await tester.enterText(field('Tipo de praga *'), ' Cochonilha ');
     await tester.tap(find.text('Severa'));
     await tester.pump();
     await save(tester);
@@ -439,7 +439,7 @@ void main() {
       AddEntryScreen(plantId: 'p1', initialType: EntryType.pest),
     );
     await save(tester);
-    expect(find.text('Informe o tipo de parasita'), findsOneWidget);
+    expect(find.text('Informe o tipo de praga'), findsOneWidget);
     expect(mutations.created, isEmpty);
 
     // Switching types clears the errors.
@@ -456,12 +456,12 @@ void main() {
     expect(mutations.created, isEmpty);
 
     // Fixing the field clears its error as soon as it is typed.
-    await selectType(tester, EntryType.pest, 'Parasitas');
+    await selectType(tester, EntryType.pest, 'Pragas');
     await save(tester);
-    expect(find.text('Informe o tipo de parasita'), findsOneWidget);
-    await tester.enterText(field('Tipo de parasita *'), 'Pulgão');
+    expect(find.text('Informe o tipo de praga'), findsOneWidget);
+    await tester.enterText(field('Tipo de praga *'), 'Pulgão');
     await tester.pump();
-    expect(find.text('Informe o tipo de parasita'), findsNothing);
+    expect(find.text('Informe o tipo de praga'), findsNothing);
     await save(tester);
     expect(mutations.created.single.single.extraData, '{"pestType":"Pulgão"}');
   });
@@ -569,7 +569,7 @@ void main() {
         await selectType(tester, type, label);
         expect(reminderField, findsOneWidget, reason: label);
       }
-      await selectType(tester, EntryType.irrigation, 'Irrigação');
+      await selectType(tester, EntryType.irrigation, 'Rega');
       expect(reminderField, findsNothing);
     });
 
@@ -846,9 +846,9 @@ void main() {
       expect(find.bySemanticsLabel(emojiLabel), findsNothing);
       expect(
         tester.getSemantics(find.widgetWithText(
-            ChoiceChip, '${EntryType.irrigation.emoji} Irrigação')),
+            ChoiceChip, '${EntryType.irrigation.emoji} Rega')),
         matchesSemantics(
-          label: 'Irrigação',
+          label: 'Rega',
           isButton: true,
           isSelected: true,
           hasSelectedState: true,

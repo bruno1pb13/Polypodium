@@ -509,13 +509,13 @@ abstract class AppLocalizations {
   /// No description provided for @localWorkspaceNoSync.
   ///
   /// In en, this message translates to:
-  /// **'Local workspace — does not sync'**
+  /// **'Garden on this device only, no syncing'**
   String get localWorkspaceNoSync;
 
   /// No description provided for @manageWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'Manage workspaces'**
+  /// **'Manage gardens'**
   String get manageWorkspaces;
 
   /// No description provided for @errorSessionExpired.
@@ -3083,13 +3083,13 @@ abstract class AppLocalizations {
   /// No description provided for @noRemoteWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'No remote workspace yet. To sync between devices, add one with the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.'**
+  /// **'No garden on a server yet. To use the same garden on several devices, connect to the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.'**
   String get noRemoteWorkspaces;
 
   /// No description provided for @addRemoteWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Add remote workspace'**
+  /// **'Connect to a server'**
   String get addRemoteWorkspace;
 
   /// No description provided for @reconnectWorkspace.
@@ -3107,13 +3107,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteWorkspaceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete \"{name}\"?'**
+  /// **'Remove \"{name}\" from this device?'**
   String deleteWorkspaceTitle(String name);
 
   /// No description provided for @deleteWorkspaceBody.
   ///
   /// In en, this message translates to:
-  /// **'This erases this workspace\'s plants, records and photos from this device. Your account and the data on the server are not affected: add the workspace again to download them.\n\nChanges that haven\'t synced yet will be lost.'**
+  /// **'This erases this garden\'s plants, records and photos from this device. Your account and the data on the server are not affected: connect again to download them.\n\nChanges that haven\'t synced yet will be lost.'**
   String get deleteWorkspaceBody;
 
   /// No description provided for @adminPermissionLost.
@@ -3125,7 +3125,7 @@ abstract class AppLocalizations {
   /// No description provided for @renameWorkspace.
   ///
   /// In en, this message translates to:
-  /// **'Rename workspace'**
+  /// **'Rename garden'**
   String get renameWorkspace;
 
   /// No description provided for @localChip.
@@ -3155,7 +3155,7 @@ abstract class AppLocalizations {
   /// No description provided for @diskUsageTotal.
   ///
   /// In en, this message translates to:
-  /// **'All workspaces on this device: {total}'**
+  /// **'All gardens on this device: {total}'**
   String diskUsageTotal(String total);
 
   /// No description provided for @serverAdministration.
@@ -3185,7 +3185,7 @@ abstract class AppLocalizations {
   /// No description provided for @migrateLocalDataBody.
   ///
   /// In en, this message translates to:
-  /// **'This device has data saved only in the local workspace. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the local workspace stays on this device as it is.'**
+  /// **'This device has a garden saved only on it. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the garden on this device stays as it is.'**
   String get migrateLocalDataBody;
 
   /// No description provided for @serverUrlLabel.
@@ -3203,7 +3203,7 @@ abstract class AppLocalizations {
   /// No description provided for @workspaceNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Name of this workspace'**
+  /// **'Garden name'**
   String get workspaceNameLabel;
 
   /// No description provided for @workspaceNameHint.
@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDataBody.
   ///
   /// In en, this message translates to:
-  /// **'The data from \"{fileName}\" will be merged into this workspace\'s data. Items edited more recently in the app are kept.'**
+  /// **'The data from \"{fileName}\" will be merged into this garden\'s data. Items edited more recently in the app are kept.'**
   String importDataBody(String fileName);
 
   /// No description provided for @importAction.
@@ -4277,7 +4277,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'This workspace will stop syncing with the garden. Its data stays on this device.'**
+  /// **'You stop taking part in this garden, and this device stops syncing with it. The data already downloaded stays here.'**
   String get gardenLeaveBody;
 
   /// No description provided for @gardenLeft.
@@ -4295,7 +4295,7 @@ abstract class AppLocalizations {
   /// No description provided for @newSharedGardenBody.
   ///
   /// In en, this message translates to:
-  /// **'Creates an empty garden on this server and opens it in a new workspace. Then invite people under \"Garden members\" to share it.'**
+  /// **'Creates an empty garden on this server and opens it here. Then invite people under \"Garden members\" to share it.'**
   String get newSharedGardenBody;
 
   /// No description provided for @gardenNameLabel.
@@ -4319,7 +4319,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickGardenBody.
   ///
   /// In en, this message translates to:
-  /// **'This account takes part in shared gardens on this server. Each one syncs in its own workspace.'**
+  /// **'This account takes part in shared gardens on this server. Pick the one to open; you can open the others later.'**
   String get pickGardenBody;
 
   /// No description provided for @errorGardenAccessDenied.
@@ -5459,7 +5459,7 @@ abstract class AppLocalizations {
   /// No description provided for @workspacesIntro.
   ///
   /// In en, this message translates to:
-  /// **'A workspace is a separate set of plants and records. The local one keeps everything on this device only. A remote workspace syncs with a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share gardens.'**
+  /// **'A garden is a separate set of plants and records. It can live on this device only or on a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share it with other people.'**
   String get workspacesIntro;
 
   /// No description provided for @serverStepBody.
@@ -5627,7 +5627,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWeatherServer.
   ///
   /// In en, this message translates to:
-  /// **'From the workspace\'s server'**
+  /// **'From the garden\'s server'**
   String get settingsWeatherServer;
 
   /// No description provided for @weatherAnalysisTitle.
@@ -5711,7 +5711,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherRulesSectionHint.
   ///
   /// In en, this message translates to:
-  /// **'They apply to this device\'s local workspace. Changing them recomputes the watering dates right away, without a new fetch.'**
+  /// **'They apply to the garden that lives on this device only. Changing them recomputes the watering dates right away, without a new fetch.'**
   String get weatherRulesSectionHint;
 
   /// No description provided for @weatherRemoteTitle.
@@ -5723,7 +5723,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherRemoteBody.
   ///
   /// In en, this message translates to:
-  /// **'In this workspace the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.'**
+  /// **'In this garden the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.'**
   String get weatherRemoteBody;
 
   /// No description provided for @weatherRemoteOn.
@@ -5831,7 +5831,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardenAccessOpenWorkspaces.
   ///
   /// In en, this message translates to:
-  /// **'See workspaces'**
+  /// **'See gardens'**
   String get gardenAccessOpenWorkspaces;
 
   /// No description provided for @startupFailedTitle.
@@ -5951,7 +5951,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyLocalToExistingBody.
   ///
   /// In en, this message translates to:
-  /// **'This device has data saved only in the local workspace. Do you want to copy it to the garden you signed in to? People sharing that garden will see it too. What is already there doesn\'t change, and the local workspace stays on the device as it is.'**
+  /// **'This device has a garden saved only on it. Do you want to copy it to the garden you signed in to? People sharing that garden will see the data too. What is already there doesn\'t change, and the garden on this device stays as it is.'**
   String get copyLocalToExistingBody;
 
   /// No description provided for @copyLocalAction.
@@ -6191,7 +6191,7 @@ abstract class AppLocalizations {
   /// No description provided for @introDataServer.
   ///
   /// In en, this message translates to:
-  /// **'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.'**
+  /// **'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage gardens.'**
   String get introDataServer;
 
   /// No description provided for @introRemindersDenied.
@@ -6919,6 +6919,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password of {email} reset.'**
   String resetPasswordDone(String email);
+
+  /// No description provided for @entryAuthorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String entryAuthorBy(String name);
+
+  /// No description provided for @entryAuthorEditedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'edited by {name}'**
+  String entryAuthorEditedBy(String name);
+
+  /// No description provided for @entryAuthorYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get entryAuthorYou;
+
+  /// No description provided for @entryAuthorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'someone who left the garden'**
+  String get entryAuthorGone;
+
+  /// No description provided for @gardensTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gardens'**
+  String get gardensTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -150,7 +150,7 @@ void main() {
     expect(find.text('Por local'), findsNothing);
     expect(find.text('Atividade recente'), findsNothing);
     expect(find.text('Cuidados de hoje'), findsOneWidget);
-    expect(find.text('Irrigação • Atrasado há 2 dias'), findsOneWidget);
+    expect(find.text('Rega • Atrasado há 2 dias'), findsOneWidget);
     expect(find.text('Saúde do jardim'), findsOneWidget);
     expect(find.text('33%'), findsOneWidget);
     expect(find.text('Precisam de água'), findsOneWidget);

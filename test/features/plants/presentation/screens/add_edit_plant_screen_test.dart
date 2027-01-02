@@ -291,16 +291,16 @@ void main() {
 
     // Picking the species fills its recommended frequency and soil.
     expect(find.text('Samambaia (Polypodium vulgare)'), findsOneWidget);
-    expect(find.text('Frequência de irrigação (dias) (recomendado)'),
+    expect(find.text('Frequência de rega (dias) (recomendado)'),
         findsOneWidget);
     expect(find.text('Tipo de solo (recomendado)'), findsOneWidget);
     expect(find.text('Franco'), findsOneWidget);
 
     // Both can still be overridden.
     await tester.enterText(
-        field('Frequência de irrigação (dias) (recomendado)'), '5');
+        field('Frequência de rega (dias) (recomendado)'), '5');
     await tester.pump();
-    expect(find.text('Frequência de irrigação (dias)'), findsOneWidget);
+    expect(find.text('Frequência de rega (dias)'), findsOneWidget);
 
     await tester.tap(find.byType(SoilSelectionField));
     await tester.pumpAndSettle();
@@ -352,14 +352,14 @@ void main() {
     expect(
         tester
             .widget<TextFormField>(
-                field('Frequência de irrigação (dias) (recomendado)'))
+                field('Frequência de rega (dias) (recomendado)'))
             .controller!
             .text,
         '3');
 
     await pickSpecies(tester, 'jib', 'Jiboia');
     final frequency = tester
-        .widget<TextFormField>(field('Frequência de irrigação (dias)'))
+        .widget<TextFormField>(field('Frequência de rega (dias)'))
         .controller!;
     expect(frequency.text, isEmpty);
     // The soil picked for the previous species is kept.
@@ -369,7 +369,7 @@ void main() {
   testWidgets('changing the species keeps a frequency and soil set by hand',
       (tester) async {
     await pump(tester);
-    await tester.enterText(field('Frequência de irrigação (dias)'), '11');
+    await tester.enterText(field('Frequência de rega (dias)'), '11');
     await tester.tap(find.byType(SoilSelectionField));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Arenoso'));
@@ -410,7 +410,7 @@ void main() {
     await tester.tap(find.text('Espada-de-são-jorge'));
     await tester.pumpAndSettle();
     expect(find.text('14'), findsOneWidget);
-    expect(find.text('Frequência de irrigação (dias) (recomendado)'),
+    expect(find.text('Frequência de rega (dias) (recomendado)'),
         findsOneWidget);
     expect(find.textContaining('sugestões gerais'), findsOneWidget);
 
@@ -560,13 +560,13 @@ void main() {
         .hideCurrentSnackBar();
 
     await pickSpecies(tester, 'jib', 'Jiboia');
-    await tester.enterText(field('Frequência de irrigação (dias)'), '0');
+    await tester.enterText(field('Frequência de rega (dias)'), '0');
     await save(tester, 'Adicionar planta');
     expect(find.text('Informe um número positivo'), findsOneWidget);
     expect(repository.saved, isEmpty);
 
     // The species has no recommended soil; not knowing it is fine.
-    await tester.enterText(field('Frequência de irrigação (dias)'), '');
+    await tester.enterText(field('Frequência de rega (dias)'), '');
     await save(tester, 'Adicionar planta');
     expect(repository.saved.single.soilId, SoilModel.notInformedId);
     expect(mutations.created.single.note, contains(systemL10n().notInformed));
@@ -595,7 +595,7 @@ void main() {
     await pump(tester);
     await pickSpecies(tester, 'samam', 'Samambaia');
     await tester.enterText(
-        field('Frequência de irrigação (dias) (recomendado)'), '');
+        field('Frequência de rega (dias) (recomendado)'), '');
     await tester.pumpAndSettle();
     expect(find.text('Em branco, vale o intervalo da espécie: 3 dias.'),
         findsOneWidget);
