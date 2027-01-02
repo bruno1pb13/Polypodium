@@ -180,25 +180,7 @@ class _FilterSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
-                ...EntryType.values.map((type) {
-                  final selected = activeFilters.contains(type);
-                  return CheckboxListTile(
-                    value: selected,
-                    onChanged: (_) => ref
-                        .read(entryFiltersNotifierProvider(plantId).notifier)
-                        .toggleFilter(type),
-                    title: EmojiText(
-                      type.emoji,
-                      type.label(context.l10n),
-                      separator: '  ',
-                      style: TextStyle(color: context.glass.fg),
-                    ),
-                    checkColor: Colors.white,
-                    activeColor: colorScheme.primary,
-                    side: BorderSide(color: context.glass.tint(0.3)),
-                    dense: true,
-                  );
-                }),
+                Flexible(child: _TypeCheckboxes(plantId: plantId)),
                 const SizedBox(height: 8),
               ],
             ),
@@ -271,30 +253,51 @@ class _FilterDialog extends ConsumerWidget {
                     ],
                   ),
                 ),
-                ...EntryType.values.map((type) {
-                  final selected = activeFilters.contains(type);
-                  return CheckboxListTile(
-                    value: selected,
-                    onChanged: (_) => ref
-                        .read(entryFiltersNotifierProvider(plantId).notifier)
-                        .toggleFilter(type),
-                    title: EmojiText(
-                      type.emoji,
-                      type.label(context.l10n),
-                      separator: '  ',
-                      style: TextStyle(color: context.glass.fg),
-                    ),
-                    checkColor: Colors.white,
-                    activeColor: colorScheme.primary,
-                    side: BorderSide(color: context.glass.tint(0.3)),
-                    dense: true,
-                  );
-                }),
+                Flexible(child: _TypeCheckboxes(plantId: plantId)),
                 const SizedBox(height: 12),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The entry types to show in the diary; scrolls where they don't all fit.
+class _TypeCheckboxes extends ConsumerWidget {
+  const _TypeCheckboxes({required this.plantId});
+
+  final String plantId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeFilters = ref.watch(entryFiltersNotifierProvider(plantId));
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      type: MaterialType.transparency,
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        children: [
+          for (final type in EntryType.values)
+            CheckboxListTile(
+              value: activeFilters.contains(type),
+              onChanged: (_) => ref
+                  .read(entryFiltersNotifierProvider(plantId).notifier)
+                  .toggleFilter(type),
+              title: EmojiText(
+                type.emoji,
+                type.label(context.l10n),
+                separator: '  ',
+                style: TextStyle(color: context.glass.fg),
+              ),
+              checkColor: colorScheme.onPrimary,
+              activeColor: colorScheme.primary,
+              side: BorderSide(color: context.glass.tint(0.3)),
+              dense: true,
+            ),
+        ],
       ),
     );
   }
