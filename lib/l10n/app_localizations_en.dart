@@ -247,10 +247,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoSyncOffSubtitle => 'Disabled — sync manually';
 
   @override
-  String get localWorkspaceNoSync => 'Local workspace — does not sync';
+  String get localWorkspaceNoSync => 'Garden on this device only, no syncing';
 
   @override
-  String get manageWorkspaces => 'Manage workspaces';
+  String get manageWorkspaces => 'Manage gardens';
 
   @override
   String get errorSessionExpired => 'Session expired. Please sign in again.';
@@ -1733,10 +1733,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRemoteWorkspaces =>
-      'No remote workspace yet. To sync between devices, add one with the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.';
+      'No garden on a server yet. To use the same garden on several devices, connect to the address of a Polypodium server. Don\'t have a server? The documentation shows how to run your own.';
 
   @override
-  String get addRemoteWorkspace => 'Add remote workspace';
+  String get addRemoteWorkspace => 'Connect to a server';
 
   @override
   String reconnectWorkspace(String name) {
@@ -1749,19 +1749,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteWorkspaceTitle(String name) {
-    return 'Delete \"$name\"?';
+    return 'Remove \"$name\" from this device?';
   }
 
   @override
   String get deleteWorkspaceBody =>
-      'This erases this workspace\'s plants, records and photos from this device. Your account and the data on the server are not affected: add the workspace again to download them.\n\nChanges that haven\'t synced yet will be lost.';
+      'This erases this garden\'s plants, records and photos from this device. Your account and the data on the server are not affected: connect again to download them.\n\nChanges that haven\'t synced yet will be lost.';
 
   @override
   String get adminPermissionLost =>
       'You no longer have administrator permission.';
 
   @override
-  String get renameWorkspace => 'Rename workspace';
+  String get renameWorkspace => 'Rename garden';
 
   @override
   String get localChip => 'Local';
@@ -1779,7 +1779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diskUsageTotal(String total) {
-    return 'All workspaces on this device: $total';
+    return 'All gardens on this device: $total';
   }
 
   @override
@@ -1796,7 +1796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migrateLocalDataBody =>
-      'This device has data saved only in the local workspace. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the local workspace stays on this device as it is.';
+      'This device has a garden saved only on it. Do you want to copy it to this server now? Your plants, species, locations, records and photos are sent, and the garden on this device stays as it is.';
 
   @override
   String get serverUrlLabel => 'Server URL';
@@ -1806,7 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This server has no accounts yet. The account you create now becomes the server\'s administrator: it signs in here and creates the accounts of everyone else.';
 
   @override
-  String get workspaceNameLabel => 'Name of this workspace';
+  String get workspaceNameLabel => 'Garden name';
 
   @override
   String get workspaceNameHint => 'E.g.: Home greenhouse';
@@ -1995,7 +1995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String importDataBody(String fileName) {
-    return 'The data from \"$fileName\" will be merged into this workspace\'s data. Items edited more recently in the app are kept.';
+    return 'The data from \"$fileName\" will be merged into this garden\'s data. Items edited more recently in the app are kept.';
   }
 
   @override
@@ -2504,7 +2504,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gardenLeaveBody =>
-      'This workspace will stop syncing with the garden. Its data stays on this device.';
+      'You stop taking part in this garden, and this device stops syncing with it. The data already downloaded stays here.';
 
   @override
   String get gardenLeft => 'You left the garden.';
@@ -2514,7 +2514,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSharedGardenBody =>
-      'Creates an empty garden on this server and opens it in a new workspace. Then invite people under \"Garden members\" to share it.';
+      'Creates an empty garden on this server and opens it here. Then invite people under \"Garden members\" to share it.';
 
   @override
   String get gardenNameLabel => 'Garden name';
@@ -2527,7 +2527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickGardenBody =>
-      'This account takes part in shared gardens on this server. Each one syncs in its own workspace.';
+      'This account takes part in shared gardens on this server. Pick the one to open; you can open the others later.';
 
   @override
   String get errorGardenAccessDenied =>
@@ -3312,7 +3312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workspacesIntro =>
-      'A workspace is a separate set of plants and records. The local one keeps everything on this device only. A remote workspace syncs with a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share gardens.';
+      'A garden is a separate set of plants and records. It can live on this device only or on a Polypodium server, your own or one someone invited you to, so you can use several devices, keep a backup and share it with other people.';
 
   @override
   String get serverStepBody =>
@@ -3410,7 +3410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsWeatherOff => 'Off';
 
   @override
-  String get settingsWeatherServer => 'From the workspace\'s server';
+  String get settingsWeatherServer => 'From the garden\'s server';
 
   @override
   String get weatherAnalysisTitle => 'Analyze the weather forecast';
@@ -3460,14 +3460,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherRulesSectionHint =>
-      'They apply to this device\'s local workspace. Changing them recomputes the watering dates right away, without a new fetch.';
+      'They apply to the garden that lives on this device only. Changing them recomputes the watering dates right away, without a new fetch.';
 
   @override
   String get weatherRemoteTitle => 'Computed by the server';
 
   @override
   String get weatherRemoteBody =>
-      'In this workspace the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.';
+      'In this garden the forecast and the watering adjustment come from the server, and this device sends nothing to Open-Meteo. The server\'s administrator turns the analysis on and tunes it in Server administration.';
 
   @override
   String get weatherRemoteOn => 'The server has the weather forecast on.';
@@ -3533,7 +3533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gardenAccessOpenWorkspaces => 'See workspaces';
+  String get gardenAccessOpenWorkspaces => 'See gardens';
 
   @override
   String get startupFailedTitle => 'Polypodium couldn\'t start';
@@ -3605,7 +3605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copyLocalToExistingBody =>
-      'This device has data saved only in the local workspace. Do you want to copy it to the garden you signed in to? People sharing that garden will see it too. What is already there doesn\'t change, and the local workspace stays on the device as it is.';
+      'This device has a garden saved only on it. Do you want to copy it to the garden you signed in to? People sharing that garden will see the data too. What is already there doesn\'t change, and the garden on this device stays as it is.';
 
   @override
   String get copyLocalAction => 'Copy';
@@ -3772,7 +3772,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introDataServer =>
-      'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage workspaces.';
+      'Want to use more than one device or share the garden? Connect a Polypodium server later, in Manage gardens.';
 
   @override
   String get introRemindersDenied =>
@@ -4083,4 +4083,207 @@ class AppLocalizationsEn extends AppLocalizations {
   String temperatureDegrees(int degrees) {
     return '$degrees °C';
   }
+
+  @override
+  String get navPlants => 'Plants';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navRegisters => 'Library';
+
+  @override
+  String get navRegistersSubtitle =>
+      'What your plants share: species, places, pots, soils and the products you use.';
+
+  @override
+  String get dashboardAdd => 'Record care or add a plant';
+
+  @override
+  String get dashboardRecordCare => 'Record care';
+
+  @override
+  String get dashboardRecordCareSubtitle =>
+      'Watering, fertilizing, pruning and more, for one or more plants';
+
+  @override
+  String get dashboardNewPlantSubtitle => 'Add one more plant to the garden';
+
+  @override
+  String get dashboardPickPlants => 'Which plants?';
+
+  @override
+  String dashboardContinueWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continue with $count plants',
+      one: 'Continue with 1 plant',
+      zero: 'Pick the plants',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAccountUnsupported =>
+      'This server can\'t do that from the app yet. Update the server and try again.';
+
+  @override
+  String get errorWrongPassword => 'The current password is wrong.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get passwordTooLong =>
+      'Password too long: the limit is 72 characters, and accented letters and emoji count for more.';
+
+  @override
+  String get myGarden => 'My garden';
+
+  @override
+  String get gardenOpenThis => 'Open this garden';
+
+  @override
+  String get gardenOpenNow => 'This is the garden open now';
+
+  @override
+  String get gardenDetails => 'See details';
+
+  @override
+  String get gardenLastSync => 'Last sync';
+
+  @override
+  String get gardenNeverSynced => 'Not synced on this device yet';
+
+  @override
+  String get gardenStatus => 'Status';
+
+  @override
+  String get gardenStatusConnected => 'Connected to the server';
+
+  @override
+  String get gardenStatusDisconnected =>
+      'Disconnected: nothing syncs until you sign in again';
+
+  @override
+  String get gardenServerAddress => 'Server';
+
+  @override
+  String get gardenSpaceUsed => 'Space on this device';
+
+  @override
+  String get gardenSectionGarden => 'Garden';
+
+  @override
+  String get gardenSectionAccount => 'Account';
+
+  @override
+  String get gardenSectionServer => 'Server';
+
+  @override
+  String get gardenRenameSubtitle => 'The name changes only on this device';
+
+  @override
+  String get gardenMembersSubtitle => 'Who sees and cares for this garden';
+
+  @override
+  String get gardenMcpSubtitle => 'Connect AI assistants to this garden';
+
+  @override
+  String get gardenOpenOtherSubtitle =>
+      'This account\'s gardens on the same server';
+
+  @override
+  String get gardenNewSubtitle => 'Creates an empty garden to share';
+
+  @override
+  String get gardenAdminSubtitle =>
+      'Accounts, permissions, weather and AI access';
+
+  @override
+  String get gardenDisconnectSubtitle =>
+      'Signs out on this device only; the data stays here';
+
+  @override
+  String get gardenRemoveFromDevice => 'Remove from this device';
+
+  @override
+  String get gardenRemoveSubtitle =>
+      'Deletes plants, entries and photos from here; the server doesn\'t change';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get changePasswordSubtitle =>
+      'Your other devices will have to sign in again';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmNewPasswordLabel => 'Repeat the new password';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Sign in with the new one on your other devices.';
+
+  @override
+  String get logoutEverywhere => 'Sign out everywhere';
+
+  @override
+  String get logoutEverywhereSubtitle => 'Ends every session of your account';
+
+  @override
+  String get logoutEverywhereTitle => 'Sign out everywhere?';
+
+  @override
+  String logoutEverywhereBody(String email) {
+    return 'Every device using the account $email stops syncing, this one included, until you sign in again with the password. Nothing is deleted. AI (MCP) access keeps working and is revoked separately.';
+  }
+
+  @override
+  String get logoutEverywhereDone => 'Every session has ended.';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String resetPasswordTitle(String email) {
+    return 'New password for $email';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'This account\'s sessions end on every device. Give the person the new password; they can change it later.';
+
+  @override
+  String resetPasswordDone(String email) {
+    return 'Password of $email reset.';
+  }
+
+  @override
+  String entryAuthorBy(String name) {
+    return 'By $name';
+  }
+
+  @override
+  String entryAuthorEditedBy(String name) {
+    return 'edited by $name';
+  }
+
+  @override
+  String get entryAuthorYou => 'you';
+
+  @override
+  String get entryAuthorGone => 'someone who left the garden';
+
+  @override
+  String get gardensTitle => 'Gardens';
 }

@@ -460,7 +460,7 @@ final class ServerUsersNotifierProvider
 }
 
 String _$serverUsersNotifierHash() =>
-    r'9094a0367d00883f3134295ce3f50b370998f229';
+    r'9b87267ebf0e85354532900eac5555510b2b5a0e';
 
 final class ServerUsersNotifierFamily extends $Family
     with

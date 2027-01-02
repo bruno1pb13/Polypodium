@@ -19,11 +19,7 @@ class SessionProblemBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final problem = ref.watch(sessionProblemNotifierProvider);
-    final activeId = ref.watch(activeWorkspaceIdNotifierProvider);
-    // Not activeWorkspaceProvider, which doesn't follow a rename.
-    ref.watch(workspacesNotifierProvider);
-    final workspace =
-        ref.read(workspacesNotifierProvider.notifier).getById(activeId);
+    final workspace = ref.watch(activeWorkspaceProvider);
     final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;
 
@@ -46,8 +42,7 @@ class SessionProblemBanner extends ConsumerWidget {
         final navigator = ref.read(rootNavigatorKeyProvider).currentState;
         if (navigator == null) return;
         if (problem == SessionProblem.gardenAccessDenied) {
-          await navigator.push(MaterialPageRoute<void>(
-              builder: (_) => const WorkspacesScreen()));
+          await WorkspacesScreen.open(navigator);
           return;
         }
         final autoSync = ref.read(autoSyncControllerProvider.notifier);

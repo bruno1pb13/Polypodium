@@ -8119,6 +8119,433 @@ class PhotoRecordsTableCompanion extends UpdateCompanion<PhotoRecordRow> {
   }
 }
 
+class $EntryAuthorsTableTable extends EntryAuthorsTable
+    with TableInfo<$EntryAuthorsTableTable, EntryAuthorRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntryAuthorsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entryIdMeta =
+      const VerificationMeta('entryId');
+  @override
+  late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
+      'entry_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _createdByMeta =
+      const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+      'created_by', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedByMeta =
+      const VerificationMeta('updatedBy');
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+      'updated_by', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [entryId, createdBy, updatedBy];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entry_authors';
+  @override
+  VerificationContext validateIntegrity(Insertable<EntryAuthorRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entry_id')) {
+      context.handle(_entryIdMeta,
+          entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta));
+    } else if (isInserting) {
+      context.missing(_entryIdMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(_createdByMeta,
+          createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta));
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(_updatedByMeta,
+          updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entryId};
+  @override
+  EntryAuthorRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntryAuthorRow(
+      entryId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}entry_id'])!,
+      createdBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_by'])!,
+      updatedBy: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}updated_by']),
+    );
+  }
+
+  @override
+  $EntryAuthorsTableTable createAlias(String alias) {
+    return $EntryAuthorsTableTable(attachedDatabase, alias);
+  }
+}
+
+class EntryAuthorRow extends DataClass implements Insertable<EntryAuthorRow> {
+  final String entryId;
+
+  /// Ids of server accounts; see [GardenMembersTable].
+  final String createdBy;
+  final String? updatedBy;
+  const EntryAuthorRow(
+      {required this.entryId, required this.createdBy, this.updatedBy});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entry_id'] = Variable<String>(entryId);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    return map;
+  }
+
+  EntryAuthorsTableCompanion toCompanion(bool nullToAbsent) {
+    return EntryAuthorsTableCompanion(
+      entryId: Value(entryId),
+      createdBy: Value(createdBy),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+    );
+  }
+
+  factory EntryAuthorRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntryAuthorRow(
+      entryId: serializer.fromJson<String>(json['entryId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entryId': serializer.toJson<String>(entryId),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+    };
+  }
+
+  EntryAuthorRow copyWith(
+          {String? entryId,
+          String? createdBy,
+          Value<String?> updatedBy = const Value.absent()}) =>
+      EntryAuthorRow(
+        entryId: entryId ?? this.entryId,
+        createdBy: createdBy ?? this.createdBy,
+        updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+      );
+  EntryAuthorRow copyWithCompanion(EntryAuthorsTableCompanion data) {
+    return EntryAuthorRow(
+      entryId: data.entryId.present ? data.entryId.value : this.entryId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryAuthorRow(')
+          ..write('entryId: $entryId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('updatedBy: $updatedBy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entryId, createdBy, updatedBy);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntryAuthorRow &&
+          other.entryId == this.entryId &&
+          other.createdBy == this.createdBy &&
+          other.updatedBy == this.updatedBy);
+}
+
+class EntryAuthorsTableCompanion extends UpdateCompanion<EntryAuthorRow> {
+  final Value<String> entryId;
+  final Value<String> createdBy;
+  final Value<String?> updatedBy;
+  final Value<int> rowid;
+  const EntryAuthorsTableCompanion({
+    this.entryId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EntryAuthorsTableCompanion.insert({
+    required String entryId,
+    required String createdBy,
+    this.updatedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : entryId = Value(entryId),
+        createdBy = Value(createdBy);
+  static Insertable<EntryAuthorRow> custom({
+    Expression<String>? entryId,
+    Expression<String>? createdBy,
+    Expression<String>? updatedBy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entryId != null) 'entry_id': entryId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EntryAuthorsTableCompanion copyWith(
+      {Value<String>? entryId,
+      Value<String>? createdBy,
+      Value<String?>? updatedBy,
+      Value<int>? rowid}) {
+    return EntryAuthorsTableCompanion(
+      entryId: entryId ?? this.entryId,
+      createdBy: createdBy ?? this.createdBy,
+      updatedBy: updatedBy ?? this.updatedBy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entryId.present) {
+      map['entry_id'] = Variable<String>(entryId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntryAuthorsTableCompanion(')
+          ..write('entryId: $entryId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GardenMembersTableTable extends GardenMembersTable
+    with TableInfo<$GardenMembersTableTable, GardenMemberRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GardenMembersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+      'user_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+      'email', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [userId, email];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'garden_members';
+  @override
+  VerificationContext validateIntegrity(Insertable<GardenMemberRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta,
+          userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+          _emailMeta, email.isAcceptableOrUnknown(data['email']!, _emailMeta));
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  GardenMemberRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GardenMemberRow(
+      userId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}user_id'])!,
+      email: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}email'])!,
+    );
+  }
+
+  @override
+  $GardenMembersTableTable createAlias(String alias) {
+    return $GardenMembersTableTable(attachedDatabase, alias);
+  }
+}
+
+class GardenMemberRow extends DataClass implements Insertable<GardenMemberRow> {
+  final String userId;
+  final String email;
+  const GardenMemberRow({required this.userId, required this.email});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['email'] = Variable<String>(email);
+    return map;
+  }
+
+  GardenMembersTableCompanion toCompanion(bool nullToAbsent) {
+    return GardenMembersTableCompanion(
+      userId: Value(userId),
+      email: Value(email),
+    );
+  }
+
+  factory GardenMemberRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GardenMemberRow(
+      userId: serializer.fromJson<String>(json['userId']),
+      email: serializer.fromJson<String>(json['email']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'email': serializer.toJson<String>(email),
+    };
+  }
+
+  GardenMemberRow copyWith({String? userId, String? email}) => GardenMemberRow(
+        userId: userId ?? this.userId,
+        email: email ?? this.email,
+      );
+  GardenMemberRow copyWithCompanion(GardenMembersTableCompanion data) {
+    return GardenMemberRow(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      email: data.email.present ? data.email.value : this.email,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GardenMemberRow(')
+          ..write('userId: $userId, ')
+          ..write('email: $email')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, email);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GardenMemberRow &&
+          other.userId == this.userId &&
+          other.email == this.email);
+}
+
+class GardenMembersTableCompanion extends UpdateCompanion<GardenMemberRow> {
+  final Value<String> userId;
+  final Value<String> email;
+  final Value<int> rowid;
+  const GardenMembersTableCompanion({
+    this.userId = const Value.absent(),
+    this.email = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GardenMembersTableCompanion.insert({
+    required String userId,
+    required String email,
+    this.rowid = const Value.absent(),
+  })  : userId = Value(userId),
+        email = Value(email);
+  static Insertable<GardenMemberRow> custom({
+    Expression<String>? userId,
+    Expression<String>? email,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (email != null) 'email': email,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GardenMembersTableCompanion copyWith(
+      {Value<String>? userId, Value<String>? email, Value<int>? rowid}) {
+    return GardenMembersTableCompanion(
+      userId: userId ?? this.userId,
+      email: email ?? this.email,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GardenMembersTableCompanion(')
+          ..write('userId: $userId, ')
+          ..write('email: $email, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8148,6 +8575,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalWeatherRegionsTableTable(this);
   late final $PhotoRecordsTableTable photoRecordsTable =
       $PhotoRecordsTableTable(this);
+  late final $EntryAuthorsTableTable entryAuthorsTable =
+      $EntryAuthorsTableTable(this);
+  late final $GardenMembersTableTable gardenMembersTable =
+      $GardenMembersTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8169,7 +8600,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         syncConfirmedEntityTypesTable,
         wateringAdjustmentsTable,
         localWeatherRegionsTable,
-        photoRecordsTable
+        photoRecordsTable,
+        entryAuthorsTable,
+        gardenMembersTable
       ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules(
@@ -13632,6 +14065,281 @@ typedef $$PhotoRecordsTableTableProcessedTableManager = ProcessedTableManager<
     ),
     PhotoRecordRow,
     PrefetchHooks Function()>;
+typedef $$EntryAuthorsTableTableCreateCompanionBuilder
+    = EntryAuthorsTableCompanion Function({
+  required String entryId,
+  required String createdBy,
+  Value<String?> updatedBy,
+  Value<int> rowid,
+});
+typedef $$EntryAuthorsTableTableUpdateCompanionBuilder
+    = EntryAuthorsTableCompanion Function({
+  Value<String> entryId,
+  Value<String> createdBy,
+  Value<String?> updatedBy,
+  Value<int> rowid,
+});
+
+class $$EntryAuthorsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $EntryAuthorsTableTable> {
+  $$EntryAuthorsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get entryId => $composableBuilder(
+      column: $table.entryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+      column: $table.updatedBy, builder: (column) => ColumnFilters(column));
+}
+
+class $$EntryAuthorsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $EntryAuthorsTableTable> {
+  $$EntryAuthorsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entryId => $composableBuilder(
+      column: $table.entryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+      column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+      column: $table.updatedBy, builder: (column) => ColumnOrderings(column));
+}
+
+class $$EntryAuthorsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EntryAuthorsTableTable> {
+  $$EntryAuthorsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get entryId =>
+      $composableBuilder(column: $table.entryId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+}
+
+class $$EntryAuthorsTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $EntryAuthorsTableTable,
+    EntryAuthorRow,
+    $$EntryAuthorsTableTableFilterComposer,
+    $$EntryAuthorsTableTableOrderingComposer,
+    $$EntryAuthorsTableTableAnnotationComposer,
+    $$EntryAuthorsTableTableCreateCompanionBuilder,
+    $$EntryAuthorsTableTableUpdateCompanionBuilder,
+    (
+      EntryAuthorRow,
+      BaseReferences<_$AppDatabase, $EntryAuthorsTableTable, EntryAuthorRow>
+    ),
+    EntryAuthorRow,
+    PrefetchHooks Function()> {
+  $$EntryAuthorsTableTableTableManager(
+      _$AppDatabase db, $EntryAuthorsTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntryAuthorsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntryAuthorsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntryAuthorsTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> entryId = const Value.absent(),
+            Value<String> createdBy = const Value.absent(),
+            Value<String?> updatedBy = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              EntryAuthorsTableCompanion(
+            entryId: entryId,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String entryId,
+            required String createdBy,
+            Value<String?> updatedBy = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              EntryAuthorsTableCompanion.insert(
+            entryId: entryId,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$EntryAuthorsTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $EntryAuthorsTableTable,
+    EntryAuthorRow,
+    $$EntryAuthorsTableTableFilterComposer,
+    $$EntryAuthorsTableTableOrderingComposer,
+    $$EntryAuthorsTableTableAnnotationComposer,
+    $$EntryAuthorsTableTableCreateCompanionBuilder,
+    $$EntryAuthorsTableTableUpdateCompanionBuilder,
+    (
+      EntryAuthorRow,
+      BaseReferences<_$AppDatabase, $EntryAuthorsTableTable, EntryAuthorRow>
+    ),
+    EntryAuthorRow,
+    PrefetchHooks Function()>;
+typedef $$GardenMembersTableTableCreateCompanionBuilder
+    = GardenMembersTableCompanion Function({
+  required String userId,
+  required String email,
+  Value<int> rowid,
+});
+typedef $$GardenMembersTableTableUpdateCompanionBuilder
+    = GardenMembersTableCompanion Function({
+  Value<String> userId,
+  Value<String> email,
+  Value<int> rowid,
+});
+
+class $$GardenMembersTableTableFilterComposer
+    extends Composer<_$AppDatabase, $GardenMembersTableTable> {
+  $$GardenMembersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnFilters(column));
+}
+
+class $$GardenMembersTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $GardenMembersTableTable> {
+  $$GardenMembersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+      column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get email => $composableBuilder(
+      column: $table.email, builder: (column) => ColumnOrderings(column));
+}
+
+class $$GardenMembersTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GardenMembersTableTable> {
+  $$GardenMembersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+}
+
+class $$GardenMembersTableTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $GardenMembersTableTable,
+    GardenMemberRow,
+    $$GardenMembersTableTableFilterComposer,
+    $$GardenMembersTableTableOrderingComposer,
+    $$GardenMembersTableTableAnnotationComposer,
+    $$GardenMembersTableTableCreateCompanionBuilder,
+    $$GardenMembersTableTableUpdateCompanionBuilder,
+    (
+      GardenMemberRow,
+      BaseReferences<_$AppDatabase, $GardenMembersTableTable, GardenMemberRow>
+    ),
+    GardenMemberRow,
+    PrefetchHooks Function()> {
+  $$GardenMembersTableTableTableManager(
+      _$AppDatabase db, $GardenMembersTableTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GardenMembersTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GardenMembersTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GardenMembersTableTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> userId = const Value.absent(),
+            Value<String> email = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GardenMembersTableCompanion(
+            userId: userId,
+            email: email,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String userId,
+            required String email,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              GardenMembersTableCompanion.insert(
+            userId: userId,
+            email: email,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$GardenMembersTableTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $GardenMembersTableTable,
+    GardenMemberRow,
+    $$GardenMembersTableTableFilterComposer,
+    $$GardenMembersTableTableOrderingComposer,
+    $$GardenMembersTableTableAnnotationComposer,
+    $$GardenMembersTableTableCreateCompanionBuilder,
+    $$GardenMembersTableTableUpdateCompanionBuilder,
+    (
+      GardenMemberRow,
+      BaseReferences<_$AppDatabase, $GardenMembersTableTable, GardenMemberRow>
+    ),
+    GardenMemberRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13674,4 +14382,8 @@ class $AppDatabaseManager {
           _db, _db.localWeatherRegionsTable);
   $$PhotoRecordsTableTableTableManager get photoRecordsTable =>
       $$PhotoRecordsTableTableTableManager(_db, _db.photoRecordsTable);
+  $$EntryAuthorsTableTableTableManager get entryAuthorsTable =>
+      $$EntryAuthorsTableTableTableManager(_db, _db.entryAuthorsTable);
+  $$GardenMembersTableTableTableManager get gardenMembersTable =>
+      $$GardenMembersTableTableTableManager(_db, _db.gardenMembersTable);
 }

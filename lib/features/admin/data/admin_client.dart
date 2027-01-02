@@ -215,6 +215,27 @@ class AdminClient {
     _checkStatus(response, 200);
   }
 
+  /// Sets a new password for another account, ending its sessions.
+  Future<void> resetPassword({
+    required String serverUrl,
+    required String token,
+    required String userId,
+    required String password,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$serverUrl/api/v1/admin/users/$userId/password'),
+          headers: _authHeaders(token),
+          body: jsonEncode({'password': password}),
+        )
+        .timeout(const Duration(seconds: 15));
+    // An unknown account answers in JSON, a server without the route doesn't.
+    if (response.statusCode == 404 && !response.body.startsWith('{')) {
+      throw const AccountUnsupportedException();
+    }
+    _checkStatus(response, 200);
+  }
+
   void _checkStatus(http.Response response, int expected) {
     if (response.statusCode == 401) {
       throw const SessionExpiredException();

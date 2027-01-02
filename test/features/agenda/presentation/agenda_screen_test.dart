@@ -200,7 +200,7 @@ void main() {
   testWidgets('a task is put off, and the move undone', (tester) async {
     await pump(tester, [task('Samambaia', 3)]);
     Future<void> choose(String item) async {
-      await tester.tap(find.byTooltip('Opções: Irrigação, Samambaia'));
+      await tester.tap(find.byTooltip('Opções: Rega, Samambaia'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(item));
       await tester.pumpAndSettle();
@@ -228,7 +228,7 @@ void main() {
   testWidgets('a postponed task says so and can go back', (tester) async {
     await pump(tester, [task('Samambaia', -2, isPostponed: true)]);
     expect(find.text('Adiado'), findsOneWidget);
-    await tester.tap(find.byTooltip('Opções: Irrigação, Samambaia'));
+    await tester.tap(find.byTooltip('Opções: Rega, Samambaia'));
     await tester.pumpAndSettle();
     expect(find.text('Voltar à data original'), findsOneWidget);
   });

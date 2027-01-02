@@ -33,4 +33,14 @@ void main() {
       expect(exposesPassword(exposed), isTrue, reason: exposed);
     }
   });
+
+  test('a garden without a name gets a friendly one', () {
+    const url = 'https://www.plantas.example:8443/api';
+    expect(defaultGardenName(serverUrl: url), 'plantas.example');
+    expect(defaultGardenName(serverUrl: url, base: 'Meu jardim'), 'Meu jardim');
+    expect(
+        defaultGardenName(
+            serverUrl: url, base: 'Meu jardim', taken: ['Meu jardim']),
+        'Meu jardim (plantas.example)');
+  });
 }

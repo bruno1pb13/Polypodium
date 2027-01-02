@@ -7,7 +7,6 @@ import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
-import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
@@ -16,6 +15,7 @@ import '../../../weather/presentation/widgets/temperature_alert_card.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/garden_overview.dart';
 import '../providers/dashboard_providers.dart';
+import '../widgets/dashboard_add_actions.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/dashboard_care_cards.dart';
 import '../widgets/dashboard_garden_cards.dart';
@@ -69,11 +69,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
     }
   }
-
-  void _push(Widget screen) => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => screen),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +131,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
         ],
       ),
-      drawer: wide ? null : const AppDrawer(),
       body: Stack(
         children: [
           Positioned.fill(
@@ -186,8 +180,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.addPlant,
-        onPressed: () => _push(const AddEditPlantScreen()),
+        tooltip: hasAnyPlant ? context.l10n.dashboardAdd : context.l10n.addPlant,
+        onPressed: () => showDashboardAddActions(context, ref),
         child: const Icon(Icons.add),
       ),
     );

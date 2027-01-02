@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../../features/entries/presentation/providers/entries_providers.dart';
 import '../../features/plants/presentation/providers/plants_providers.dart';
 import '../../features/plants/presentation/screens/plant_detail_screen.dart';
 import '../diagnostics/app_log.dart';
+import '../widgets/app_shell.dart';
 import 'notification_service.dart';
 import 'reminder_payload.dart';
 
@@ -25,8 +25,8 @@ class NotificationResponseHandler {
 
   Future<void> handle(NotificationResponse response) async {
     if (response.payload == NotificationService.agendaPayload) {
-      await navigatorKey.currentState?.push(
-          MaterialPageRoute<void>(builder: (_) => const AgendaScreen()));
+      final navigator = navigatorKey.currentState;
+      if (navigator != null) AppShell.openFrom(navigator, AppSection.agenda);
       return;
     }
     final payload = ReminderPayload.decode(response.payload);
@@ -75,7 +75,7 @@ class NotificationResponseHandler {
       }
       return;
     }
-    navigator.push(MaterialPageRoute(
+    AppShell.contentNavigator(navigator).push(MaterialPageRoute(
       builder: (_) => PlantDetailScreen(plantId: payload.plantIds.single),
     ));
   }

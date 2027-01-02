@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:polypodium_core/polypodium_core.dart';
 
+import '../../features/entries/domain/entry_author.dart';
 import '../../features/plants/data/plant_care_dates.dart';
 import '../database/app_database.dart';
 import '../database/converters.dart';
@@ -43,6 +44,10 @@ class DriftSyncStorageAdapter implements ISyncStorageAdapter {
 
   @override
   Set<String> get entityTypes => _entityTypes.toSet();
+
+  @override
+  Future<void> saveEntryAuthors(Map<String, EntryAuthor> authors) =>
+      _db.entryAuthorsDao.saveAll(authors);
 
   @override
   Future<List<SyncChange>> localChangesSince(

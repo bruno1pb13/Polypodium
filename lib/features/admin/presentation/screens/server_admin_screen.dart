@@ -7,6 +7,7 @@ import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../weather/presentation/widgets/watering_rule_slider.dart';
 import '../../../workspaces/domain/workspace_model.dart';
+import '../../../workspaces/presentation/widgets/account_password_dialogs.dart';
 import '../../domain/server_status.dart';
 import '../../domain/server_user.dart';
 import '../../domain/server_watering_settings.dart';
@@ -47,6 +48,7 @@ class ServerAdminScreen extends ConsumerWidget {
                     _UserTile(
                       user: user,
                       isSelf: user.email == workspace.userEmail,
+                      onResetPassword: () => _resetPassword(context, ref, user),
                       onSetRole: (role) => _confirmAndRun(
                         context,
                         title: role == 'admin'
@@ -144,6 +146,25 @@ class ServerAdminScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _resetPassword(
+      BuildContext context, WidgetRef ref, ServerUser user) async {
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => NewPasswordDialog(
+        title: ctx.l10n.resetPasswordTitle(user.email),
+        body: ctx.l10n.resetPasswordBody,
+        confirmLabel: ctx.l10n.resetPassword,
+        onSubmit: (_, password) => ref
+            .read(serverUsersNotifierProvider(workspace).notifier)
+            .resetPassword(user.id, password),
+      ),
+    );
+    if (done == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.resetPasswordDone(user.email))));
+    }
+  }
+
   Future<void> _addUser(BuildContext context, WidgetRef ref) async {
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
@@ -185,6 +206,13 @@ class ServerAdminScreen extends ConsumerWidget {
     passwordController.dispose();
 
     if (created != true || email.isEmpty || password.isEmpty) return;
+    if (!context.mounted) return;
+    final problem = passwordProblemText(password, context.l10n);
+    if (problem != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(problem)));
+      return;
+    }
     try {
       await ref
           .read(serverUsersNotifierProvider(workspace).notifier)
@@ -605,12 +633,14 @@ class _UserTile extends StatelessWidget {
   const _UserTile({
     required this.user,
     required this.isSelf,
+    required this.onResetPassword,
     required this.onSetRole,
     required this.onSetDisabled,
   });
 
   final ServerUser user;
   final bool isSelf;
+  final VoidCallback onResetPassword;
   final void Function(String role) onSetRole;
   final void Function(bool disabled) onSetDisabled;
 
@@ -639,6 +669,8 @@ class _UserTile extends StatelessWidget {
       trailing: PopupMenuButton<String>(
         onSelected: (action) {
           switch (action) {
+            case 'password':
+              onResetPassword();
             case 'promote':
               onSetRole('admin');
             case 'demote':
@@ -656,6 +688,11 @@ class _UserTile extends StatelessWidget {
           if (user.isAdmin)
             PopupMenuItem(
                 value: 'demote', child: Text(context.l10n.demoteToMember)),
+          // The own password is changed in the garden's screen, which asks
+          // for the current one.
+          if (!isSelf)
+            PopupMenuItem(
+                value: 'password', child: Text(context.l10n.resetPassword)),
           const PopupMenuDivider(),
           if (!user.disabled)
             PopupMenuItem(

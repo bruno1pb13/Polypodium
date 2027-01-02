@@ -217,7 +217,7 @@ void main() {
       online = {'https://srv.test'};
       await open(tester, 'https://srv.test', hasLocalData: true);
       await login(tester);
-      expect(find.textContaining('copiá-los para o jardim'), findsOneWidget);
+      expect(find.textContaining('copiá-lo para o jardim'), findsOneWidget);
       expect(submitted, ['https://srv.test']);
       await tester.tap(find.text('Copiar'));
       await tester.pumpAndSettle();

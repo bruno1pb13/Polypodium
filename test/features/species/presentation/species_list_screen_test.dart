@@ -224,7 +224,7 @@ void main() {
       'Monstera deliciosa',
     );
 
-    await tester.enterText(field('Frequência de irrigação padrão (dias)'), '5');
+    await tester.enterText(field('Frequência de rega padrão (dias)'), '5');
     await tester.tap(find.text('Franco'));
     await tester.pump();
     await tester.tap(find.text('Adicionar espécie'));
@@ -243,7 +243,7 @@ void main() {
     await pump(tester, species);
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.enterText(field('Frequência de irrigação padrão (dias)'), '9');
+    await tester.enterText(field('Frequência de rega padrão (dias)'), '9');
 
     // Found by its English name, offered under the Portuguese one.
     await tester.enterText(

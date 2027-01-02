@@ -57,3 +57,17 @@ bool isPrivateHost(String host) {
     _ => false,
   };
 }
+
+/// The name of a workspace whose garden has none of its own: [base] ("My
+/// garden"), told apart by the server's host when it is already [taken].
+/// Without a [base] it is the host alone.
+String defaultGardenName({
+  required String serverUrl,
+  String? base,
+  Iterable<String> taken = const [],
+}) {
+  final host = Uri.tryParse(serverUrl)?.host ?? '';
+  final server = host.isEmpty ? serverUrl : host.replaceFirst('www.', '');
+  if (base == null) return server;
+  return taken.contains(base) ? '$base ($server)' : base;
+}

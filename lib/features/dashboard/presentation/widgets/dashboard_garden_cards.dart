@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/app_shell.dart';
 import '../../../entries/presentation/providers/entries_providers.dart';
 import '../../../plants/domain/plant_model.dart';
-import '../../../plants/presentation/screens/home_screen.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../../plants/presentation/widgets/plant_status.dart';
 import '../../domain/garden_overview.dart';
@@ -55,10 +55,7 @@ class _DashboardGardenCarouselState
         padding: const EdgeInsets.only(right: 16),
         child: DashboardCardAction(
           label: l10n.dashboardSeeAll,
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
-          ),
+          onPressed: () => AppShell.open(context, AppSection.plants),
         ),
       ),
       padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),

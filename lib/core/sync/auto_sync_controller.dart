@@ -84,7 +84,14 @@ class AutoSyncController extends _$AutoSyncController {
     } catch (e) {
       AppLog.instance.write('Sync', 'automatic sync failed', error: e);
       final problem = SessionProblem.of(e);
-      if (problem != null) {
+      final token = ref
+          .read(workspacesNotifierProvider.notifier)
+          .getById(workspace.id)
+          .token;
+      if (problem == SessionProblem.expired && token != workspace.token) {
+        // The password changed while it ran: only the old session is over.
+        if (token != null) return syncNow();
+      } else if (problem != null) {
         _reportProblem(workspace.id, problem);
       } else {
         ref.read(syncBannerControllerProvider.notifier).showOffline();

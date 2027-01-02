@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/agenda/presentation/screens/agenda_screen.dart';
 import '../l10n/l10n.dart';
 import '../notifications/desktop_reminder_controller.dart';
+import 'app_shell.dart';
 import 'app_strip.dart';
 import 'root_navigator.dart';
 
@@ -26,8 +26,8 @@ class DueCareBanner extends ConsumerWidget {
       actionLabel: context.l10n.dueCareOpen,
       onAction: () {
         controller.dismiss();
-        ref.read(rootNavigatorKeyProvider).currentState?.push(
-            MaterialPageRoute<void>(builder: (_) => const AgendaScreen()));
+        final navigator = ref.read(rootNavigatorKeyProvider).currentState;
+        if (navigator != null) AppShell.openFrom(navigator, AppSection.agenda);
       },
       onDismiss: controller.dismiss,
       dismissTooltip: context.l10n.dueCareDismiss,

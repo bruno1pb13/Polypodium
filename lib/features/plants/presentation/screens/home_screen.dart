@@ -17,7 +17,6 @@ import '../providers/plants_providers.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../domain/plant_filters.dart';
 import '../widgets/plant_filter_bar.dart';
@@ -286,11 +285,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
               ],
             ),
-      // Opened from the dashboard, it goes back there instead.
-      drawer: MediaQuery.sizeOf(context).width >= kWideBreakpoint ||
-              Navigator.canPop(context)
-          ? null
-          : const AppDrawer(),
       body: Stack(
         children: [
           // Background Image

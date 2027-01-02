@@ -16,6 +16,22 @@ class DriftSyncCursorStore implements ISyncCursorStore {
       _dao.setCursor(peerId, syncDirectionPull, cursor);
 
   @override
+  Future<int> getEntryAuthorsCursor(String peerId) =>
+      _dao.getCursor(peerId, syncDirectionEntryAuthors);
+
+  @override
+  Future<void> setEntryAuthorsCursor(String peerId, int cursor) =>
+      _dao.setCursor(peerId, syncDirectionEntryAuthors, cursor);
+
+  @override
+  Future<bool> hasEntryAuthors(String peerId) async =>
+      await _dao.getCursor(peerId, syncDirectionEntryAuthorsDone) > 0;
+
+  @override
+  Future<void> completeEntryAuthors(String peerId) =>
+      _dao.setCursor(peerId, syncDirectionEntryAuthorsDone, 1);
+
+  @override
   Future<int> getPushCursor(String peerId) =>
       _dao.getCursor(peerId, syncDirectionPush);
 

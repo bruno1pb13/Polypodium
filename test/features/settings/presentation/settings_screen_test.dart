@@ -256,7 +256,7 @@ void main() {
   testWidgets('a local workspace has no sync controls', (tester) async {
     await pump(tester, Workspace.newLocal());
     await open(tester, SettingsCategory.sync);
-    expect(find.text('Workspace local — não sincroniza'), findsOneWidget);
+    expect(find.text('Jardim só deste aparelho, sem sincronização'), findsOneWidget);
     expect(find.text('Sincronização automática'), findsNothing);
     expect(find.text('Sincronizar agora'), findsNothing);
   });
@@ -317,7 +317,7 @@ void main() {
   testWidgets('a workspace with a server leaves the weather to it',
       (tester) async {
     await pump(tester, remote);
-    expect(find.text('Pelo servidor do workspace'), findsOneWidget);
+    expect(find.text('Pelo servidor do jardim'), findsOneWidget);
     await open(tester, SettingsCategory.weather);
     expect(find.text('Calculada pelo servidor'), findsOneWidget);
     expect(find.text('O servidor está com a previsão do tempo ligada.'),

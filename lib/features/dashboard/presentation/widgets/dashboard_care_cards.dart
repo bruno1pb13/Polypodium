@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/app_shell.dart';
 import '../../../agenda/domain/agenda_task.dart';
-import '../../../agenda/presentation/screens/agenda_screen.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../entries/presentation/watering_actions.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
@@ -35,10 +35,7 @@ class DashboardTodayCard extends ConsumerWidget {
       title: l10n.dashboardTodayTitle,
       trailing: DashboardCardAction(
         label: l10n.dashboardSeeAgenda,
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AgendaScreen()),
-        ),
+        onPressed: () => AppShell.open(context, AppSection.agenda),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

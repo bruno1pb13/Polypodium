@@ -30,6 +30,9 @@ String localizedErrorMessage(Object error, AppLocalizations l10n) {
           (isRegistration ? l10n.errorRegisterFailed : l10n.errorLoginFailed),
     ServerErrorException(:final serverMessage) =>
       serverMessage ?? l10n.errorServerCommunication,
+    AccountUnsupportedException() => l10n.errorAccountUnsupported,
+    WrongPasswordException() => l10n.errorWrongPassword,
+    TooManyAttemptsException() => l10n.errorTooManyAttempts,
     SpeciesInUseException() => l10n.errorSpeciesInUse,
     SoilInUseException() => l10n.errorSoilInUse,
     LocationServiceException(:final error) => switch (error) {

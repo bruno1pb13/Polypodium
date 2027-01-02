@@ -117,13 +117,13 @@ void main() {
     await syncNow(tester, container);
     expect(find.textContaining('não tem mais acesso ao jardim "Casa"'),
         findsOneWidget);
-    await tester.tap(find.text('Ver workspaces'));
+    await tester.tap(find.text('Ver jardins'));
     await tester.pumpAndSettle();
     expect(find.byType(WorkspacesScreen), findsOneWidget);
 
     sync.error = null;
     await syncNow(tester, container);
-    expect(find.text('Ver workspaces'), findsNothing);
+    expect(find.text('Ver jardins'), findsNothing);
   });
 
   testWidgets('being offline is still just that', (tester) async {
