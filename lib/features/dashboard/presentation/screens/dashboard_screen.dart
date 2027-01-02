@@ -8,8 +8,12 @@ import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
+import '../../../data_transfer/presentation/widgets/backup_reminder_card.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
 import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
 import '../../../weather/presentation/widgets/temperature_alert_card.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
@@ -53,7 +57,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final code = await ref.read(labelScannerProvider).scan(context);
     if (code == null || !mounted) return;
     await openScannedLabel(
-        navigator, code, ref.read(plantsRepositoryProvider).getById);
+        navigator,
+        code,
+        ref.read(plantsRepositoryProvider).getById,
+        ref.read(potsRepositoryProvider).getById);
   }
 
   Future<void> _manualSync() async {
@@ -164,11 +171,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 loading: () => Center(
                   child: CircularProgressIndicator(color: context.glass.fg),
                 ),
-                error: (e, _) => Center(
-                  child: Text(
-                    context.l10n.errorGeneric('$e'),
-                    style: TextStyle(color: context.glass.fg),
-                  ),
+                error: (e, _) => ErrorState(
+                  error: e,
+                  onRetry: () {
+                    reloadGarden(ref);
+                    ref.invalidate(gardenOverviewProvider);
+                  },
                 ),
                 data: (overview) => _DashboardBody(
                   overview: overview,
@@ -237,6 +245,7 @@ class _DashboardBody extends StatelessWidget {
           ],
         ],
         gap,
+        const BackupReminderCard(),
         const DashboardOtherPlatformCard(),
       ];
 

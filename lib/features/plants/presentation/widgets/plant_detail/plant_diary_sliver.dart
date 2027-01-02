@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/enums.dart';
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/widgets/error_state.dart';
 import '../../../../entries/domain/entry_model.dart';
 import '../../../../entries/presentation/providers/entries_providers.dart';
 import '../../../../entries/presentation/providers/entry_filters_provider.dart';
@@ -24,11 +25,15 @@ class PlantDiarySliver extends ConsumerWidget {
     final activeSort = ref.watch(entrySortNotifierProvider(plantId));
 
     return entriesAsync.when(
+      skipLoadingOnReload: true,
       loading: () => const SliverToBoxAdapter(
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => SliverToBoxAdapter(
-        child: Center(child: Text(context.l10n.errorGeneric('$e'))),
+        child: ErrorState.inline(
+          error: e,
+          onRetry: () => ref.invalidate(entriesNotifierProvider(plantId)),
+        ),
       ),
       data: (entries) {
         final filteredEntries =

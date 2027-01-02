@@ -631,10 +631,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ative \"Mostrar arquivadas\" no menu para vê-las, ou toque em + para adicionar uma nova planta.';
 
   @override
-  String get tapToAddFirstPlant =>
-      'Toque em + para adicionar sua primeira planta.';
-
-  @override
   String deletePlantsTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1312,9 +1308,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noSpeciesRegistered => 'Nenhuma espécie cadastrada';
 
   @override
-  String get tapToAddSpecies => 'Toque em + para adicionar uma nova espécie.';
-
-  @override
   String get deleteSpeciesTitle => 'Deletar espécie?';
 
   @override
@@ -1566,9 +1559,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noSoilsRegistered => 'Nenhum tipo de solo cadastrado';
 
   @override
-  String get tapToAddSoil => 'Toque em + para adicionar um tipo de solo.';
-
-  @override
   String get deleteSoilTitle => 'Deletar solo?';
 
   @override
@@ -1646,9 +1636,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noDefensivosRegistered => 'Nenhum defensivo cadastrado';
 
   @override
-  String get tapToAddDefensivo => 'Toque em + para adicionar um defensivo.';
-
-  @override
   String get deleteDefensivoTitle => 'Deletar defensivo?';
 
   @override
@@ -1686,9 +1673,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noLocationsRegistered => 'Nenhuma localização cadastrada';
-
-  @override
-  String get tapToAddLocation => 'Toque em + para adicionar uma localização.';
 
   @override
   String get deleteLocationTitle => 'Deletar localização?';
@@ -2429,7 +2413,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get labelScan => 'Escanear etiqueta';
 
   @override
-  String get labelScanHint => 'Aponte a câmera para a etiqueta de uma planta';
+  String get labelScanHint =>
+      'Aponte a câmera para a etiqueta de uma planta ou de um vaso';
 
   @override
   String get labelScanCameraError => 'Não foi possível abrir a câmera';
@@ -2978,9 +2963,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noPotsRegistered => 'Nenhum vaso cadastrado';
-
-  @override
-  String get tapToAddPot => 'Toque em + para adicionar um vaso';
 
   @override
   String potPlantCount(int count) {
@@ -4295,4 +4277,144 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gardensTitle => 'Jardins';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get loadFailedTitle => 'Não foi possível carregar';
+
+  @override
+  String get emptyPlantsMessage =>
+      'Cadastre suas plantas para ser lembrado das regas e guardar a história de cada uma.';
+
+  @override
+  String get emptyPotsMessage =>
+      'Reúna as plantas que dividem um vaso para regar e replantar todas de uma vez.';
+
+  @override
+  String get emptySpeciesMessage =>
+      'A espécie guarda a frequência de rega e os cuidados que valem para todas as plantas dela.';
+
+  @override
+  String get emptySoilsMessage =>
+      'Guarde as misturas que você usa para saber em que solo cada planta está.';
+
+  @override
+  String get emptyLocationsMessage =>
+      'Separe as plantas por cômodo ou canto do jardim para cuidar de um lugar por vez.';
+
+  @override
+  String get emptyDefensivosMessage =>
+      'Guarde os produtos que você aplica, com a carência, para ser avisado antes de colher.';
+
+  @override
+  String get emptyActivityTitle => 'Nenhum registro ainda';
+
+  @override
+  String get emptyActivityMessage =>
+      'Regas, podas e observações aparecem aqui, dia a dia, conforme você registra.';
+
+  @override
+  String get emptyActivityAction => 'Ver minhas plantas';
+
+  @override
+  String get emptyAgendaTitle => 'Sua agenda começa com uma planta';
+
+  @override
+  String get emptyAgendaMessage =>
+      'Cadastre uma planta e os cuidados dela aparecem aqui no dia certo.';
+
+  @override
+  String get agendaNoRemindersTitle => 'Nenhum lembrete de rega ainda';
+
+  @override
+  String agendaNoSchedule(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plantas estão sem lembrete de rega',
+      one: '$count planta está sem lembrete de rega',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaNoScheduleHint =>
+      'Defina de quantos em quantos dias regar, na planta ou na espécie.';
+
+  @override
+  String get agendaNoScheduleAction => 'Ver plantas sem lembrete';
+
+  @override
+  String get plantFilterNoSchedule => 'Sem lembrete de rega';
+
+  @override
+  String get floraBrasilMenu => 'Base de espécies (Flora do Brasil)';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get labelPotNotFound => 'Vaso não encontrado neste espaço';
+
+  @override
+  String backupLastDaysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Último backup há $days dias',
+      one: 'Último backup há $days dia',
+      zero: 'Último backup: hoje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupNever => 'Nenhum backup feito neste aparelho';
+
+  @override
+  String get backupReminderTitle => 'Faça um backup das suas plantas';
+
+  @override
+  String get backupReminderBody =>
+      'Seus dados estão só neste aparelho. Guarde um arquivo de backup em outro lugar para não perder nada se ele quebrar ou sumir.';
+
+  @override
+  String get backupReminderAction => 'Fazer backup';
+
+  @override
+  String get backupReminderLater => 'Lembrar depois';
+
+  @override
+  String get diaryExport => 'Exportar diário';
+
+  @override
+  String get diaryExportPdf => 'Diário em PDF';
+
+  @override
+  String get diaryExportCsv => 'Planilha (CSV)';
+
+  @override
+  String diarySavedTo(String path) {
+    return 'Diário salvo em $path';
+  }
+
+  @override
+  String get diaryFilePrefix => 'diario';
+
+  @override
+  String get diaryColumnDate => 'Data';
+
+  @override
+  String get diaryColumnType => 'Tipo';
+
+  @override
+  String get diaryColumnDetails => 'Detalhes';
+
+  @override
+  String get diaryColumnNote => 'Nota';
+
+  @override
+  String get diaryColumnPhotos => 'Fotos';
 }

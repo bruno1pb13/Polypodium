@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/photo_cache_width.dart';
 import '../../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../entries/domain/entry_model.dart';
 import '../../domain/plant_photos.dart';
@@ -240,14 +241,17 @@ class _PhotoTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.file(
-                  File(path),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: context.glass.tint(0.1),
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      color: context.glass.outline,
+                LayoutBuilder(
+                  builder: (context, tile) => Image.file(
+                    File(path),
+                    fit: BoxFit.cover,
+                    cacheWidth: photoCacheWidth(context, tile.maxWidth),
+                    errorBuilder: (_, __, ___) => Container(
+                      color: context.glass.tint(0.1),
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        color: context.glass.outline,
+                      ),
                     ),
                   ),
                 ),

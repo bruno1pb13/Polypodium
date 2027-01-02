@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +8,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/location/location_provider.dart';
 import '../../../../core/location/location_service.dart';
 import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_form_theme.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../settings/presentation/widgets/weather_settings.dart';
@@ -95,6 +95,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
         _longitudeCtrl,
       ]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }
@@ -149,13 +150,13 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
           ),
           SafeArea(
             child: Theme(
-              data: _darkFormTheme(context),
+              data: glassFormTheme(context),
               child: Form(
                 key: _formKey,
                 child: FormScrollView(
                   padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
                   children: [
-                    _GlassCard(
+                    GlassCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -192,7 +193,7 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _GlassCard(
+                    GlassCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -473,41 +474,6 @@ class _AddEditLocationScreenState extends ConsumerState<AddEditLocationScreen> {
   }
 }
 
-ThemeData _darkFormTheme(BuildContext context) {
-  final base = Theme.of(context);
-  final primary = base.colorScheme.primary;
-  OutlineInputBorder border([Color? color]) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: color ?? context.glass.outline),
-      );
-
-  return base.copyWith(
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: context.glass.tint(0.05),
-      labelStyle: TextStyle(color: context.glass.fgMuted),
-      floatingLabelStyle: TextStyle(color: primary),
-      hintStyle: TextStyle(color: context.glass.fgAlpha(0.4)),
-      helperStyle: TextStyle(color: context.glass.fgSubtle),
-      prefixIconColor: context.glass.fgMuted,
-      suffixIconColor: context.glass.fgMuted,
-      iconColor: context.glass.fgMuted,
-      border: border(),
-      enabledBorder: border(),
-      focusedBorder: border(primary),
-      errorBorder: border(base.colorScheme.error),
-      focusedErrorBorder: border(base.colorScheme.error),
-      errorStyle: TextStyle(color: base.colorScheme.error),
-    ),
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: primary,
-      selectionColor: primary.withValues(alpha: 0.4),
-      selectionHandleColor: primary,
-    ),
-  );
-}
-
 class _SectionTitle extends StatelessWidget {
   final String text;
 
@@ -521,31 +487,6 @@ class _SectionTitle extends StatelessWidget {
         color: context.glass.fg,
         fontSize: 18,
         fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-}
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.glass.scrim(0.3),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.glass.tint(0.1)),
-          ),
-          child: child,
-        ),
       ),
     );
   }

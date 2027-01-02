@@ -82,6 +82,7 @@ Future<void> showPlantFilterSheet(BuildContext context) =>
 String _conditionLabel(PlantCondition condition, AppLocalizations l10n) =>
     switch (condition) {
       PlantCondition.needsWater => l10n.plantFilterNeedsWater,
+      PlantCondition.noSchedule => l10n.plantFilterNoSchedule,
       PlantCondition.pest => l10n.plantFilterPest,
       PlantCondition.chlorosis => l10n.plantFilterChlorosis,
     };

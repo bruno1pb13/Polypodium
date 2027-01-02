@@ -876,6 +876,29 @@ void main() {
     }
 
     for (final (name, theme) in appThemes) {
+      testWidgets('a health score and a pruning are readable in the $name theme',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(
+            tester,
+            AddEntryScreen(plantId: 'p1', initialType: EntryType.observation),
+            theme: theme);
+        await paintBackground(tester);
+        for (final score in ['1', '2', '3', '4', '5']) {
+          await tester.tap(find.text(score));
+          await tester.pumpAndSettle();
+          await expectReadableText(tester);
+        }
+        await tester.tap(find.textContaining('Poda').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Limpeza'));
+        await tester.pumpAndSettle();
+        await expectReadableText(tester);
+        semantics.dispose();
+      });
+    }
+
+    for (final (name, theme) in appThemes) {
       testWidgets('a picked pot material is readable in the $name theme',
           (tester) async {
         final semantics = tester.ensureSemantics();

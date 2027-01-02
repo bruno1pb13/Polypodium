@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/theme/app_theme.dart';
+import 'package:polypodium/core/widgets/emoji_text.dart';
 
 /// Renders the next pumps as if the user had picked [factor] as the system
 /// font scale. Overflows show up as test failures on their own.
@@ -24,8 +25,21 @@ final appThemes = [('light', AppTheme.light), ('dark', AppTheme.dark)];
 /// The glass screens draw over `background.png`, which is mostly transparent,
 /// so what shows through is the theme surface; their foregrounds come from
 /// [GlassColors] so they contrast with it in either theme.
-Future<void> expectReadableText(WidgetTester tester) =>
-    expectLater(tester, meetsGuideline(textContrastGuideline));
+///
+/// The guideline looks texts up by their semantics label, so it misses
+/// [EmojiText], which reads without its emoji: those are checked apart.
+Future<void> expectReadableText(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(
+    tester,
+    meetsGuideline(CustomMinimumContrastGuideline(
+      finder: find.descendant(
+              of: find.byType(EmojiText), matching: find.byType(Text))
+          // Not the ones dimmed behind a dialog.
+          .hitTestable(),
+    )),
+  );
+}
 
 /// Decodes `background.png` for real and repaints, so the contrast check
 /// sees the leaf illustration as a device shows it. Without this, whether it

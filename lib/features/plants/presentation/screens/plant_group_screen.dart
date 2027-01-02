@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_layout.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../entries/presentation/watering_actions.dart';
 import '../../domain/plant_model.dart';
+import '../providers/garden_refresh.dart';
 import '../providers/plants_providers.dart';
 import '../widgets/plant_list_item.dart';
 import 'plant_detail_screen.dart';
@@ -42,91 +46,48 @@ class PlantGroupScreen extends ConsumerWidget {
         );
     final plants = plantsAsync.value ?? const <PlantWithSpecies>[];
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
+    return GlassScaffold(
+      title: title,
+      bottom: speciesId == null
+          ? null
+          : _SurvivalLine(speciesId: speciesId!),
+      actions: [
+        if (plants.isNotEmpty) _WaterMenu(plants: plants),
+      ],
+      body: plantsAsync.when(
+        skipLoadingOnReload: true,
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.glass.fg),
         ),
-        bottom: speciesId == null
-            ? null
-            : _SurvivalLine(speciesId: speciesId!),
-        actions: [
-          if (plants.isNotEmpty) _WaterMenu(plants: plants),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
-                  ],
+        error: (e, _) => ErrorState(error: e, onRetry: () => reloadGarden(ref)),
+        data: (plants) {
+          if (plants.isEmpty) {
+            return EmptyState(
+              icon: Icons.local_florist_outlined,
+              title: locationId != null
+                  ? context.l10n.noPlantsAtLocation
+                  : context.l10n.noPlantsOfSpecies,
+              message: locationId != null
+                  ? context.l10n.plantsAtLocationHint
+                  : context.l10n.plantsOfSpeciesHint,
+            );
+          }
+          return AdaptiveListView.builder(
+            padding: const EdgeInsets.only(top: 8, bottom: 80),
+            itemCount: plants.length,
+            itemBuilder: (ctx, i) => PlantListItem(
+              plantWithSpecies: plants[i],
+              showPot: true,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      PlantDetailScreen(plantId: plants[i].plant.id),
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            child: plantsAsync.when(
-              loading: () => Center(
-                child: CircularProgressIndicator(color: context.glass.fg),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  context.l10n.errorGeneric('$e'),
-                  style: TextStyle(color: context.glass.fg),
-                ),
-              ),
-              data: (plants) {
-                if (plants.isEmpty) {
-                  return _EmptyState(isLocation: locationId != null);
-                }
-                return AdaptiveListView.builder(
-                  padding: const EdgeInsets.only(top: 8, bottom: 80),
-                  itemCount: plants.length,
-                  itemBuilder: (ctx, i) => PlantListItem(
-                    plantWithSpecies: plants[i],
-                    showPot: true,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            PlantDetailScreen(plantId: plants[i].plant.id),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+          );
+        },
       ),
       floatingActionButton: plants.isEmpty
           ? null
@@ -207,43 +168,6 @@ class _SurvivalLine extends ConsumerWidget implements PreferredSizeWidget {
               .speciesSurvivalRate(survival.total, percent, survival.alive),
           style: TextStyle(fontSize: 13, color: context.glass.fgMuted),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  final bool isLocation;
-
-  const _EmptyState({required this.isLocation});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.local_florist_outlined,
-            size: 64,
-            color: context.glass.tint(0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isLocation
-                ? context.l10n.noPlantsAtLocation
-                : context.l10n.noPlantsOfSpecies,
-            style: TextStyle(color: context.glass.fg, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            isLocation
-                ? context.l10n.plantsAtLocationHint
-                : context.l10n.plantsOfSpeciesHint,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: context.glass.fgMuted),
-          ),
-        ],
       ),
     );
   }

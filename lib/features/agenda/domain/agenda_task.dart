@@ -41,7 +41,10 @@ class AgendaTask {
   });
 
   /// Identifies the task across rebuilds of the agenda.
-  String get key => '${plant.plant.id}-${kind.name}-${entryType.name}';
+  String get key => keyOf(plant.plant.id, kind, entryType);
+
+  static String keyOf(String plantId, AgendaTaskKind kind, EntryType type) =>
+      '$plantId-${kind.name}-${type.name}';
 
   /// The day [days] after the task is due, or after today if that has
   /// already passed.

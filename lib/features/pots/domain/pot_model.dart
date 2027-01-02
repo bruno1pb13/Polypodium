@@ -1,4 +1,5 @@
 import '../../../core/enums.dart';
+import '../../plants/domain/plant_model.dart';
 
 /// A container plants live in (see PotsTable).
 class PotModel {
@@ -27,6 +28,9 @@ class PotModel {
     this.deletedAt,
     this.localRev = 0,
   }) : updatedAt = updatedAt ?? createdAt;
+
+  /// Printed on the pot's label, like a plant's. See [plantShortCode].
+  String get shortCode => plantShortCode(id);
 
   PotModel copyWith({
     String? name,

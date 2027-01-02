@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +13,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/storage/photo_picker.dart';
 import '../../../../core/storage/photo_storage.dart';
 import '../../../../core/storage/photo_storage_provider.dart';
+import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/form_scroll_view.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_form_theme.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/save_error.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
 import '../../../entries/domain/entry_model.dart';
@@ -36,6 +39,7 @@ import '../../../soils/presentation/widgets/soil_selection_field.dart';
 import '../../../soils/presentation/screens/add_edit_soil_screen.dart';
 import '../../domain/plant_lineage.dart';
 import '../../domain/plant_model.dart';
+import '../providers/garden_refresh.dart';
 import '../providers/plants_providers.dart';
 import '../widgets/plant_form/frequency_quick_picks.dart';
 import '../widgets/plant_form/last_watering_field.dart';
@@ -218,6 +222,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
       listenable: Listenable.merge(
           [_nicknameCtrl, _speciesSearchCtrl, _frequencyCtrl]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }
@@ -237,408 +242,355 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
     final pots = ref.watch(potsNotifierProvider).value ?? const [];
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: context.glass.fg),
-        title: Text(
-          _isEditing ? context.l10n.editPlant : context.l10n.newPlant,
-          style: TextStyle(
-            color: context.glass.fg,
-            fontWeight: FontWeight.w600,
-            shadows: [
-              Shadow(
-                color: context.glass.shadow(Colors.black45),
-                blurRadius: 4,
-              ),
-            ],
-          ),
+    return GlassScaffold(
+      title: _isEditing ? context.l10n.editPlant : context.l10n.newPlant,
+      body: speciesAsync.when(
+        skipLoadingOnReload: true,
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.glass.fg),
         ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
+        error: (e, _) => ErrorState(error: e, onRetry: () => reloadGarden(ref)),
+        data: (species) => locationsAsync.when(
+          skipLoadingOnReload: true,
+          loading: () => Center(
+            child: CircularProgressIndicator(color: context.glass.fg),
           ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.3),
+          error: (e, _) => ErrorState(
+            error: e,
+            onRetry: () => reloadGarden(ref),
+          ),
+          data: (_) => soilsAsync.when(
+            skipLoadingOnReload: true,
+            loading: () => Center(
+              child: CircularProgressIndicator(color: context.glass.fg),
+            ),
+            error: (e, _) => ErrorState(
+              error: e,
+              onRetry: () => reloadGarden(ref),
+            ),
+            data: (soils) => Theme(
+              data: glassFormTheme(context),
+              child: Form(
+                key: _formKey,
+                child: FormScrollView(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+                  children: [
+                    GlassCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _SectionTitle(
+                              context.l10n.sectionIdentification),
+                          const SizedBox(height: 12),
+                          if (!_isEditing) ...[
+                            PlantPhotoField(
+                              path: _photoPath,
+                              onPick: _pickPhoto,
+                              onRemove: _removePhoto,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          TextFormField(
+                            controller: _nicknameCtrl,
+                            textInputAction: TextInputAction.next,
+                            textCapitalization:
+                                TextCapitalization.sentences,
+                            style: TextStyle(color: context.glass.fg),
+                            decoration: InputDecoration(
+                              labelText:
+                                  '${context.l10n.nicknameLabel} *',
+                              hintText: context.l10n.nicknameHint,
+                              prefixIcon: const Icon(
+                                  Icons.local_florist_outlined),
+                            ),
+                            validator: (v) => (v == null || v.trim().isEmpty)
+                                ? context.l10n.nicknameRequired
+                                : null,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: SpeciesAutocomplete(
+                                  localSpecies: species,
+                                  controller: _speciesSearchCtrl,
+                                  allowCustom: true,
+                                  textInputAction: TextInputAction.done,
+                                  helperText: context
+                                      .l10n.speciesFieldHelper,
+                                  onSelected: _onSpeciesSelected,
+                                  validator: (v) => v == null ||
+                                          v.trim().isEmpty
+                                      ? context.l10n.speciesRequired
+                                      : _selectedSpeciesId == null &&
+                                              _newSpecies == null
+                                          ? context.l10n
+                                              .selectSpeciesFromList
+                                          : null,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: IconButton.filled(
+                                  icon: const Icon(
+                                      Icons.add_circle_outline),
+                                  tooltip: context.l10n.newSpecies,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor:
+                                        context.glass.tint(0.1),
+                                    foregroundColor: context.glass.fg,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  onPressed: _createCustomSpecies,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_newSpecies is StarterSpeciesOption) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              context.l10n.speciesSuggestionsOnPlant(
+                                  _newSpecies!.popularName),
+                              style: TextStyle(
+                                  color: context.glass.fgMuted,
+                                  fontSize: 13),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    GlassCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _SectionTitle(context.l10n.sectionCare),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: SoilSelectionField(
+                                  selectedSoil: [
+                                    ...soils,
+                                    if (_pickedSoil != null) _pickedSoil!,
+                                  ]
+                                      .where(
+                                          (s) => s.id == _selectedSoilId)
+                                      .firstOrNull,
+                                  emptyLabel: context.l10n.dontKnow,
+                                  isRecommended: _isSoilAutoFilled,
+                                  onSoilSelected: _onSoilPicked,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: IconButton.filled(
+                                  icon: const Icon(Icons.add_circle_outline),
+                                  tooltip: context.l10n.newSoilType,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor:
+                                        context.glass.tint(0.1),
+                                    foregroundColor: context.glass.fg,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  onPressed: _createSoil,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: _frequencyCtrl,
+                            textInputAction: TextInputAction.done,
+                            style: TextStyle(color: context.glass.fg),
+                            decoration: InputDecoration(
+                              labelText:
+                                  '${context.l10n.irrigationFrequencyLabel}${_isFrequencyAutoFilled ? ' ${context.l10n.recommendedSuffix}' : ''}',
+                              hintText: context.l10n.optional,
+                              helperText:
+                                  context.l10n.irrigationFrequencyHelper,
+                              helperMaxLines: 2,
+                              prefixIcon:
+                                  const Icon(Icons.opacity_outlined),
+                            ),
+                            onChanged: (_) {
+                              if (_isFrequencyAutoFilled) {
+                                setState(
+                                    () => _isFrequencyAutoFilled = false);
+                              }
+                            },
+                            keyboardType: TextInputType.number,
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) {
+                                return null;
+                              }
+                              final n = int.tryParse(v);
+                              if (n == null || n <= 0) {
+                                return context.l10n.positiveNumberRequired;
+                              }
+                              return null;
+                            },
+                          ),
+                          ValueListenableBuilder(
+                            valueListenable: _frequencyCtrl,
+                            builder: (context, value, _) => value.text
+                                    .trim()
+                                    .isNotEmpty
+                                ? const SizedBox.shrink()
+                                : Padding(
+                                    padding:
+                                        const EdgeInsets.only(top: 12),
+                                    child: FrequencyQuickPicks(
+                                      speciesDays: species
+                                          .where((s) =>
+                                              s.id == _selectedSpeciesId)
+                                          .firstOrNull
+                                          ?.defaultIrrigationFrequencyDays,
+                                      onPicked: (days) => _frequencyCtrl
+                                          .text = '$days',
+                                    ),
+                                  ),
+                          ),
+                          if (!_isEditing) ...[
+                            const SizedBox(height: 16),
+                            LastWateringField(
+                              value: _lastWatering,
+                              onChanged: (date) =>
+                                  setState(() => _lastWatering = date),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    GlassCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _SectionTitle(context.l10n.sectionDetails),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  // ignore: deprecated_member_use
+                                  value: locations.any((l) =>
+                                          l.id == _selectedLocationId)
+                                      ? _selectedLocationId
+                                      : null,
+                                  isExpanded: true,
+                                  dropdownColor: context.glass.menu,
+                                  iconEnabledColor: context.glass.fgMuted,
+                                  style: TextStyle(
+                                      color: context.glass.fg),
+                                  decoration: InputDecoration(
+                                    labelText:
+                                        context.l10n.locationLabel,
+                                    prefixIcon: const Icon(
+                                        Icons.location_on_outlined),
+                                  ),
+                                  items: locations
+                                      .map((l) => DropdownMenuItem(
+                                            value: l.id,
+                                            child: Text(l.name),
+                                          ))
+                                      .toList(),
+                                  onChanged: (v) => setState(
+                                      () => _selectedLocationId = v),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton.filled(
+                                icon: const Icon(
+                                    Icons.add_location_alt_outlined),
+                                tooltip: context.l10n.newLocation,
+                                style: IconButton.styleFrom(
+                                  backgroundColor:
+                                      context.glass.tint(0.1),
+                                  foregroundColor: context.glass.fg,
+                                ),
+                                onPressed: _createLocation,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          PotSelectionField(
+                            selectedPot: pots
+                                .where((p) => p.id == _selectedPotId)
+                                .firstOrNull,
+                            newPotDefaults: _selectedLocationId == null
+                                ? null
+                                : PotModel(
+                                    id: '',
+                                    name: '',
+                                    locationId: _selectedLocationId,
+                                    createdAt: DateTime.now(),
+                                  ),
+                            onPotSelected: (pot) => setState(() {
+                              _selectedPotId = pot?.id;
+                              // The plant goes where its pot is; the
+                              // location can still be changed after.
+                              if (pot?.locationId != null) {
+                                _selectedLocationId = pot!.locationId;
+                              }
+                            }),
+                          ),
+                          const SizedBox(height: 8),
+                          _DatePickerTile(
+                            date: _acquisitionDate,
+                            onTap: _pickDate,
+                          ),
+                          ..._parentField(context, plants),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      height: 56,
+                      child: FilledButton(
+                        onPressed: _saving ? null : _submit,
+                        style: FilledButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: _saving
+                            ? SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: context.glass.fg,
+                                ),
+                              )
+                            : Text(
+                                _isEditing
+                                    ? context.l10n.saveChanges
+                                    : context.l10n.addPlant,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
           ),
-          SafeArea(
-            child: speciesAsync.when(
-              loading: () => Center(
-                child: CircularProgressIndicator(color: context.glass.fg),
-              ),
-              error: (e, _) => Center(
-                child: Text(
-                  context.l10n.errorGeneric('$e'),
-                  style: TextStyle(color: context.glass.fg),
-                ),
-              ),
-              data: (species) => locationsAsync.when(
-                loading: () => Center(
-                  child: CircularProgressIndicator(color: context.glass.fg),
-                ),
-                error: (e, _) => Center(
-                  child: Text(
-                    context.l10n.errorGeneric('$e'),
-                    style: TextStyle(color: context.glass.fg),
-                  ),
-                ),
-                data: (_) => soilsAsync.when(
-                  loading: () => Center(
-                    child: CircularProgressIndicator(color: context.glass.fg),
-                  ),
-                  error: (e, _) => Center(
-                    child: Text(
-                      context.l10n.errorGeneric('$e'),
-                      style: TextStyle(color: context.glass.fg),
-                    ),
-                  ),
-                  data: (soils) => Theme(
-                    data: _darkFormTheme(context),
-                    child: Form(
-                      key: _formKey,
-                      child: FormScrollView(
-                        padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
-                        children: [
-                          _GlassCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _SectionTitle(
-                                    context.l10n.sectionIdentification),
-                                const SizedBox(height: 12),
-                                if (!_isEditing) ...[
-                                  PlantPhotoField(
-                                    path: _photoPath,
-                                    onPick: _pickPhoto,
-                                    onRemove: _removePhoto,
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                                TextFormField(
-                                  controller: _nicknameCtrl,
-                                  textInputAction: TextInputAction.next,
-                                  textCapitalization:
-                                      TextCapitalization.sentences,
-                                  style: TextStyle(color: context.glass.fg),
-                                  decoration: InputDecoration(
-                                    labelText:
-                                        '${context.l10n.nicknameLabel} *',
-                                    hintText: context.l10n.nicknameHint,
-                                    prefixIcon: const Icon(
-                                        Icons.local_florist_outlined),
-                                  ),
-                                  validator: (v) => (v == null || v.trim().isEmpty)
-                                      ? context.l10n.nicknameRequired
-                                      : null,
-                                ),
-                                const SizedBox(height: 16),
-                                Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: SpeciesAutocomplete(
-                                        localSpecies: species,
-                                        controller: _speciesSearchCtrl,
-                                        allowCustom: true,
-                                        textInputAction: TextInputAction.done,
-                                        helperText: context
-                                            .l10n.speciesFieldHelper,
-                                        onSelected: _onSpeciesSelected,
-                                        validator: (v) => v == null ||
-                                                v.trim().isEmpty
-                                            ? context.l10n.speciesRequired
-                                            : _selectedSpeciesId == null &&
-                                                    _newSpecies == null
-                                                ? context.l10n
-                                                    .selectSpeciesFromList
-                                                : null,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 4),
-                                      child: IconButton.filled(
-                                        icon: const Icon(
-                                            Icons.add_circle_outline),
-                                        tooltip: context.l10n.newSpecies,
-                                        style: IconButton.styleFrom(
-                                          backgroundColor:
-                                              context.glass.tint(0.1),
-                                          foregroundColor: context.glass.fg,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                        ),
-                                        onPressed: _createCustomSpecies,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (_newSpecies is StarterSpeciesOption) ...[
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    context.l10n.speciesSuggestionsOnPlant(
-                                        _newSpecies!.popularName),
-                                    style: TextStyle(
-                                        color: context.glass.fgMuted,
-                                        fontSize: 13),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _GlassCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _SectionTitle(context.l10n.sectionCare),
-                                const SizedBox(height: 12),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: SoilSelectionField(
-                                        selectedSoil: [
-                                          ...soils,
-                                          if (_pickedSoil != null) _pickedSoil!,
-                                        ]
-                                            .where(
-                                                (s) => s.id == _selectedSoilId)
-                                            .firstOrNull,
-                                        emptyLabel: context.l10n.dontKnow,
-                                        isRecommended: _isSoilAutoFilled,
-                                        onSoilSelected: _onSoilPicked,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 4),
-                                      child: IconButton.filled(
-                                        icon: const Icon(Icons.add_circle_outline),
-                                        tooltip: context.l10n.newSoilType,
-                                        style: IconButton.styleFrom(
-                                          backgroundColor:
-                                              context.glass.tint(0.1),
-                                          foregroundColor: context.glass.fg,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                        ),
-                                        onPressed: _createSoil,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-                                TextFormField(
-                                  controller: _frequencyCtrl,
-                                  textInputAction: TextInputAction.done,
-                                  style: TextStyle(color: context.glass.fg),
-                                  decoration: InputDecoration(
-                                    labelText:
-                                        '${context.l10n.irrigationFrequencyLabel}${_isFrequencyAutoFilled ? ' ${context.l10n.recommendedSuffix}' : ''}',
-                                    hintText: context.l10n.optional,
-                                    helperText:
-                                        context.l10n.irrigationFrequencyHelper,
-                                    helperMaxLines: 2,
-                                    prefixIcon:
-                                        const Icon(Icons.opacity_outlined),
-                                  ),
-                                  onChanged: (_) {
-                                    if (_isFrequencyAutoFilled) {
-                                      setState(
-                                          () => _isFrequencyAutoFilled = false);
-                                    }
-                                  },
-                                  keyboardType: TextInputType.number,
-                                  validator: (v) {
-                                    if (v == null || v.trim().isEmpty) {
-                                      return null;
-                                    }
-                                    final n = int.tryParse(v);
-                                    if (n == null || n <= 0) {
-                                      return context.l10n.positiveNumberRequired;
-                                    }
-                                    return null;
-                                  },
-                                ),
-                                ValueListenableBuilder(
-                                  valueListenable: _frequencyCtrl,
-                                  builder: (context, value, _) => value.text
-                                          .trim()
-                                          .isNotEmpty
-                                      ? const SizedBox.shrink()
-                                      : Padding(
-                                          padding:
-                                              const EdgeInsets.only(top: 12),
-                                          child: FrequencyQuickPicks(
-                                            speciesDays: species
-                                                .where((s) =>
-                                                    s.id == _selectedSpeciesId)
-                                                .firstOrNull
-                                                ?.defaultIrrigationFrequencyDays,
-                                            onPicked: (days) => _frequencyCtrl
-                                                .text = '$days',
-                                          ),
-                                        ),
-                                ),
-                                if (!_isEditing) ...[
-                                  const SizedBox(height: 16),
-                                  LastWateringField(
-                                    value: _lastWatering,
-                                    onChanged: (date) =>
-                                        setState(() => _lastWatering = date),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _GlassCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _SectionTitle(context.l10n.sectionDetails),
-                                const SizedBox(height: 12),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Expanded(
-                                      child: DropdownButtonFormField<String>(
-                                        // ignore: deprecated_member_use
-                                        value: locations.any((l) =>
-                                                l.id == _selectedLocationId)
-                                            ? _selectedLocationId
-                                            : null,
-                                        isExpanded: true,
-                                        dropdownColor: context.glass.menu,
-                                        iconEnabledColor: context.glass.fgMuted,
-                                        style: TextStyle(
-                                            color: context.glass.fg),
-                                        decoration: InputDecoration(
-                                          labelText:
-                                              context.l10n.locationLabel,
-                                          prefixIcon: const Icon(
-                                              Icons.location_on_outlined),
-                                        ),
-                                        items: locations
-                                            .map((l) => DropdownMenuItem(
-                                                  value: l.id,
-                                                  child: Text(l.name),
-                                                ))
-                                            .toList(),
-                                        onChanged: (v) => setState(
-                                            () => _selectedLocationId = v),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    IconButton.filled(
-                                      icon: const Icon(
-                                          Icons.add_location_alt_outlined),
-                                      tooltip: context.l10n.newLocation,
-                                      style: IconButton.styleFrom(
-                                        backgroundColor:
-                                            context.glass.tint(0.1),
-                                        foregroundColor: context.glass.fg,
-                                      ),
-                                      onPressed: _createLocation,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                PotSelectionField(
-                                  selectedPot: pots
-                                      .where((p) => p.id == _selectedPotId)
-                                      .firstOrNull,
-                                  newPotDefaults: _selectedLocationId == null
-                                      ? null
-                                      : PotModel(
-                                          id: '',
-                                          name: '',
-                                          locationId: _selectedLocationId,
-                                          createdAt: DateTime.now(),
-                                        ),
-                                  onPotSelected: (pot) => setState(() {
-                                    _selectedPotId = pot?.id;
-                                    // The plant goes where its pot is; the
-                                    // location can still be changed after.
-                                    if (pot?.locationId != null) {
-                                      _selectedLocationId = pot!.locationId;
-                                    }
-                                  }),
-                                ),
-                                const SizedBox(height: 8),
-                                _DatePickerTile(
-                                  date: _acquisitionDate,
-                                  onTap: _pickDate,
-                                ),
-                                ..._parentField(context, plants),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-                          SizedBox(
-                            height: 56,
-                            child: FilledButton(
-                              onPressed: _saving ? null : _submit,
-                              style: FilledButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              child: _saving
-                                  ? SizedBox(
-                                      height: 24,
-                                      width: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: context.glass.fg,
-                                      ),
-                                    )
-                                  : Text(
-                                      _isEditing
-                                          ? context.l10n.saveChanges
-                                          : context.l10n.addPlant,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -907,41 +859,6 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
   }
 }
 
-ThemeData _darkFormTheme(BuildContext context) {
-  final base = Theme.of(context);
-  final primary = base.colorScheme.primary;
-  OutlineInputBorder border([Color? color]) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: color ?? context.glass.outline),
-      );
-
-  return base.copyWith(
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: context.glass.tint(0.05),
-      labelStyle: TextStyle(color: context.glass.fgMuted),
-      floatingLabelStyle: TextStyle(color: primary),
-      hintStyle: TextStyle(color: context.glass.fgAlpha(0.4)),
-      helperStyle: TextStyle(color: context.glass.fgSubtle),
-      prefixIconColor: context.glass.fgMuted,
-      suffixIconColor: context.glass.fgMuted,
-      iconColor: context.glass.fgMuted,
-      border: border(),
-      enabledBorder: border(),
-      focusedBorder: border(primary),
-      errorBorder: border(base.colorScheme.error),
-      focusedErrorBorder: border(base.colorScheme.error),
-      errorStyle: TextStyle(color: base.colorScheme.error),
-    ),
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: primary,
-      selectionColor: primary.withValues(alpha: 0.4),
-      selectionHandleColor: primary,
-    ),
-  );
-}
-
 class _SectionTitle extends StatelessWidget {
   final String text;
 
@@ -955,31 +872,6 @@ class _SectionTitle extends StatelessWidget {
         color: context.glass.fg,
         fontSize: 18,
         fontWeight: FontWeight.bold,
-      ),
-    );
-  }
-}
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-
-  const _GlassCard({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.glass.scrim(0.3),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.glass.tint(0.1)),
-          ),
-          child: child,
-        ),
       ),
     );
   }

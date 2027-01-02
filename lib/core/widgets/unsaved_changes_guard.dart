@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import 'screen_shortcuts.dart';
 
 /// Asks before leaving a form with unsaved changes.
 ///
@@ -26,6 +28,7 @@ class UnsavedChangesGuard extends StatefulWidget {
     required this.hasChanges,
     this.listenable,
     this.saving = false,
+    this.onSave,
     required this.child,
   });
 
@@ -35,6 +38,9 @@ class UnsavedChangesGuard extends StatefulWidget {
   /// While saving, going back is ignored: the form closes itself once the
   /// save ends, and a dialog on top of it would be closed in its place.
   final bool saving;
+
+  /// The form's save action, also run by Ctrl+S (not while [saving]).
+  final VoidCallback? onSave;
 
   final Widget child;
 
@@ -91,11 +97,18 @@ class _UnsavedChangesGuardState extends State<UnsavedChangesGuard> {
   @override
   Widget build(BuildContext context) {
     final listenable = widget.listenable;
-    if (listenable == null) return _guard(context, widget.child);
+    final child = ScreenShortcuts(
+      bindings: {
+        commandShortcut(LogicalKeyboardKey.keyS):
+            widget.saving ? null : widget.onSave,
+      },
+      child: widget.child,
+    );
+    if (listenable == null) return _guard(context, child);
     return ListenableBuilder(
       listenable: listenable,
       builder: _guard,
-      child: widget.child,
+      child: child,
     );
   }
 

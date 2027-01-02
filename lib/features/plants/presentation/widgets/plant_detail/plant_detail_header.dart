@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/utils/photo_cache_width.dart';
 import '../../../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../../entries/presentation/providers/entries_providers.dart';
 import '../../../domain/plant_model.dart';
@@ -131,6 +132,7 @@ class _PlantPhoto extends StatelessWidget {
                   child: Image.file(
                     File(photoPath),
                     fit: BoxFit.cover,
+                    cacheWidth: photoCacheWidth(context, 120),
                     excludeFromSemantics: true,
                     errorBuilder: (_, __, ___) => _PhotoPlaceholder(),
                   ),

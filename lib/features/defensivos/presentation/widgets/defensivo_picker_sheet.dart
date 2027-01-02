@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/error_state.dart';
 import '../../domain/defensivo_model.dart';
+import '../providers/defensivos_providers.dart';
 import '../providers/defensivos_search_providers.dart';
 import '../screens/add_edit_defensivo_screen.dart';
 import '../../../../core/theme/glass_colors.dart';
@@ -97,14 +99,13 @@ class _DefensivoPickerSheetState extends ConsumerState<DefensivoPickerSheet> {
               ),
               Expanded(
                 child: defensivosAsync.when(
+                  skipLoadingOnReload: true,
                   loading: () => Center(
                     child: CircularProgressIndicator(color: context.glass.fg),
                   ),
-                  error: (e, _) => Center(
-                    child: Text(
-                      context.l10n.errorGeneric('$e'),
-                      style: TextStyle(color: context.glass.fg),
-                    ),
+                  error: (e, _) => ErrorState(
+                    error: e,
+                    onRetry: () => ref.invalidate(defensivosNotifierProvider),
                   ),
                   data: (defensivos) {
                     return ListView.builder(

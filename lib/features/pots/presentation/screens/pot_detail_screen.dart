@@ -5,9 +5,14 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/glass_colors.dart';
 import '../../../../core/widgets/adaptive_layout.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../entries/presentation/watering_actions.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
+import '../../../labels/presentation/screens/plant_labels_screen.dart';
 import '../../../plants/domain/plant_model.dart';
+import '../../../plants/presentation/providers/garden_refresh.dart';
 import '../../../plants/presentation/screens/plant_detail_screen.dart';
 import '../../../plants/presentation/widgets/plant_short_code_text.dart';
 import '../../domain/pot_with_plants.dart';
@@ -29,7 +34,7 @@ class PotDetailScreen extends ConsumerWidget {
     final potAsync = ref.watch(potWithPlantsProvider(potId));
     final pot = potAsync.value;
 
-    return PotScreenScaffold(
+    return GlassScaffold(
       title: pot?.pot.name ?? l10n.potLabel,
       floatingActionButton: pot == null ? null : _PotEntryButton(pot: pot),
       actions: pot == null
@@ -56,6 +61,16 @@ class PotDetailScreen extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                icon: const Icon(Icons.qr_code_2),
+                tooltip: l10n.labelsGenerate,
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PlantLabelsScreen(potIds: [potId]),
+                  ),
+                ),
+              ),
+              IconButton(
                 icon: const Icon(Icons.delete_outline),
                 tooltip: l10n.delete,
                 onPressed: () async {
@@ -67,13 +82,11 @@ class PotDetailScreen extends ConsumerWidget {
               ),
             ],
       body: potAsync.when(
+        skipLoadingOnReload: true,
         loading: () => Center(
           child: CircularProgressIndicator(color: context.glass.fg),
         ),
-        error: (e, _) => Center(
-          child: Text(l10n.errorGeneric('$e'),
-              style: TextStyle(color: context.glass.fg)),
-        ),
+        error: (e, _) => ErrorState(error: e, onRetry: () => reloadGarden(ref)),
         data: (pot) => pot == null
             ? Center(
                 child: Text(l10n.noPotsFound,
@@ -100,7 +113,7 @@ class _PotDetailBody extends ConsumerWidget {
     );
 
     final info = <Widget>[
-      PotGlassCard(
+      GlassCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -110,12 +123,20 @@ class _PotDetailBody extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    pot.pot.kind.label(l10n),
-                    style: TextStyle(
-                        color: context.glass.fg,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          pot.pot.kind.label(l10n),
+                          style: TextStyle(
+                              color: context.glass.fg,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16),
+                        ),
+                      ),
+                      PlantShortCodeText(pot.pot.shortCode,
+                          color: context.glass.fgMuted),
+                    ],
                   ),
                   if (specs != null)
                     Text(specs, style: TextStyle(color: context.glass.fgMuted)),
@@ -165,7 +186,7 @@ class _PotDetailBody extends ConsumerWidget {
         ],
       ),
     ];
-    final plantsCard = PotGlassCard(
+    final plantsCard = GlassCard(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

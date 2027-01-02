@@ -10,6 +10,8 @@ import 'package:polypodium/features/locations/domain/location_model.dart';
 import 'package:polypodium/features/locations/presentation/providers/locations_providers.dart';
 import 'package:polypodium/features/plants/domain/plant_model.dart';
 import 'package:polypodium/features/plants/presentation/providers/plants_providers.dart';
+import 'package:polypodium/features/pots/domain/pot_model.dart';
+import 'package:polypodium/features/pots/presentation/providers/pots_providers.dart';
 import 'package:polypodium/features/species/domain/species_model.dart';
 import 'package:polypodium/features/species/presentation/providers/species_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
@@ -74,11 +76,24 @@ class _Locations extends LocationsNotifier {
       ]);
 }
 
+class _Pots extends PotsNotifier {
+  @override
+  Stream<List<PotModel>> build() => Stream.value([
+        PotModel(
+          id: '3f1c2b9e-pot',
+          name: 'Jardineira da sala',
+          diameterCm: 20,
+          locationId: 'l1',
+          createdAt: DateTime(2024),
+        ),
+      ]);
+}
+
 void main() {
   late _FakeOutput output;
 
   Future<void> pump(WidgetTester tester, List<String> plantIds,
-      {bool desktop = false}) async {
+      {bool desktop = false, List<String> potIds = const []}) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -88,13 +103,14 @@ void main() {
         plantsNotifierProvider.overrideWith(_Plants.new),
         speciesNotifierProvider.overrideWith(_Species.new),
         locationsNotifierProvider.overrideWith(_Locations.new),
+        potsNotifierProvider.overrideWith(_Pots.new),
         labelPdfOutputProvider.overrideWithValue(output),
       ],
       child: MaterialApp(
         locale: const Locale('pt'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: PlantLabelsScreen(plantIds: plantIds),
+        home: PlantLabelsScreen(plantIds: plantIds, potIds: potIds),
       ),
     ));
     await tester.pumpAndSettle();
@@ -112,6 +128,26 @@ void main() {
     expect(find.text('Nephrolepis exaltata'), findsOneWidget);
     expect(find.text('Varanda'), findsOneWidget);
     expect(find.text('Desde 12/03/2024'), findsNothing);
+  });
+
+  testWidgets('labels a pot with a link to it', (tester) async {
+    await pump(tester, [], potIds: ['3f1c2b9e-pot']);
+
+    expect(find.text('1 etiqueta'), findsOneWidget);
+    final label = tester
+        .widget<PlantLabelPreview>(find.byType(PlantLabelPreview))
+        .label;
+    expect(label.nickname, 'Jardineira da sala');
+    expect(label.link, 'polypodium://pot/3f1c2b9e-pot');
+    expect(find.text('#3F1C2B'), findsOneWidget);
+    expect(find.textContaining('Vaso ·'), findsOneWidget);
+    expect(find.text('Varanda'), findsOneWidget);
+    // Pots have no acquisition date.
+    expect(find.text('Mostrar data de aquisição'), findsNothing);
+
+    await tester.tap(find.text('Imprimir'));
+    await tester.pumpAndSettle();
+    expect(output.printed, hasLength(1));
   });
 
   testWidgets('options change the preview and the page count', (tester) async {

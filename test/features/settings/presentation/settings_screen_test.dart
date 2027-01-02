@@ -112,6 +112,7 @@ void main() {
         serverWeatherEnabledProvider.overrideWith((ref) async => true),
         locationsNotifierProvider.overrideWith(_NoLocations.new),
         localWeatherRegionsProvider.overrideWith((ref) => Stream.value([])),
+        sharedPreferencesProvider.overrideWith((ref) => prefs),
         settingsRepositoryProvider.overrideWithValue(SettingsRepository(prefs)),
         plantsRepositoryProvider.overrideWithValue(plants),
         activeWorkspaceProvider.overrideWithValue(workspace),

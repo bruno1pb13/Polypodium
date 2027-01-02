@@ -199,7 +199,8 @@ void main() {
 
   group('from outside', () {
     void link(String uri) =>
-        AppLinkHandler(root, (_) async => null).handle(Uri.parse(uri));
+        AppLinkHandler(root, (_) async => null, (_) async => null)
+            .handle(Uri.parse(uri));
 
     testWidgets('the agenda link selects the agenda tab', (tester) async {
       await pump(tester);

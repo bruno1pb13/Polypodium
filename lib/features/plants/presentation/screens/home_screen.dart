@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/adaptive_layout.dart';
@@ -6,11 +7,16 @@ import '../../../../core/links/app_link_handler.dart';
 import '../../../../core/sync/auto_sync_controller.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_state.dart';
+import '../../../../core/widgets/glass_scaffold.dart';
+import '../../../../core/widgets/screen_shortcuts.dart';
 import '../../../entries/presentation/screens/add_entry_screen.dart';
 import '../../../entries/presentation/watering_actions.dart';
 import '../../../labels/data/label_scanner.dart';
 import '../../../labels/presentation/screens/plant_labels_screen.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
+import '../providers/garden_refresh.dart';
 import '../providers/plant_search_providers.dart';
 import '../providers/plant_selection_provider.dart';
 import '../providers/plants_providers.dart';
@@ -24,6 +30,7 @@ import '../widgets/plant_list_item.dart';
 import 'add_edit_plant_screen.dart';
 import 'plant_detail_screen.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../pots/presentation/providers/pots_providers.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -152,7 +159,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final code = await ref.read(labelScannerProvider).scan(context);
     if (code == null || !mounted) return;
     await openScannedLabel(
-        navigator, code, ref.read(plantsRepositoryProvider).getById);
+        navigator,
+        code,
+        ref.read(plantsRepositoryProvider).getById,
+        ref.read(potsRepositoryProvider).getById);
   }
 
   Future<void> _manualSync() async {
@@ -191,9 +201,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch(plantsWithSpeciesProvider).value?.isNotEmpty ?? false;
     final scanner = ref.watch(labelScannerProvider);
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      extendBodyBehindAppBar: true,
+    return GlassScaffold(
+      title: MediaQuery.sizeOf(context).width >= kWideBreakpoint
+          ? null
+          : context.l10n.navMyPlants,
+      actions: [
+        if (scanner.isSupported)
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            tooltip: context.l10n.labelScan,
+            onPressed: _scanLabel,
+          ),
+        if (workspace.isLoggedIn)
+          IconButton(
+            icon: syncState.isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.glass.fg,
+                    ),
+                  )
+                : const Icon(Icons.sync),
+            tooltip: context.l10n.syncNow,
+            onPressed: syncState.isLoading ? null : _manualSync,
+          ),
+      ],
       appBar: isSelectionMode
           ? AppBar(
               backgroundColor: Colors.black87,
@@ -242,204 +276,153 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             )
-          : AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              iconTheme: IconThemeData(color: context.glass.fg),
-              title: MediaQuery.sizeOf(context).width >= kWideBreakpoint
-                  ? null
-                  : Text(
-                      context.l10n.navMyPlants,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: context.glass.fg,
-                        shadows: [
-                          Shadow(
-                            color: context.glass.shadow(Colors.black45),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ),
-              actions: [
-                if (scanner.isSupported)
-                  IconButton(
-                    icon: const Icon(Icons.qr_code_scanner),
-                    tooltip: context.l10n.labelScan,
-                    onPressed: _scanLabel,
-                  ),
-                if (workspace.isLoggedIn)
-                  IconButton(
-                    icon: syncState.isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.glass.fg,
-                            ),
-                          )
-                        : const Icon(Icons.sync),
-                    tooltip: context.l10n.syncNow,
-                    onPressed: syncState.isLoading ? null : _manualSync,
-                  ),
+          : null,
+      bottomScrim: 0.2,
+      body: ScreenShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape):
+              isSelectionMode ? _clearSelection : null,
+        },
+        child: Column(
+          children: [
+            AppSearchBar<PlantSortOption>(
+              controller: _searchController,
+              hintText: context.l10n.searchPlantsHint,
+              onChanged: (value) {
+                ref.read(plantSearchQueryProvider.notifier).setQuery(value);
+              },
+              onSortSelected: (option) {
+                ref
+                    .read(plantSortOptionNotifierProvider.notifier)
+                    .setSortOption(option);
+              },
+              sortOptions: [
+                CheckedPopupMenuItem(
+                  value: PlantSortOption.wateringNeeds,
+                  checked: sort == PlantSortOption.wateringNeeds,
+                  child: Text(context.l10n.sortWateringNeeds),
+                ),
+                CheckedPopupMenuItem(
+                  value: PlantSortOption.nameAZ,
+                  checked: sort == PlantSortOption.nameAZ,
+                  child: Text(context.l10n.sortNameAZ),
+                ),
+                CheckedPopupMenuItem(
+                  value: PlantSortOption.nameZA,
+                  checked: sort == PlantSortOption.nameZA,
+                  child: Text(context.l10n.sortNameZA),
+                ),
+                CheckedPopupMenuItem(
+                  value: PlantSortOption.lastWatered,
+                  checked: sort == PlantSortOption.lastWatered,
+                  child: Text(context.l10n.sortLastWatered),
+                ),
+                CheckedPopupMenuItem(
+                  value: PlantSortOption.dateAdded,
+                  checked: sort == PlantSortOption.dateAdded,
+                  child: Text(context.l10n.sortDateAdded),
+                ),
+                const PopupMenuDivider(),
+                CheckedPopupMenuItem(
+                  checked: showArchived,
+                  onTap: () => ref
+                      .read(plantShowArchivedNotifierProvider.notifier)
+                      .toggle(),
+                  child: Text(context.l10n.showArchivedPlants),
+                ),
               ],
             ),
-      body: Stack(
-        children: [
-          // Background Image
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/background.png',
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-            ),
-          ),
-          // Gradient overlay for better readability - darkened at top
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.glass.scrim(0.5),
-                    Colors.transparent,
-                    context.glass.scrim(0.2),
-                  ],
+            if (hasAnyPlant) const PlantFilterBar(),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                color: Colors.white,
+                backgroundColor: Colors.black54,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: plantsAsync.when(
+                    skipLoadingOnReload: true,
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => ErrorState(
+                      error: e,
+                      onRetry: () => reloadGarden(ref),
+                    ),
+                    data: (plants) {
+                      if (plants.isEmpty) {
+                        if (_searchController.text.isNotEmpty || hasFilters) {
+                          return EmptyState.noMatches(
+                            context,
+                            title: hasFilters
+                                ? context.l10n.noPlantsMatchFilters
+                                : context.l10n.noPlantsFound,
+                            clearLabel: hasFilters
+                                ? context.l10n.clearSearchAndFilters
+                                : null,
+                            onClear: _clearSearchAndFilters,
+                          );
+                        }
+                        if (!showArchived && hasAnyPlant) {
+                          return EmptyState(
+                            icon: Icons.inventory_2_outlined,
+                            title: context.l10n.allPlantsArchived,
+                            message: context.l10n.allPlantsArchivedHint,
+                          );
+                        }
+                        return EmptyState(
+                          icon: Icons.local_florist_outlined,
+                          title: context.l10n.noPlantsRegistered,
+                          message: context.l10n.emptyPlantsMessage,
+                          actionLabel: context.l10n.addPlant,
+                          onAction: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const AddEditPlantScreen()),
+                          ),
+                        );
+                      }
+                      return AdaptiveListView.builder(
+                        key: const ValueKey('plants-list'),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 80),
+                        itemCount: plants.length,
+                        itemBuilder: (ctx, i) {
+                          final plantId = plants[i].plant.id;
+                          return PlantListItem(
+                            plantWithSpecies: plants[i],
+                            isSelectionMode: isSelectionMode,
+                            isSelected: selectedIds.contains(plantId),
+                            onStartSelection: () => ref
+                                .read(plantSelectionProvider.notifier)
+                                .state = {plantId},
+                            onToggleSelect: () {
+                              final current = Set<String>.from(selectedIds);
+                              if (!current.remove(plantId)) {
+                                current.add(plantId);
+                              }
+                              ref
+                                  .read(plantSelectionProvider.notifier)
+                                  .state = current;
+                            },
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PlantDetailScreen(plantId: plantId),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                AppSearchBar<PlantSortOption>(
-                  controller: _searchController,
-                  hintText: context.l10n.searchPlantsHint,
-                  onChanged: (value) {
-                    ref.read(plantSearchQueryProvider.notifier).setQuery(value);
-                  },
-                  onSortSelected: (option) {
-                    ref
-                        .read(plantSortOptionNotifierProvider.notifier)
-                        .setSortOption(option);
-                  },
-                  sortOptions: [
-                    CheckedPopupMenuItem(
-                      value: PlantSortOption.wateringNeeds,
-                      checked: sort == PlantSortOption.wateringNeeds,
-                      child: Text(context.l10n.sortWateringNeeds),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: PlantSortOption.nameAZ,
-                      checked: sort == PlantSortOption.nameAZ,
-                      child: Text(context.l10n.sortNameAZ),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: PlantSortOption.nameZA,
-                      checked: sort == PlantSortOption.nameZA,
-                      child: Text(context.l10n.sortNameZA),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: PlantSortOption.lastWatered,
-                      checked: sort == PlantSortOption.lastWatered,
-                      child: Text(context.l10n.sortLastWatered),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: PlantSortOption.dateAdded,
-                      checked: sort == PlantSortOption.dateAdded,
-                      child: Text(context.l10n.sortDateAdded),
-                    ),
-                    const PopupMenuDivider(),
-                    CheckedPopupMenuItem(
-                      checked: showArchived,
-                      onTap: () => ref
-                          .read(plantShowArchivedNotifierProvider.notifier)
-                          .toggle(),
-                      child: Text(context.l10n.showArchivedPlants),
-                    ),
-                  ],
-                ),
-                if (hasAnyPlant) const PlantFilterBar(),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _refresh,
-                    color: Colors.white,
-                    backgroundColor: Colors.black54,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      child: plantsAsync.when(
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (e, _) => Center(
-                            child: Text(context.l10n.errorLoadingPlants('$e'),
-                                style: TextStyle(color: context.glass.fg))),
-                        data: (plants) {
-                          if (plants.isEmpty) {
-                            return LayoutBuilder(
-                              builder: (_, constraints) =>
-                                  SingleChildScrollView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                child: SizedBox(
-                                  height: constraints.maxHeight,
-                                  child: _searchController.text.isNotEmpty ||
-                                          hasFilters
-                                      ? _NoMatchesState(
-                                          hasFilters: hasFilters,
-                                          onClear: _clearSearchAndFilters,
-                                        )
-                                      : !showArchived && hasAnyPlant
-                                          ? const _AllArchivedState()
-                                          : const _EmptyState(),
-                                ),
-                              ),
-                            );
-                          }
-                          return AdaptiveListView.builder(
-                            key: const ValueKey('plants-list'),
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.only(bottom: 80),
-                            itemCount: plants.length,
-                            itemBuilder: (ctx, i) {
-                              final plantId = plants[i].plant.id;
-                              return PlantListItem(
-                                plantWithSpecies: plants[i],
-                                isSelectionMode: isSelectionMode,
-                                isSelected: selectedIds.contains(plantId),
-                                onStartSelection: () => ref
-                                    .read(plantSelectionProvider.notifier)
-                                    .state = {plantId},
-                                onToggleSelect: () {
-                                  final current = Set<String>.from(selectedIds);
-                                  if (!current.remove(plantId)) {
-                                    current.add(plantId);
-                                  }
-                                  ref
-                                      .read(plantSelectionProvider.notifier)
-                                      .state = current;
-                                },
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        PlantDetailScreen(plantId: plantId),
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: isSelectionMode
           ? null
@@ -456,95 +439,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 enum _DeleteChoice { archive, delete }
-
-/// Shown when plants exist but none is active and archived ones are hidden.
-class _AllArchivedState extends StatelessWidget {
-  const _AllArchivedState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.inventory_2_outlined,
-                size: 64, color: context.glass.tint(0.4)),
-            const SizedBox(height: 16),
-            Text(context.l10n.allPlantsArchived,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.glass.fg, fontSize: 16)),
-            const SizedBox(height: 8),
-            Text(context.l10n.allPlantsArchivedHint,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: context.glass.fgMuted)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Shown when the search or the filters leave no plant to list.
-class _NoMatchesState extends StatelessWidget {
-  const _NoMatchesState({required this.hasFilters, required this.onClear});
-
-  final bool hasFilters;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.search_off, size: 64, color: context.glass.tint(0.4)),
-            const SizedBox(height: 16),
-            Text(hasFilters ? l10n.noPlantsMatchFilters : l10n.noPlantsFound,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.glass.fg, fontSize: 16)),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: onClear,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.glass.fg,
-                side: BorderSide(color: context.glass.outline),
-                minimumSize: const Size(48, 48),
-              ),
-              child: Text(hasFilters
-                  ? l10n.clearSearchAndFilters
-                  : l10n.clearSearch),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.local_florist_outlined,
-              size: 64, color: context.glass.tint(0.4)),
-          const SizedBox(height: 16),
-          Text(context.l10n.noPlantsRegistered,
-              style: TextStyle(color: context.glass.fg, fontSize: 16)),
-          const SizedBox(height: 8),
-          Text(context.l10n.tapToAddFirstPlant,
-              style: TextStyle(fontSize: 13, color: context.glass.fgMuted)),
-        ],
-      ),
-    );
-  }
-}

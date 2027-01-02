@@ -42,13 +42,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Plant labels (polypodium://plant/<id>) scanned with the system
-                 camera open the plant. Links reach Dart through app_links. -->
+            <!-- Plant and pot labels (polypodium://plant/<id>, pot/<id>) scanned
+                 with the system camera open the plant or pot. Links reach Dart through app_links. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="polypodium" android:host="plant" />
+                <data android:scheme="polypodium" android:host="pot" />
             </intent-filter>
             <!-- app_links handles the links; Flutter's own deep linking would
                  also push them as routes. -->

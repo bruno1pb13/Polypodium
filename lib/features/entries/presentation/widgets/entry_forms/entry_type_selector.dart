@@ -4,6 +4,7 @@ import '../../../../../core/enums.dart';
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/widgets/emoji_text.dart';
 import '../../../../../core/theme/glass_colors.dart';
+import 'entry_choice_chip.dart';
 
 /// Choice chips of the entry types that can be created by hand.
 class EntryTypeSelector extends StatelessWidget {
@@ -42,26 +43,10 @@ class EntryTypeSelector extends StatelessWidget {
               .where((t) => allowedTypes?.contains(t) ?? true)
               .map((t) {
             final selected = t == selectedType;
-            return ChoiceChip(
+            return EntryChoiceChip(
               label: EmojiText(t.emoji, t.label(context.l10n)),
               selected: selected,
-              onSelected: (_) => onSelected(t),
-              backgroundColor: context.glass.scrim(0.2),
-              selectedColor: Theme.of(context).colorScheme.primary,
-              showCheckmark: false,
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : context.glass.fgMuted,
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(
-                  color: selected
-                      ? context.glass.tint(0.3)
-                      : context.glass.tint(0.12),
-                ),
-              ),
+              onSelected: () => onSelected(t),
             );
           }).toList(),
         ),

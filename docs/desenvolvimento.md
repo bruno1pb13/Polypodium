@@ -56,7 +56,7 @@ O snapshot guarda o dia em que foi calculado. A atualização periódica do widg
 
 "Gerar etiquetas" (no detalhe da planta e no modo de seleção da Home) monta um PDF A4 com uma etiqueta por planta — QR code, apelido, nome popular e científico e, opcionalmente, localização e data de aquisição — em dois formatos de folha: 3 × 8 (70 × 37 mm) ou 2 × 5 (99 × 57 mm). O PDF é gerado em Dart puro (`buildLabelsPdf`, pacote `pdf`) com as fontes embutidas do PDF (Helvetica, Latin-1): acentos saem normalmente, emojis e outros alfabetos são omitidos. "Imprimir" abre o diálogo de impressão do sistema (`printing`); o PDF também pode ser compartilhado (Android/iOS) ou salvo (desktop).
 
-O QR code guarda `polypodium://plant/<id da planta>`. Todos os links `polypodium://` (do widget e das etiquetas) passam pelo mesmo parser, `AppLink.parse`.
+O QR code guarda `polypodium://plant/<id da planta>`. Vasos também têm etiqueta (no detalhe do vaso), com `polypodium://pot/<id do vaso>` e o código curto. Todos os links `polypodium://` (do widget e das etiquetas) passam pelo mesmo parser, `AppLink.parse`.
 
 "Escanear etiqueta", no topo da Home, abre a câmera (`mobile_scanner`, só Android, iOS e macOS — no Windows e no Linux a ação não aparece) e abre a planta lida. A planta é procurada no workspace ativo; se não existir ali (ou foi excluída), o app avisa "Planta não encontrada neste espaço".
 

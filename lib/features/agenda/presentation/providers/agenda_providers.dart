@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../../core/diagnostics/app_log.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../plants/presentation/providers/plants_providers.dart';
 import '../../../reminders/presentation/providers/reminders_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
@@ -9,6 +13,13 @@ import '../../domain/agenda_postponements.dart';
 import '../../domain/agenda_task.dart';
 
 part 'agenda_providers.g.dart';
+
+/// Makes the scheduled notifications follow the postponements.
+final agendaRescheduleProvider = Provider<Future<void> Function()>((ref) =>
+    () async {
+      if (!NotificationService.supportsScheduling) return;
+      await ref.read(plantsRepositoryProvider).rescheduleNotifications();
+    });
 
 /// Tasks the user put off on this device.
 class AgendaPostponementsNotifier extends Notifier<AgendaPostponements> {
@@ -36,8 +47,20 @@ class AgendaPostponementsNotifier extends Notifier<AgendaPostponements> {
   /// Also how a change is undone, with the state from before it.
   void replace(AgendaPostponements postponements) {
     state = postponements;
-    final prefs = ref.read(sharedPreferencesProvider).value;
-    if (prefs != null) AgendaPostponementsStore(prefs).save(postponements);
+    unawaited(_saveAndReschedule(postponements));
+  }
+
+  Future<void> _saveAndReschedule(AgendaPostponements postponements) async {
+    final reschedule = ref.read(agendaRescheduleProvider);
+    try {
+      final prefs = await ref.read(sharedPreferencesProvider.future);
+      // The schedule reads them back from the preferences.
+      await AgendaPostponementsStore(prefs).save(postponements);
+      await reschedule();
+    } catch (e, st) {
+      AppLog.instance
+          .write('Agenda', 'postponement not saved', error: e, stack: st);
+    }
   }
 
   void _move(Iterable<AgendaTask> tasks, int Function(AgendaTask) days) =>

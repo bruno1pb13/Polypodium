@@ -8,6 +8,8 @@ import '../../../../core/enums.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_state.dart';
 import '../../../plants/presentation/screens/plant_group_screen.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../weather/presentation/providers/weather_providers.dart';
@@ -126,33 +128,34 @@ class _LocationsListScreenState extends ConsumerState<LocationsListScreen> {
                     color: Colors.white,
                     backgroundColor: Colors.black54,
                     child: locationsAsync.when(
+                      skipLoadingOnReload: true,
                       loading: () => Center(
                         child:
                             CircularProgressIndicator(color: context.glass.fg),
                       ),
-                      error: (e, _) => Center(
-                        child: Text(
-                          context.l10n.errorGeneric('$e'),
-                          style: TextStyle(color: context.glass.fg),
-                        ),
-                      ),
+                      error: (e, _) => ErrorState(error: e, onRetry: _refresh),
                       data: (locations) {
                         if (locations.isEmpty) {
-                          return LayoutBuilder(
-                            builder: (_, constraints) => SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              child: SizedBox(
-                                height: constraints.maxHeight,
-                                child: _searchController.text.isNotEmpty
-                                    ? Center(
-                                        child: Text(
-                                            context.l10n.noLocationsFound,
-                                            style: TextStyle(
-                                                color: context.glass.fg)))
-                                    : const _EmptyState(),
-                              ),
-                            ),
-                          );
+                          return _searchController.text.isNotEmpty
+                              ? EmptyState.noMatches(
+                                  context,
+                                  title: context.l10n.noLocationsFound,
+                                  onClear: () {
+                                    _searchController.clear();
+                                    ref.read(locationSearchQueryProvider.notifier).setQuery('');
+                                  },
+                                )
+                              : EmptyState(
+                                  icon: Icons.location_on_outlined,
+                                  title: context.l10n.noLocationsRegistered,
+                                  message: context.l10n.emptyLocationsMessage,
+                                  actionLabel: context.l10n.addLocation,
+                                  onAction: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const AddEditLocationScreen()),
+                                  ),
+                                );
                         }
                         return AdaptiveListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -372,36 +375,6 @@ class _LocationListItem extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.location_on_outlined,
-            size: 64,
-            color: context.glass.tint(0.4),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.noLocationsRegistered,
-            style: TextStyle(color: context.glass.fg, fontSize: 16),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.tapToAddLocation,
-            style: TextStyle(fontSize: 13, color: context.glass.fgMuted),
-          ),
-        ],
       ),
     );
   }

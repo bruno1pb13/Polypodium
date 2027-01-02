@@ -7,6 +7,14 @@ O que muda para quem usa o app, versão por versão. Versões anteriores estão 
 
 ### Novo
 
+- **Navegação nova no celular**: uma barra embaixo leva a Início, Plantas, Agenda e Mais, e os cadastros ficam juntos num só lugar. Cada aba lembra onde você estava.
+- **"+" do painel** registra um cuidado ou cria uma planta.
+- **Tela do jardim** com membros, sincronização e conta. Dá para trocar a senha e sair de todos os aparelhos (precisa do servidor atualizado).
+- **Quem fez cada registro** aparece na linha do tempo dos jardins compartilhados.
+- **Etiquetas com QR também para vasos**.
+- **Exportar o diário** de uma planta em PDF ou CSV.
+- **Lembrete de backup** quando faz tempo que você não guarda uma cópia.
+- **Atalhos de teclado no computador**: Ctrl+F para buscar, Ctrl+S para salvar e Esc para voltar, além do menu do botão direito.
 - **Agenda**: dá para adiar ou pular um cuidado, agrupar por local e marcar vários de uma vez.
 - **Lembretes no Linux e no Windows**, enquanto o app estiver aberto. As configurações mostram se os lembretes estão mesmo funcionando e o que fazer quando o sistema os bloqueia.
 - **Registro de floração** no diário, com a fase das flores e os meses em que a planta já floresceu.
@@ -26,6 +34,9 @@ O que muda para quem usa o app, versão por versão. Versões anteriores estão 
 
 ### Corrigido
 
+- Notificações e painel não cobram mais uma tarefa que você adiou ou pulou.
+- Telas com erro explicam o que houve e têm "Tentar de novo".
+- Textos e etiquetas mais legíveis nos temas claro e escuro.
 - O histórico de registros deixou de ser apagado depois de 30 por planta.
 - Uma limpeza automática podia apagar fotos em uso. Ela foi removida: o app não apaga fotos sem você pedir.
 - Uma foto com problema não trava mais a sincronização; o app tenta de novo depois.

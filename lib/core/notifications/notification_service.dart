@@ -17,7 +17,10 @@ import '../database/app_database.dart';
 import '../diagnostics/app_log.dart';
 import '../enums.dart';
 import '../storage/photo_storage.dart';
+import '../../features/agenda/data/agenda_postponements_store.dart';
 import '../../features/agenda/data/home_widget_service.dart';
+import '../../features/agenda/domain/agenda_postponements.dart';
+import '../../features/agenda/domain/agenda_task.dart';
 import '../../features/entries/data/entries_repository.dart';
 import '../../features/entries/domain/entry_model.dart';
 import '../../features/plants/data/plants_repository.dart';
@@ -399,21 +402,28 @@ class NotificationService implements INotificationService {
     await prefs.reload();
     final isEnabled = enabled ?? (prefs.getBool(_enabledKey) ?? true);
     final now = tz.TZDateTime.now(tz.local);
+    final postponements = AgendaPostponementsStore(prefs).load();
 
     final byId = {for (final item in plants) item.plant.id: item};
     final careDue = {
       for (final r in reminders)
         if (r.plant.isActive &&
             r.status.reminder.enabled &&
-            r.status.isDue(now.toLocal()))
+            r.status.isDue(now.toLocal()) &&
+            !postponements.isPutOff(_careKey(r), r.status.lastDoneAt, now))
           (r.plant.id, r.entryType): r.plant,
     };
     PlantModel? stillDue(ReminderKind kind, EntryType? type, String id) =>
         switch (kind) {
-          ReminderKind.irrigation when byId[id]?.needsWatering ?? false =>
+          ReminderKind.irrigation
+              when (byId[id]?.needsWatering ?? false) &&
+                  !postponements.isPutOff(_irrigationKey(id),
+                      byId[id]!.plant.lastIrrigatedAt, now) =>
             byId[id]!.plant,
           ReminderKind.pesticide
-              when byId[id]?.needsPesticideReapplication ?? false =>
+              when (byId[id]?.needsPesticideReapplication ?? false) &&
+                  !postponements.isPutOff(_pesticideKey(id),
+                      byId[id]!.plant.lastPesticideAppliedAt, now) =>
             byId[id]!.plant,
           ReminderKind.care => careDue[(id, type)],
           _ => null,
@@ -424,7 +434,7 @@ class NotificationService implements INotificationService {
       !isEnabled
           ? const []
           : [
-              ..._plannedReminders(plants, reminders, now,
+              ..._plannedReminders(plants, reminders, postponements, now,
                   timeMinutes: prefs.getInt(_timeKey) ?? defaultTimeMinutes),
               ...await _snoozedReminders(
                   ReminderSnoozeStore(prefs), now, stillDue),
@@ -452,6 +462,7 @@ class NotificationService implements INotificationService {
   static List<ScheduledReminder> _plannedReminders(
     List<PlantWithSpecies> plants,
     List<PlantReminder> reminders,
+    AgendaPostponements postponements,
     tz.TZDateTime now, {
     required int timeMinutes,
   }) {
@@ -463,7 +474,7 @@ class NotificationService implements INotificationService {
     return [
       for (final MapEntry(key: date, value: due) in groupPlantsByDueDate(
               plants, now.toLocal(),
-              hour: hour, minute: minute)
+              hour: hour, minute: minute, postponements: postponements)
           .entries)
         ScheduledReminder(
           kind: ReminderKind.irrigation,
@@ -473,7 +484,7 @@ class NotificationService implements INotificationService {
         ),
       for (final MapEntry(key: date, value: due)
           in groupPlantsByPesticideDueDate(plants, now.toLocal(),
-                  hour: hour, minute: minute)
+                  hour: hour, minute: minute, postponements: postponements)
               .entries)
         ScheduledReminder(
           kind: ReminderKind.pesticide,
@@ -483,7 +494,7 @@ class NotificationService implements INotificationService {
         ),
       for (final MapEntry(key: (:date, :type), value: due)
           in groupRemindersByDueDate(reminders, now.toLocal(),
-                  hour: hour, minute: minute)
+                  hour: hour, minute: minute, postponements: postponements)
               .entries)
         ScheduledReminder(
           kind: ReminderKind.care,
@@ -880,6 +891,7 @@ class NotificationService implements INotificationService {
     DateTime now, {
     int hour = 9,
     int minute = 0,
+    AgendaPostponements postponements = const AgendaPostponements(),
   }) {
     final groups = <DateTime, List<PlantModel>>{};
     for (final item in plants) {
@@ -888,9 +900,12 @@ class NotificationService implements INotificationService {
       final frequencyDays = item.scheduledFrequencyDays;
       if (frequencyDays == null) continue;
 
-      final scheduled = computeNextIrrigationDate(
-          item.plant.lastIrrigatedAt, frequencyDays, now,
-          hour: hour, minute: minute);
+      final scheduled = _putOff(
+          computeNextIrrigationDate(
+              item.plant.lastIrrigatedAt, frequencyDays, now,
+              hour: hour, minute: minute),
+          postponements.untilOf(
+              _irrigationKey(item.plant.id), item.plant.lastIrrigatedAt));
       final date = DateTime(scheduled.year, scheduled.month, scheduled.day);
       groups.putIfAbsent(date, () => []).add(item.plant);
     }
@@ -907,6 +922,7 @@ class NotificationService implements INotificationService {
     DateTime now, {
     int hour = 9,
     int minute = 0,
+    AgendaPostponements postponements = const AgendaPostponements(),
   }) {
     final groups = <DateTime, List<PlantModel>>{};
     for (final item in plants) {
@@ -915,9 +931,10 @@ class NotificationService implements INotificationService {
       final lastApplied = item.plant.lastPesticideAppliedAt;
       if (frequencyDays == null || lastApplied == null) continue;
 
-      final scheduled = computeNextIrrigationDate(
-          lastApplied, frequencyDays, now,
-          hour: hour, minute: minute);
+      final scheduled = _putOff(
+          computeNextIrrigationDate(lastApplied, frequencyDays, now,
+              hour: hour, minute: minute),
+          postponements.untilOf(_pesticideKey(item.plant.id), lastApplied));
       final date = DateTime(scheduled.year, scheduled.month, scheduled.day);
       groups.putIfAbsent(date, () => []).add(item.plant);
     }
@@ -936,14 +953,16 @@ class NotificationService implements INotificationService {
     DateTime now, {
     int hour = 9,
     int minute = 0,
+    AgendaPostponements postponements = const AgendaPostponements(),
   }) {
     final groups = <({DateTime date, EntryType type}), List<PlantModel>>{};
     for (final item in reminders) {
       if (!item.plant.isActive || !item.status.reminder.enabled) continue;
 
-      final scheduled = computeNextIrrigationDate(
-          item.status.dueDate, 0, now,
-          hour: hour, minute: minute);
+      final scheduled = _putOff(
+          computeNextIrrigationDate(item.status.dueDate, 0, now,
+              hour: hour, minute: minute),
+          postponements.untilOf(_careKey(item), item.status.lastDoneAt));
       final key = (
         date: DateTime(scheduled.year, scheduled.month, scheduled.day),
         type: item.entryType,
@@ -953,6 +972,17 @@ class NotificationService implements INotificationService {
     }
     return groups;
   }
+
+  /// The later of [scheduled] and the day the task was put off [until].
+  static DateTime _putOff(DateTime scheduled, DateTime? until) =>
+      until != null && until.isAfter(scheduled) ? until : scheduled;
+
+  static String _irrigationKey(String plantId) => AgendaTask.keyOf(
+      plantId, AgendaTaskKind.irrigation, EntryType.irrigation);
+  static String _pesticideKey(String plantId) => AgendaTask.keyOf(
+      plantId, AgendaTaskKind.pesticide, EntryType.pesticide);
+  static String _careKey(PlantReminder reminder) => AgendaTask.keyOf(
+      reminder.plant.id, AgendaTaskKind.care, reminder.entryType);
 
   /// Deterministic id of the care reminder of [type] due on [date]; see
   /// [_careIdOffset] for the layout.

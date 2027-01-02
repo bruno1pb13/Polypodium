@@ -83,10 +83,12 @@ void main() {
   });
 
   test('a plant is healthy without pending water, pests or chlorosis', () {
+    final thirsty = plant('thirsty', wateredDaysAgo: 5);
     final o = build(
+      tasks: [task(thirsty, 2)],
       plants: [
         plant('ok'),
-        plant('thirsty', wateredDaysAgo: 5),
+        thirsty,
         plant('bugs'),
         plant('cured'),
         plant('yellow'),
@@ -107,6 +109,21 @@ void main() {
     expect(o.healthyRatio, closeTo(0.4, 1e-9));
     expect(o.spotlight.take(3).map((p) => p.plant.id),
         unorderedEquals(['thirsty', 'bugs', 'yellow']));
+  });
+
+  test('a watering put off in the agenda no longer counts', () {
+    final late = plant('late', wateredDaysAgo: 5);
+
+    // Moved within the agenda's horizon, or past it.
+    for (final tasks in [
+      [task(late, -2)],
+      <AgendaTask>[],
+    ]) {
+      final o = build(plants: [late], tasks: tasks);
+      expect(o.dueTasks, isEmpty);
+      expect(o.needsWaterCount, 0);
+      expect(o.healthyCount, 1);
+    }
   });
 
   test('an empty garden counts as fully healthy', () {

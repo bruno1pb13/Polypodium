@@ -233,4 +233,33 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('leaving with a photo picked asks first and drops its copy',
+      (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    picker.batches.add(['/pick/a.jpg']);
+    await tapButton(tester, 'Galeria');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Descartar alterações?'), findsOneWidget);
+    await tester.tap(find.text('Continuar editando'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 5'), findsOneWidget);
+    expect(storage.deleted, isEmpty);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+    expect(storage.deleted, ['/saved/1.jpg']);
+  });
+
+  testWidgets('an untouched new entry closes without asking', (tester) async {
+    await pump(tester, AddEntryScreen(plantId: 'p1'));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
 }
