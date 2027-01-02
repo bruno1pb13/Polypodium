@@ -9,6 +9,7 @@ import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/glass_form_theme.dart';
 import '../../../../core/widgets/glass_scaffold.dart';
 import '../../../../core/widgets/unsaved_changes_guard.dart';
+import '../../../locations/domain/location_model.dart';
 import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../domain/pot_model.dart';
 import '../providers/pots_providers.dart';
@@ -79,6 +80,7 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
         hasChanges: () => _snapshot() != _initial,
         listenable: Listenable.merge([_nameCtrl, _diameterCtrl, _notesCtrl]),
         saving: _saving,
+        onSave: _submit,
         child: _buildScreen(context),
       );
 
@@ -86,9 +88,7 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
     final l10n = context.l10n;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final locations = ref.watch(locationsNotifierProvider).value ?? const [];
-    // A location that was deleted meanwhile can't stay selected.
-    final locationId =
-        locations.any((l) => l.id == _locationId) ? _locationId : null;
+    final locationId = _validLocationId(locations);
     final labelStyle = TextStyle(color: context.glass.fgMuted, fontSize: 13);
 
     return GlassScaffold(
@@ -201,7 +201,7 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
               SizedBox(
                 height: 56,
                 child: FilledButton(
-                  onPressed: _saving ? null : () => _submit(locationId),
+                  onPressed: _saving ? null : _submit,
                   style: FilledButton.styleFrom(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -232,7 +232,13 @@ class _AddEditPotScreenState extends ConsumerState<AddEditPotScreen> {
     );
   }
 
-  Future<void> _submit(String? locationId) async {
+  /// A location that was deleted meanwhile can't stay selected.
+  String? _validLocationId(List<LocationModel> locations) =>
+      locations.any((l) => l.id == _locationId) ? _locationId : null;
+
+  Future<void> _submit() async {
+    final locationId = _validLocationId(
+        ref.read(locationsNotifierProvider).value ?? const []);
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {

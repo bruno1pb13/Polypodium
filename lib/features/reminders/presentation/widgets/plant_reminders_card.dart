@@ -386,6 +386,7 @@ class _ReminderDialogState extends ConsumerState<ReminderDialog> {
   Widget build(BuildContext context) => UnsavedChangesGuard(
         hasChanges: () => _hasChanges,
         listenable: _interval,
+        onSave: _save,
         child: _buildDialog(context),
       );
 

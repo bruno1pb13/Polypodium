@@ -62,6 +62,24 @@ class PlantListItem extends ConsumerWidget {
       }
     }
 
+    /// The "⋮" menu where the mouse is.
+    Future<void> showMenuAt(Offset position) async {
+      final overlay =
+          Overlay.of(context).context.findRenderObject()! as RenderBox;
+      final action = await showMenu<PlantMenuAction>(
+        context: context,
+        position: RelativeRect.fromRect(
+          overlay.globalToLocal(position) & Size.zero,
+          Offset.zero & overlay.size,
+        ),
+        items: plantMenuItems(context.l10n, pws.plant,
+            canSelect: onStartSelection != null),
+      );
+      if (action == null || !context.mounted) return;
+      runPlantMenuAction(context, ref, pws.plant, action,
+          onSelect: onStartSelection);
+    }
+
     final canSelect = isSelectionMode || onStartSelection != null;
     final menuColor = transparencyEnabled
         ? context.glass.fgMuted
@@ -74,6 +92,9 @@ class PlantListItem extends ConsumerWidget {
         child: InkWell(
           onTap: isSelectionMode ? onToggleSelect : onTap,
           onLongPress: isSelectionMode ? null : onStartSelection,
+          onSecondaryTapUp: isSelectionMode
+              ? null
+              : (details) => showMenuAt(details.globalPosition),
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: EdgeInsets.fromLTRB(

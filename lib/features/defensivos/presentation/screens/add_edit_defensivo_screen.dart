@@ -166,6 +166,7 @@ class _AddEditDefensivoScreenState
         _customCategoryCtrl,
       ]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }

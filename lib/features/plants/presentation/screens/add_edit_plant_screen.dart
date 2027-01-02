@@ -222,6 +222,7 @@ class _AddEditPlantScreenState extends ConsumerState<AddEditPlantScreen> {
       listenable: Listenable.merge(
           [_nicknameCtrl, _speciesSearchCtrl, _frequencyCtrl]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }

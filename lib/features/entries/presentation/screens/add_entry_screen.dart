@@ -168,6 +168,7 @@ class _AddEntryScreenState extends ConsumerState<AddEntryScreen> {
         listenable:
             Listenable.merge([_noteCtrl, _reminderCtrl, _data.typing]),
         saving: _saving,
+        onSave: _submit,
         child: _buildScreen(context),
       );
 

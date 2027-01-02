@@ -133,6 +133,7 @@ class _AddEditSoilScreenState extends ConsumerState<AddEditSoilScreen> {
       listenable:
           Listenable.merge([_nameCtrl, _compositionCtrl, _sourceCtrl]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }

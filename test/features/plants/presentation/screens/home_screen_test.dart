@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polypodium/core/enums.dart';
@@ -409,6 +411,26 @@ void main() {
       await openFilters(tester);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('Esc cancels the selection', (tester) async {
+    await pump(tester, [samambaia, anturio]);
+    await tester.longPress(find.text('Samambaia'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Selecionar todas'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Selecionar todas'), findsNothing);
+  });
+
+  testWidgets('a right click on a plant opens its menu', (tester) async {
+    await pump(tester, [samambaia, anturio]);
+    await tester.tap(find.text('Samambaia'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Selecionar'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Selecionar todas'), findsOneWidget);
   });
 
   testWidgets('each plant shows its short code next to the name',

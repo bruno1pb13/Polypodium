@@ -127,6 +127,7 @@ class _AddSpeciesScreenState extends ConsumerState<AddSpeciesScreen> {
       listenable: Listenable.merge(
           [_scientificCtrl, _popularCtrl, _frequencyCtrl, _careNotesCtrl]),
       saving: _saving,
+      onSave: _submit,
       child: _buildScreen(context),
     );
   }
