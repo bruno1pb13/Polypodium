@@ -14,6 +14,7 @@ import 'package:polypodium/core/widgets/unsaved_changes_guard.dart';
 import 'package:polypodium/features/activity/presentation/screens/activity_screen.dart';
 import 'package:polypodium/features/agenda/presentation/screens/agenda_screen.dart';
 import 'package:polypodium/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:polypodium/features/plants/presentation/screens/add_edit_plant_screen.dart';
 import 'package:polypodium/features/plants/presentation/screens/home_screen.dart';
 import 'package:polypodium/features/settings/presentation/providers/settings_providers.dart';
 import 'package:polypodium/features/settings/presentation/screens/settings_screen.dart';
@@ -187,6 +188,13 @@ void main() {
       await paintBackground(tester);
       await expectReadableText(tester);
     });
+  });
+
+  testWidgets('"+" goes straight to the new plant in an empty garden',
+      (tester) async {
+    await pump(tester);
+    await tap(tester, find.byType(FloatingActionButton));
+    expect(find.byType(AddEditPlantScreen), findsOneWidget);
   });
 
   group('from outside', () {

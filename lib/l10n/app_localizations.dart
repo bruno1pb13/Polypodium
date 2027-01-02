@@ -6631,6 +6631,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What your plants share: species, places, pots, soils and the products you use.'**
   String get navRegistersSubtitle;
+
+  /// No description provided for @dashboardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record care or add a plant'**
+  String get dashboardAdd;
+
+  /// No description provided for @dashboardRecordCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Record care'**
+  String get dashboardRecordCare;
+
+  /// No description provided for @dashboardRecordCareSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering, fertilizing, pruning and more, for one or more plants'**
+  String get dashboardRecordCareSubtitle;
+
+  /// No description provided for @dashboardNewPlantSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one more plant to the garden'**
+  String get dashboardNewPlantSubtitle;
+
+  /// No description provided for @dashboardPickPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Which plants?'**
+  String get dashboardPickPlants;
+
+  /// No description provided for @dashboardContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Pick the plants} =1{Continue with 1 plant} other{Continue with {count} plants}}'**
+  String dashboardContinueWith(int count);
 }
 
 class _AppLocalizationsDelegate

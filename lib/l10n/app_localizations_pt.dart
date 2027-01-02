@@ -4079,4 +4079,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get navRegistersSubtitle =>
       'O que as plantas têm em comum: a espécie, o lugar, o vaso, o solo e os produtos que você usa.';
+
+  @override
+  String get dashboardAdd => 'Registrar cuidado ou nova planta';
+
+  @override
+  String get dashboardRecordCare => 'Registrar cuidado';
+
+  @override
+  String get dashboardRecordCareSubtitle =>
+      'Rega, adubação, poda e outros, em uma ou mais plantas';
+
+  @override
+  String get dashboardNewPlantSubtitle => 'Cadastrar mais uma planta no jardim';
+
+  @override
+  String get dashboardPickPlants => 'Em quais plantas?';
+
+  @override
+  String dashboardContinueWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Continuar com $count plantas',
+      one: 'Continuar com 1 planta',
+      zero: 'Escolha as plantas',
+    );
+    return '$_temp0';
+  }
 }

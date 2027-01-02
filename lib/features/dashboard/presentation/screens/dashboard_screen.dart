@@ -14,6 +14,7 @@ import '../../../plants/presentation/screens/add_edit_plant_screen.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
 import '../../domain/garden_overview.dart';
 import '../providers/dashboard_providers.dart';
+import '../widgets/dashboard_add_actions.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/dashboard_care_cards.dart';
 import '../widgets/dashboard_garden_cards.dart';
@@ -67,11 +68,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
     }
   }
-
-  void _push(Widget screen) => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => screen),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +179,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.addPlant,
-        onPressed: () => _push(const AddEditPlantScreen()),
+        tooltip: hasAnyPlant ? context.l10n.dashboardAdd : context.l10n.addPlant,
+        onPressed: () => showDashboardAddActions(context, ref),
         child: const Icon(Icons.add),
       ),
     );

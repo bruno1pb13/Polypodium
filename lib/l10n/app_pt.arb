@@ -1088,5 +1088,11 @@
   "navPlants": "Plantas",
   "navMore": "Mais",
   "navRegisters": "Cadastros",
-  "navRegistersSubtitle": "O que as plantas têm em comum: a espécie, o lugar, o vaso, o solo e os produtos que você usa."
+  "navRegistersSubtitle": "O que as plantas têm em comum: a espécie, o lugar, o vaso, o solo e os produtos que você usa.",
+  "dashboardAdd": "Registrar cuidado ou nova planta",
+  "dashboardRecordCare": "Registrar cuidado",
+  "dashboardRecordCareSubtitle": "Rega, adubação, poda e outros, em uma ou mais plantas",
+  "dashboardNewPlantSubtitle": "Cadastrar mais uma planta no jardim",
+  "dashboardPickPlants": "Em quais plantas?",
+  "dashboardContinueWith": "{count, plural, =0{Escolha as plantas} =1{Continuar com 1 planta} other{Continuar com {count} plantas}}"
 }
