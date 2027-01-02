@@ -41,7 +41,7 @@ chmod +x build/Polypodium-x86_64.AppImage
 
 | Funcionalidade | Comportamento |
 |---|---|
-| Notificações de irrigação | Desabilitadas — não há daemon de background no desktop |
+| Lembretes de rega | Só com o app aberto — não há tarefa em segundo plano no desktop |
 | Geolocalização | Indisponível — `geolocator` não suporta Linux |
 | Escanear etiqueta | Indisponível — `mobile_scanner` não suporta Linux (gerar e imprimir etiquetas funciona) |
 | Sync com servidor | Funciona normalmente via HTTP |
@@ -63,7 +63,18 @@ Artefatos de saída:
 
 | Funcionalidade | Comportamento |
 |---|---|
-| Notificações de irrigação | Desabilitadas — `workmanager` não suporta Windows |
+| Lembretes de rega | Só com o app aberto — `workmanager` não suporta Windows |
 | Geolocalização | Funciona normalmente via Windows Location Services |
 | Escanear etiqueta | Indisponível — `mobile_scanner` não suporta Windows (gerar e imprimir etiquetas funciona) |
 | Sync com servidor | Funciona normalmente via HTTP |
+
+## Lançar uma versão
+
+1. Em `CHANGELOG.md`, troque `Unreleased` pelo número e pela data e abra uma seção `Unreleased` vazia.
+2. Confira se `pubspec.lock` aponta para uma tag publicada do `polypodium_core`, e não para um `pubspec_overrides.yaml` local.
+3. Com tudo no `master` e o CI verde, crie e envie a tag `vX.Y.Z` (ou `vX.Y.Z+BUILD`). A versão do `pubspec.yaml` é um marcador: o workflow usa a da tag.
+4. O `release.yml` roda a análise e os testes, compila e publica a release no GitHub com o APK, o AppImage e o ZIP do Windows.
+5. Baixe dos artefatos da execução o `aab` e o `windows-msix` e envie ao Play Console e ao Partner Center. Eles não vão para a release.
+6. Se a versão depende de algo novo no servidor, lance o servidor antes.
+
+Os nomes dos arquivos da release são os que o app procura para avisar de atualizações (`lib/core/updates/github_update_checker.dart`); não os mude.
