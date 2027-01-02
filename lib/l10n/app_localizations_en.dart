@@ -863,11 +863,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get irrigationRecorded => 'Watering recorded!';
 
   @override
-  String irrigationRecordError(String error) {
-    return 'Error recording watering: $error';
-  }
-
-  @override
   String get entriesTitle => 'Entries';
 
   @override
@@ -3226,7 +3221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationExposedToRainHint =>
-      'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering.';
+      'Plants here get rain (outdoors, uncovered). With the weather forecast on, rain can postpone their watering and the dashboard warns about strong cold and heat.';
 
   @override
   String get wateringRulesTitle => 'Weather-adjusted watering';
@@ -3237,10 +3232,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wateringRulesEnableSubtitle =>
       'Postpones watering when it rains on plants in locations exposed to rain, and brings it forward on hot days.';
-
-  @override
-  String get wateringRulesNeedsWeather =>
-      'Only works with weather forecasts on.';
 
   @override
   String get wateringRuleMinRain => 'Minimum rain';
@@ -4056,4 +4047,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bloomOutOfSeason => 'Here it happened at another time of year.';
+
+  @override
+  String get temperatureAlertTitle => 'Cold and heat in the next 48 hours';
+
+  @override
+  String temperatureAlertCold(String day, int degrees) {
+    return '$day: low of $degrees °C';
+  }
+
+  @override
+  String temperatureAlertHeat(String day, int degrees) {
+    return '$day: high of $degrees °C';
+  }
+
+  @override
+  String get temperatureAlertScope =>
+      'Only covers locations marked as exposed to rain.';
+
+  @override
+  String get temperatureAlertSettingTitle =>
+      'Warn about cold and heat on the dashboard';
+
+  @override
+  String get temperatureAlertSettingSubtitle =>
+      'Shows a warning when the forecast for the next 48 hours goes past the limits in outdoor locations: the ones marked as exposed to rain and with coordinates.';
+
+  @override
+  String get temperatureAlertColdAt => 'Cold: low of this or below';
+
+  @override
+  String get temperatureAlertHeatAt => 'Heat: high of this or above';
+
+  @override
+  String temperatureDegrees(int degrees) {
+    return '$degrees °C';
+  }
 }

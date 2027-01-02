@@ -323,7 +323,7 @@ class AboutSettings extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
-          leading: Image.asset('assets/images/logo.png',
+          leading: Image.asset('assets/images/logo_small.png',
               width: 40, height: 40, excludeFromSemantics: true),
           title: const Text('Polypodium'),
           subtitle: version == null

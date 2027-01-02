@@ -43,7 +43,8 @@ class StarterSpecies {
   final LightRequirement? light;
   final HumidityLevel? humidity;
 
-  /// Left unknown in the list unless it is well established.
+  /// For cats and dogs. Unknown in the list unless a reliable source states
+  /// it: docs/toxicidade-plantas.md has each plant's.
   final PetToxicity petToxicity;
 
   List<String> _localNames(String languageCode) =>

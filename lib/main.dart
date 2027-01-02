@@ -23,6 +23,7 @@ import 'core/sync/auto_sync_controller.dart';
 import 'core/sync/background_sync.dart';
 import 'l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/font_licenses.dart';
 import 'core/widgets/app_frame.dart';
 import 'core/widgets/app_shell.dart';
 import 'core/updates/update_controller.dart';
@@ -66,6 +67,7 @@ void callbackDispatcher() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installErrorHandlers();
+  registerFontLicenses();
   unawaited(AppLog.instance.init());
   await _start();
 }

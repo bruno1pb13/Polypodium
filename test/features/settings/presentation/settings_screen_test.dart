@@ -20,6 +20,7 @@ import 'package:polypodium/features/settings/presentation/providers/settings_pro
 import 'package:polypodium/features/settings/presentation/screens/settings_screen.dart';
 import 'package:polypodium/features/settings/presentation/widgets/settings_sections.dart';
 import 'package:polypodium/features/weather/presentation/providers/weather_providers.dart';
+import 'package:polypodium/features/weather/presentation/widgets/watering_rule_slider.dart';
 import 'package:polypodium/features/workspaces/domain/workspace_model.dart';
 import 'package:polypodium/features/workspaces/presentation/providers/workspace_providers.dart';
 import 'package:polypodium/l10n/app_localizations.dart';
@@ -289,15 +290,24 @@ void main() {
     expect(find.text('Parâmetros da análise'), findsOneWidget);
 
     // A tap in the middle of the rain slider (0–50 mm) sets 25 mm.
-    await tester.tap(find.byType(Slider).first);
+    final rainSlider = find.descendant(
+        of: find.byType(WateringRuleSlider).first,
+        matching: find.byType(Slider));
+    await tester.ensureVisible(rainSlider);
+    await tester.pumpAndSettle();
+    await tester.tap(rainSlider);
     await tester.pumpAndSettle();
     expect(prefs.getString('local_watering_rules'), '{"minRainMm":25.0}');
     expect(find.text('25,0 mm'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Restaurar padrões'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Restaurar padrões'));
     await tester.pumpAndSettle();
     expect(prefs.getString('local_watering_rules'), isNull);
 
+    await tester.ensureVisible(find.text('Analisar a previsão do tempo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Analisar a previsão do tempo'));
     await tester.pumpAndSettle();
     expect(prefs.getBool('local_weather_enabled'), isFalse);

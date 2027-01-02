@@ -287,7 +287,7 @@ class _IntroPage extends StatelessWidget {
                   children: [
                     if (data.icon == null)
                       Image.asset(
-                        'assets/images/logo.png',
+                        'assets/images/logo_small.png',
                         width: 96,
                         height: 96,
                         excludeFromSemantics: true,

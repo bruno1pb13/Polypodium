@@ -94,10 +94,11 @@ flutter:
   generate: true
 
   assets:
-    - assets/images/logo.png
+    - assets/images/logo_small.png
     - assets/images/background.png
     - assets/data/flora_brasil.db
     - assets/data/starter_species.json
+    - assets/fonts/OFL.txt
     - assets/soils/
 
   fonts:

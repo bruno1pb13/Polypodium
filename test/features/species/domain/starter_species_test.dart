@@ -53,6 +53,28 @@ void main() {
           containsAll(valuesOf('petToxicity')));
     });
 
+    test('has a source on record for every toxicity it states', () {
+      final doc = File('docs/toxicidade-plantas.md').readAsStringSync();
+      final recorded = {
+        for (final m
+            in RegExp(r'^\| ([A-Z][a-z]+ [a-z-]+) \| ([^|]+) \| ([^|]+) \|',
+                    multiLine: true)
+                .allMatches(doc))
+          m[1]!: (m[2], m[3]!.contains('https://')),
+      };
+      for (final s in species) {
+        expect(
+            recorded[s.scientificName],
+            switch (s.petToxicity) {
+              PetToxicity.toxic => ('tóxica', true),
+              PetToxicity.nonToxic => ('não tóxica', true),
+              PetToxicity.unknown => ('—', false),
+            },
+            reason: s.scientificName);
+      }
+      expect(recorded, hasLength(species.length));
+    });
+
     test('flags well-known toxic plants', () {
       for (final name in [
         'Dieffenbachia seguine',

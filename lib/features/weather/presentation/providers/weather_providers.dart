@@ -9,6 +9,7 @@ import '../../../../core/database/database_provider.dart';
 import '../../../../core/notifications/notification_provider.dart';
 import '../../../admin/domain/server_watering_settings.dart';
 import '../../../admin/presentation/providers/admin_providers.dart';
+import '../../../locations/presentation/providers/locations_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../workspaces/domain/workspace_model.dart';
 import '../../../workspaces/presentation/providers/workspace_providers.dart';
@@ -16,6 +17,7 @@ import '../../data/local_weather_service.dart';
 import '../../data/weather_client.dart';
 import '../../domain/local_watering_rules.dart';
 import '../../domain/location_weather.dart';
+import '../../domain/temperature_alert.dart';
 import '../../domain/watering_adjustment.dart';
 
 part 'weather_providers.g.dart';
@@ -137,6 +139,67 @@ LocalWeatherService localWeatherService(Ref ref) => LocalWeatherService(
       notifications: ref.watch(notificationServiceProvider),
       rules: ref.watch(localWateringRulesNotifierProvider).toRules(),
     );
+
+/// The cold and heat alert settings (see
+/// SettingsRepository.getTemperatureAlertSettings).
+@riverpod
+class TemperatureAlertSettingsNotifier
+    extends _$TemperatureAlertSettingsNotifier {
+  @override
+  TemperatureAlertSettings build() =>
+      ref.watch(settingsRepositoryProvider).getTemperatureAlertSettings();
+
+  Future<void> save(TemperatureAlertSettings settings) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setTemperatureAlertSettings(settings);
+    state = settings;
+  }
+}
+
+/// The cold and heat expected outdoors in the next 48 hours, from the same
+/// forecasts [locationWeather] shows: this device's own in the local
+/// workspace, the server's in any other. Empty while the weather is off.
+@riverpod
+Future<List<TemperatureAlert>> temperatureAlerts(Ref ref) async {
+  final settings = ref.watch(temperatureAlertSettingsNotifierProvider);
+  if (!settings.enabled) return const [];
+  final local =
+      ref.watch(activeWorkspaceProvider).type == WorkspaceType.local;
+  if (local) {
+    if (!ref.watch(localWeatherEnabledNotifierProvider)) return const [];
+  } else if (!await ref.watch(serverWeatherEnabledProvider.future)) {
+    return const [];
+  }
+
+  final covered = (await ref.watch(locationsNotifierProvider.future))
+      .where(isCoveredByTemperatureAlerts)
+      .toList();
+  if (covered.isEmpty) return const [];
+
+  // The dashboard stays open for days: the window moves with the clock, and
+  // a server's forecast only comes when asked for.
+  final timer = Timer(const Duration(hours: 1), () {
+    if (!local) ref.invalidate(serverWeatherEnabledProvider);
+    ref.invalidateSelf();
+  });
+  ref.onDispose(timer.cancel);
+
+  final forecasts = await Future.wait([
+    for (final location in covered)
+      ref
+          .watch(locationWeatherProvider(location.id).future)
+          .then((weather) => (location, weather)),
+  ]);
+  return temperatureAlertsFor(
+    forecasts: [
+      for (final (location, weather) in forecasts)
+        if (weather != null) (location, weather),
+    ],
+    settings: settings,
+    now: DateTime.now(),
+  );
+}
 
 /// Written by hand: riverpod_generator can't see the row class drift
 /// generates.
